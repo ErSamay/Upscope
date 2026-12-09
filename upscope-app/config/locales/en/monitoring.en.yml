@@ -1,0 +1,13 @@
+# Copy for the check engine (spec 005).
+en:
+  monitoring:
+    error_codes:
+      timeout: Timeout
+      connection_refused: Connection refused
+      connection_reset: Connection reset
+      dns_failure: DNS lookup failed
+      ssl_error: SSL error
+      too_many_redirects: Too many redirects
+      blocked_target: Address not allowed
+      invalid_url: Invalid URL
+      unexpected_status: HTTP %{code}

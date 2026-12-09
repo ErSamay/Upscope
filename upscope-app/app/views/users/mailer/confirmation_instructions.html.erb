@@ -1,0 +1,4 @@
+<p><%= t("users.mailer.greeting", name: @resource.name) %></p>
+<p><%= t(".body") %></p>
+<%= render "users/mailer/button", text: t(".button"), url: confirmation_url(@resource, confirmation_token: @token) %>
+<p><%= t(".ignore") %></p>

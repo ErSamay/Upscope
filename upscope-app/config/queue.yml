@@ -1,12 +1,20 @@
+# Separate workers per queue, so slow alerts never delay checks (spec 000 section 3, spec 005).
+# Each worker thread holds a database connection. config/database.yml sizes the pool for CHECK_THREADS.
 default: &default
   dispatchers:
     - polling_interval: 1
       batch_size: 500
   workers:
-    - queues: "*"
+    - queues: [ checks ]
+      threads: <%= ENV.fetch("CHECK_THREADS", 10) %>
+      processes: <%= ENV.fetch("CHECK_PROCESSES", 1) %>
+      polling_interval: 0.1
+    - queues: [ alerts ]
       threads: 3
-      processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
-      polling_interval: 1
+      polling_interval: 0.1
+    - queues: [ default, maintenance, solid_queue_recurring ]
+      threads: 3
+      polling_interval: 0.5
 
 development:
   <<: *default

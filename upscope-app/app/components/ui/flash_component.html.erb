@@ -1,0 +1,14 @@
+<div id="flash" class="<%= @container %>">
+  <% messages.each do |kind, message| %>
+    <% style = KINDS.fetch(kind) %>
+    <div role="<%= style[:role] %>" data-controller="ui--dismiss" data-flash-kind="<%= kind %>"
+         class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border bg-surface-raised p-3 shadow-lg <%= style[:border] %>">
+      <%= render Ui::IconComponent.new(name: style[:icon], size: 20, class_name: "shrink-0 #{style[:icon_class]}") %>
+      <p class="flex-1 text-sm text-fg"><%= message %></p>
+      <button type="button" data-action="ui--dismiss#remove" aria-label="<%= t("ui.flash.close") %>"
+              class="rounded-md text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <%= render Ui::IconComponent.new(name: "x-mark", size: 16) %>
+      </button>
+    </div>
+  <% end %>
+</div>

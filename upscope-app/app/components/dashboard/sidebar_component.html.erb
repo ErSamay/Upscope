@@ -1,0 +1,15 @@
+<div class="flex h-full flex-col bg-surface">
+  <%= link_to helpers.authenticated_root_path,
+        class: "flex h-16 shrink-0 items-center gap-2 px-6 text-lg font-semibold text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+    <span class="size-2.5 rounded-full bg-up" aria-hidden="true"></span>
+    Upscope
+  <% end %>
+
+  <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label="Main">
+    <% @items.each do |item| %>
+      <%= render Dashboard::NavItemComponent.new(item: item, active: item.key == @active_key) %>
+    <% end %>
+  </nav>
+
+  <%= render Dashboard::AccountMenuComponent.new(user: @user) %>
+</div>

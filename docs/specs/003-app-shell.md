@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 0 |
 | **Depends on** | 002 |
 | **Domain** | Accounts, shared UI |
@@ -247,14 +247,14 @@ Set `inactive_message` to `:notify_only` with copy "This user only receives aler
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] Logged-in pages render inside the sidebar layout on desktop and the drawer layout on mobile.
-- [ ] `Current.user`, `Current.account` and `Current.membership` are set on every dashboard request.
-- [ ] Pundit verification is on in `Dashboard::BaseController`.
-- [ ] Notify-only users cannot log in.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
-- [ ] `docs/architecture.md` "Later" section no longer lists `pundit` as pending.
+- [x] Every task below is complete.
+- [x] Logged-in pages render inside the sidebar layout on desktop and the drawer layout on mobile.
+- [x] `Current.user`, `Current.account` and `Current.membership` are set on every dashboard request.
+- [x] Pundit verification is on in `Dashboard::BaseController`.
+- [x] Notify-only users cannot log in.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] `docs/architecture.md` "Later" section no longer lists `pundit` as pending.
 
 ## Tasks
 
@@ -274,4 +274,17 @@ None.
 
 ## Implementation notes
 
-None yet.
+- `pundit` 2.5.2. `ApplicationPolicy` was written by hand, no generator.
+- `HomesController#show` calls `authorize :home, :show?`, so Pundit finds `HomePolicy` from the symbol.
+- `Ui::DropdownComponent` gained a `header` slot (the email in the account menu, muted and not a link)
+  and a `side:` option (`:bottom` default, `:top` for the account menu at the bottom of the sidebar).
+- `Ui::FlashComponent` gained `inline:`. The dashboard layout uses `inline: true` so the flash sits under the header.
+  The auth layout keeps the floating default.
+- The sidebar renders twice in the dashboard layout: once fixed on desktop, once inside the mobile drawer.
+- The `ui--drawer` controller closes on Esc through `keydown.esc@window`.
+- `Dashboard::BaseController` uses `after_action :verify_authorized, unless: -> { action_name == "index" }` and
+  `verify_policy_scoped, if: -> { action_name == "index" }` instead of `except: :index` and `only: :index`.
+  With `raise_on_missing_callback_actions` (on in development and test), `only: :index` raises in any controller
+  without an `index` action, which made the dashboard return 404.
+- The placeholder copy from spec 002 (`dashboard.homes.show.logged_in_as`, `log_out`) was removed from
+  `auth.en.yml`. The spec 002 system spec now logs out through the account menu.

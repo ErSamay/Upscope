@@ -72,15 +72,17 @@ See `docs/decisions/0001-name-checks-not-monitors.md`.
 
 ## Request flow (example: a check runs)
 
-1. `Monitoring::ScheduleDueChecksJob` runs on a schedule (`config/recurring.yml`).
-2. It uses `Checks::DueForRunQuery` to find checks that are due.
-3. It enqueues `Monitoring::RunCheckJob` for each one.
-4. The job calls `Monitoring::RunCheck`, which picks the checker for the check type.
-5. The result is saved as a `CheckResult`.
-6. If the check is down, `Incidents::OpenIncident` runs. If it is back up, `Incidents::ResolveIncident` runs.
-7. Incident changes call `Alerting::Dispatch`, which enqueues `Alerting::DeliverAlertJob` per contact.
+1. `Monitoring::ScheduleDueChecksJob` runs every 5 seconds (`config/recurring.yml`).
+2. It calls `Monitoring::ClaimDueChecks`, which claims due checks in one SQL statement and moves their `next_check_at`.
+3. It enqueues `Monitoring::RunCheckJob` for each claimed id on the `checks` queue (one at a time per check).
+4. The job calls `Monitoring::RunCheck`, which picks the checker from `Monitoring::Checkers`
+   (`Checkers::HttpChecker` uses `Monitoring::Http::Client` and `Monitoring::TargetGuard`) and gets a `Monitoring::Outcome`.
+5. `Monitoring::ApplyResult` saves a `CheckResult`, updates stats with `Monitoring::RecordStats` and moves the status with
+   `Monitoring::StatusMachine`, in one transaction. It returns a `Monitoring::Transition`.
+6. After commit, `Monitoring::BroadcastCheck` updates the monitors list live, and `Monitoring::Hooks` runs.
+7. Later (spec 006): the hooks open or resolve incidents, and incident changes enqueue alerts on the `alerts` queue.
 
 ## Later
 
-- Add the `view_component` gem before writing components, and `pundit` before writing policies.
+- `view_component` was added in spec 001 and `pundit` in spec 003.
 - When the app grows large, consider Shopify's Packwerk to enforce domain boundaries.

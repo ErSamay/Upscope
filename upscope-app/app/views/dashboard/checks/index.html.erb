@@ -1,0 +1,24 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :monitors %>
+<% content_for :page_actions do %>
+  <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_check_path, icon: "plus") %>
+<% end %>
+
+<% if @pagy.count.zero? %>
+  <%= render Ui::EmptyStateComponent.new(title: t(".empty_title"), body: t(".empty_body"), icon: "signal") do |empty| %>
+    <% empty.with_actions do %>
+      <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_check_path, icon: "plus") %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%# Live status: Monitoring::BroadcastCheck replaces a row when its status changes (spec 005). %>
+  <%= turbo_stream_from Current.account, :checks %>
+
+  <%= render Ui::TableComponent.new(columns: [ t(".columns.status"), t(".columns.name"), t(".columns.type"),
+                                               t(".columns.interval"), t(".columns.last_checked") ]) do %>
+    <%= render partial: "check", collection: @checks %>
+  <% end %>
+
+  <%= render Ui::PaginationComponent.new(pagy: @pagy) %>
+<% end %>

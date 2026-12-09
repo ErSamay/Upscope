@@ -52,6 +52,18 @@ gem "devise"
 # Catch unsafe migrations (dropping columns or tables) before they run
 gem "strong_migrations"
 
+# Reusable, tested UI components [https://viewcomponent.org]
+gem "view_component", "~> 4.25"
+
+# Authorization policies, one class per resource [https://github.com/varvet/pundit]
+gem "pundit", "~> 2.5"
+
+# Pagination [https://ddnexus.github.io/pagy]
+gem "pagy", "~> 43.8"
+
+# Jobs dashboard at /admin/jobs [https://github.com/rails/mission_control-jobs]
+gem "mission_control-jobs", "~> 1.3"
+
 group :development, :test do
   # Load environment variables from .env
   gem "dotenv-rails"
@@ -90,5 +102,12 @@ end
 
 group :test do
   gem "shoulda-matchers"
+
+  # Browser tests in headless Chrome
+  gem "capybara", "~> 3.40"
+
+  # Blocks real network in tests and stubs HTTP calls
+  gem "webmock", "~> 4.4"
+  gem "cuprite", "~> 1.0"
   gem "simplecov", require: false
 end

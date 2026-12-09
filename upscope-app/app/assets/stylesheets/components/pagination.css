@@ -1,0 +1,16 @@
+/* Ui::PaginationComponent: themes the markup from pagy's series_nav. */
+.ui-pagination .pagy {
+  @apply flex flex-wrap items-center gap-1 text-sm;
+}
+
+.ui-pagination .pagy a {
+  @apply rounded-md px-3 py-1.5 text-fg-muted transition-colors hover:bg-surface-raised hover:text-fg;
+}
+
+.ui-pagination .pagy a[aria-current="page"] {
+  @apply bg-primary text-fg hover:bg-primary;
+}
+
+.ui-pagination .pagy a[aria-disabled="true"]:not([aria-current]) {
+  @apply pointer-events-none opacity-40;
+}

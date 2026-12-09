@@ -1,0 +1,16 @@
+<dialog id="<%= @id %>" aria-labelledby="<%= title_id %>" data-action="click->ui--modal#backdrop"
+        class="m-auto w-full max-w-lg rounded-lg border border-line bg-surface p-0 text-fg shadow-xl">
+  <div>
+    <header class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+      <h2 id="<%= title_id %>" class="text-base font-semibold text-fg"><%= @title %></h2>
+      <button type="button" data-action="ui--modal#close" aria-label="<%= t("ui.modal.close") %>"
+              class="rounded-md text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <%= render Ui::IconComponent.new(name: "x-mark", size: 20) %>
+      </button>
+    </header>
+    <div class="px-5 py-4 text-sm text-fg"><%= body %></div>
+    <% if footer? %>
+      <footer class="flex justify-end gap-2 border-t border-line px-5 py-3"><%= footer %></footer>
+    <% end %>
+  </div>
+</dialog>

@@ -1,0 +1,16 @@
+<% content_for :title, t(".title") %>
+
+<%= form_with model: resource, scope: resource_name, url: session_path(resource_name), class: "space-y-5" do |f| %>
+  <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
+  <%= f.password_field :password, autocomplete: "current-password" %>
+  <% if devise_mapping.rememberable? %>
+    <%= f.check_box :remember_me %>
+  <% end %>
+  <%= f.submit t(".submit"), class: "w-full" %>
+<% end %>
+
+<% content_for :auth_footer do %>
+  <%= render "users/shared/footer_link", text: nil, link_text: t(".forgot_password"), path: new_password_path(resource_name) %>
+  <%= render "users/shared/footer_link", text: t(".no_account"), link_text: t(".sign_up"), path: new_registration_path(resource_name) %>
+  <%= render "users/shared/footer_link", text: nil, link_text: t(".no_confirmation"), path: new_confirmation_path(resource_name) %>
+<% end %>

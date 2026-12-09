@@ -1,0 +1,7 @@
+<p><%= t("users.mailer.greeting", name: @resource.name) %></p>
+<% if @resource.try(:unconfirmed_email?) %>
+  <p><%= t(".body_pending", email: @resource.unconfirmed_email) %></p>
+<% else %>
+  <p><%= t(".body", email: @resource.email) %></p>
+<% end %>
+<p><%= t("users.mailer.not_you") %></p>

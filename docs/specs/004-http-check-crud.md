@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 1 |
 | **Depends on** | 003 |
 | **Domain** | Monitoring |
@@ -308,12 +308,12 @@ Factory: `spec/factories/checks.rb` with `account`, a unique `target` (`https://
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] "Monitors" appears in the sidebar and is active on these pages.
-- [ ] A user can create, list, edit and delete an HTTP monitor in the browser.
-- [ ] New monitors have `status = pending` and a `next_check_at` within one interval from now.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] "Monitors" appears in the sidebar and is active on these pages.
+- [x] A user can create, list, edit and delete an HTTP monitor in the browser.
+- [x] New monitors have `status = pending` and a `next_check_at` within one interval from now.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -332,4 +332,19 @@ None.
 
 ## Implementation notes
 
-None yet.
+- `pagy` 43.8.9. `Dashboard::BaseController` includes `Pagy::Method`. `Ui::PaginationComponent` wraps
+  `@pagy.series_nav(aria_label:)`, themed by `app/assets/stylesheets/components/pagination.css` (imported from
+  `application.tailwind.css`, uses `@apply` with the design tokens).
+- **Routes:** `resources :checks` sits in `config/routes/dashboard.rb` outside the `authenticated :user` block.
+  Inside it, a logged-out visitor gets a 404 (no route matches), while this spec's tests ask for a redirect.
+  Outside it, `Dashboard::BaseController#authenticate_user!` redirects to `/login`.
+- The `(account_id, lower(name))` index is written as `"account_id, lower((name)::text)"`, the form PostgreSQL dumps back.
+  `account_id` has no single-column index; this one covers it.
+- `UrlValidator` uses `URI#hostname` (IPv6 literals without brackets) and adds a `url_invalid` error
+  ("is not a valid URL") for text that does not parse or has no host. The spec listed only the other three messages.
+- `CheckPolicy` also checks that a `Check` record belongs to `context.account`, as a second line of defense
+  behind loading through `Current.account`.
+- `Checks::IntervalLabel.duration(seconds)` gives the select labels ("5 minutes"). 3600 shows as "Every hour" in the list.
+- `Ui::TableComponent::CELL` is the class for each `<td>`, so later lists match.
+- The delete modal shows `name_was`, so a failed rename does not change the name in the confirm text.
+- `annotaterb` runs on `db:migrate` and adds schema comments to models, specs and factories. This is the project setup.

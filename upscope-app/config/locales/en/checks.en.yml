@@ -1,0 +1,91 @@
+# Copy for monitors (spec 004). UI says "monitor", code says Check (docs/decisions/0001).
+en:
+  activerecord:
+    models:
+      check: Monitor
+    attributes:
+      check:
+        target: URL
+        name: Friendly name
+        interval_seconds: Check interval
+        timeout_seconds: Timeout
+    errors:
+      models:
+        check:
+          attributes:
+            timeout_seconds:
+              shorter_than_interval: must be shorter than the check interval
+
+  errors:
+    messages:
+      url_scheme: must start with http:// or https://
+      url_invalid: is not a valid URL
+      url_private: points to a private or local address, which Upscope cannot check
+      url_credentials: must not contain a username or password. Authentication comes in a later update
+
+  checks:
+    kinds:
+      http: HTTP
+    durations:
+      seconds:
+        one: "%{count} second"
+        other: "%{count} seconds"
+      minutes:
+        one: "%{count} minute"
+        other: "%{count} minutes"
+      hours:
+        one: "%{count} hour"
+        other: "%{count} hours"
+    interval_label:
+      seconds: Every %{count} sec
+      minutes: Every %{count} min
+      hours:
+        one: Every hour
+        other: Every %{count} hours
+
+  dashboard:
+    nav:
+      monitors: Monitors
+    checks:
+      index:
+        title: Monitors
+        new: New monitor
+        empty_title: No monitors yet
+        empty_body: Add a URL and Upscope will check it for you.
+        columns:
+          status: Status
+          name: Name
+          type: Type
+          interval: Interval
+          last_checked: Last checked
+      check:
+        ago: "%{time} ago"
+        never: Never
+      new:
+        title: New monitor
+      edit:
+        title: Edit monitor
+      form:
+        monitor_card: Monitor
+        settings_card: Check settings
+        danger_card: Danger zone
+        type: Type
+        type_value: HTTP(S)
+        type_hint: More types are coming.
+        target_hint: The full address, starting with http:// or https://
+        name_hint: Shown in lists and alerts. Leave empty to use the domain.
+        interval_hint: How often Upscope checks it.
+        timeout_hint: How long to wait for a response before calling it a failure.
+        create: Create monitor
+        update: Save changes
+        cancel: Cancel
+        danger_body: Deleting a monitor removes it and its history.
+        delete: Delete monitor
+        delete_button: Delete
+        delete_confirm: Delete %{name}? Its history will be removed. This cannot be undone.
+      create:
+        success: Monitor created.
+      update:
+        success: Monitor updated.
+      destroy:
+        success: Monitor deleted.

@@ -1,0 +1,5 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :dashboard %>
+
+<%= render Ui::EmptyStateComponent.new(title: t(".empty_title", name: Current.user.name), body: t(".empty_body"), icon: "home") %>

@@ -1,0 +1,10 @@
+<% content_for :title, t(".title") %>
+
+<%= form_with model: resource, scope: resource_name, url: unlock_path(resource_name), method: :post, class: "space-y-5" do |f| %>
+  <%= f.email_field :email, autofocus: true, autocomplete: "email" %>
+  <%= f.submit t(".submit"), class: "w-full" %>
+<% end %>
+
+<% content_for :auth_footer do %>
+  <%= render "users/shared/footer_link", text: nil, link_text: t("users.shared.back_to_login"), path: new_session_path(resource_name) %>
+<% end %>

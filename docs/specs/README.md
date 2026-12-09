@@ -66,16 +66,16 @@ A spec is finished before the next one starts.
 | # | Spec | Depends on | Status |
 |---|---|---|---|
 | 000 | [System design](000-system-design.md) | | Ready |
-| 001 | [UI foundation: design tokens, base components, test setup](001-ui-foundation.md) | 000 | Ready |
-| 002 | [Sign up, log in, email confirmation, password reset](002-auth.md) | 001 | Ready |
-| 003 | [App shell: sidebar, account menu, empty dashboard, tenancy](003-app-shell.md) | 002 | Ready |
+| 001 | [UI foundation: design tokens, base components, test setup](001-ui-foundation.md) | 000 | Done |
+| 002 | [Sign up, log in, email confirmation, password reset](002-auth.md) | 001 | Done |
+| 003 | [App shell: sidebar, account menu, empty dashboard, tenancy](003-app-shell.md) | 002 | Done |
 
 ### Phase 1: Monitoring core (MVP)
 
 | # | Spec | Depends on | Status |
 |---|---|---|---|
-| 004 | [HTTP check: create, edit, list, delete (no checking yet)](004-http-check-crud.md) | 003 | Ready |
-| 005 | [Check engine: scheduler, HTTP checker, results, state machine, live status](005-check-engine.md) | 004 | Ready |
+| 004 | [HTTP check: create, edit, list, delete (no checking yet)](004-http-check-crud.md) | 003 | Done |
+| 005 | [Check engine: scheduler, HTTP checker, results, state machine, live status](005-check-engine.md) | 004 | Done |
 | 006 | [Incidents: open, resolve, list, detail](006-incidents.md) | 005 | Ready |
 | 007 | [Email alerts on down and up](007-email-alerts.md) | 006 | Ready |
 | 008 | [Check detail page: uptime, response time chart, incidents](008-check-detail.md) | 007 | Ready |

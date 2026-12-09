@@ -1,0 +1,20 @@
+<% content_for :title, t(".title") %>
+
+<% if resource.errors[:reset_password_token].any? %>
+  <p class="mb-5 rounded-lg border border-down/40 bg-down/10 px-3 py-2 text-sm text-down" role="alert">
+    <%= t(".invalid_link") %>
+    <%= link_to t(".request_new"), new_password_path(resource_name), class: "font-medium underline" %>
+  </p>
+<% end %>
+
+<%= form_with model: resource, scope: resource_name, url: password_path(resource_name), method: :patch, class: "space-y-5" do |f| %>
+  <%= f.hidden_field :reset_password_token %>
+  <%= f.password_field :password, label: t(".password"), autofocus: true, autocomplete: "new-password",
+                                  hint: t("users.registrations.new.password_hint") %>
+  <%= f.password_field :password_confirmation, label: t(".password_confirmation"), autocomplete: "new-password" %>
+  <%= f.submit t(".submit"), class: "w-full" %>
+<% end %>
+
+<% content_for :auth_footer do %>
+  <%= render "users/shared/footer_link", text: nil, link_text: t("users.shared.back_to_login"), path: new_session_path(resource_name) %>
+<% end %>

@@ -19,3 +19,20 @@ if Rails.env.development?
     admin.password_confirmation = password
   end
 end
+
+# Demo app user with its own account (spec 002). Email and password come from .env.
+# Runs only in development and does nothing if the user already exists.
+if Rails.env.development?
+  demo_email = ENV.fetch("DEMO_USER_EMAIL")
+  demo_password = ENV.fetch("DEMO_USER_PASSWORD")
+
+  User.find_or_create_by!(email: demo_email) do |user|
+    user.name = "Demo User"
+    user.password = demo_password
+    user.skip_confirmation!
+    Accounts::BuildOwnerAccount.new(user).call
+  end
+end
+
+# Demo monitors for the demo account (spec 005)
+load Rails.root.join("db/seeds/development/checks.rb") if Rails.env.development?
