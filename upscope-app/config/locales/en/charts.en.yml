@@ -1,0 +1,5 @@
+# Copy for charts (spec 008).
+en:
+  charts:
+    line:
+      aria_label: Response time, average %{average}

@@ -13,7 +13,7 @@ end
 # Outside the `authenticated` block, so a logged-out visitor gets a redirect to /login
 # (from Dashboard::BaseController), not a 404.
 scope module: :dashboard do
-  resources :checks, path: "monitors", except: :show
+  resources :checks, path: "monitors"
   resources :incidents, only: %i[index show]
 end
 

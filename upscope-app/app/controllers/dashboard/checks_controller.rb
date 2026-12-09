@@ -1,11 +1,28 @@
 module Dashboard
   # Monitors: list, create, edit, delete (spec 004). Nothing runs them until spec 005.
   class ChecksController < BaseController
-    before_action :set_check, only: %i[edit update destroy]
+    PERIODS = { "24h" => 1.day, "7d" => 7.days, "30d" => 30.days, "365d" => 365.days }.freeze
+
+    before_action :set_check, only: %i[show edit update destroy]
     before_action :set_alert_channels, only: %i[new create edit update]
 
     def index
       @pagy, @checks = pagy(:offset, policy_scope(Check).ordered, limit: 25)
+    end
+
+    # Monitor page (spec 008). Every number is computed here; components and views run no queries.
+    def show
+      @series = Checks::ResponseTimeSeriesQuery.new(@check, params[:range].presence_in(Checks::ResponseTimeSeriesQuery::RANGES) || "24h")
+      return render(partial: "response_time", locals: { check: @check, series: @series }) if turbo_frame_request_id == "response_time"
+
+      now = Time.current
+      calculator = Monitoring::UptimeCalculator.new(@check, now: now)
+      ranges = PERIODS.values.map { |length| (now - length)...now }
+      @periods = PERIODS.keys.zip(ranges, calculator.percents(ranges)).map do |key, range, percent|
+        { label: t(".periods.#{key}"), percent: percent, incidents: calculator.incidents_count(range) }
+      end
+      @days = Checks::DailyUptimeQuery.new.call(@check, now: now, calculator: calculator)
+      @incidents = @check.incidents.recent_first.limit(5).to_a
     end
 
     def new
@@ -20,7 +37,7 @@ module Dashboard
       @selected_channel_ids = submitted_channel_ids
 
       if @check.persisted?
-        redirect_to checks_path, notice: t(".success"), status: :see_other
+        redirect_to check_path(@check), notice: t(".success"), status: :see_other
       else
         render :new, status: :unprocessable_content
       end
@@ -36,7 +53,7 @@ module Dashboard
       @selected_channel_ids = submitted_channel_ids || @check.alert_channel_ids
 
       if save_with_channels
-        redirect_to checks_path, notice: t(".success"), status: :see_other
+        redirect_to check_path(@check), notice: t(".success"), status: :see_other
       else
         render :edit, status: :unprocessable_content
       end

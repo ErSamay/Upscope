@@ -1,0 +1,78 @@
+<% content_for :title, @check.name %>
+<% content_for :page_title, @check.name %>
+<% content_for :nav_key, :monitors %>
+<% content_for :page_badge do %>
+  <span class="flex items-center gap-2 text-sm text-fg-muted">
+    <%= render Ui::StatusDotComponent.new(status: @check.status) %>
+    <span aria-hidden="true" class="font-medium text-fg"><%= t("ui.status.#{@check.status}") %></span>
+    <% if @check.status_changed_at %>
+      <span><%= t(".for", duration: Incidents::DurationLabel.call(Time.current - @check.status_changed_at)) %></span>
+    <% end %>
+  </span>
+<% end %>
+<% content_for :page_actions do %>
+  <%= render Ui::ButtonComponent.new(label: t(".edit"), variant: :secondary, href: edit_check_path(@check)) %>
+<% end %>
+<%# Live: the page morphs on each refresh, so scroll stays (spec 008). %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<div class="space-y-6" data-controller="ui--auto-refresh" data-ui--auto-refresh-interval-value="60">
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-muted">
+    <%= link_to @check.target, @check.target, target: "_blank", rel: "noopener noreferrer nofollow",
+                class: "max-w-full truncate text-fg hover:underline" %>
+    <%= render Ui::BadgeComponent.new(label: t("checks.kinds.#{@check.kind}")) %>
+    <span><%= Checks::IntervalLabel.call(@check.interval_seconds) %></span>
+    <span>
+      <% if @check.last_checked_at %>
+        <time datetime="<%= @check.last_checked_at.iso8601 %>">
+          <%= t(".last_check", time: Incidents::DurationLabel.call(Time.current - @check.last_checked_at)) %>
+        </time>
+      <% else %>
+        <%= t(".never_checked") %>
+      <% end %>
+    </span>
+  </div>
+
+  <section aria-label="<%= t(".uptime_title") %>">
+    <%= render Checks::UptimeSummaryComponent.new(periods: @periods) %>
+  </section>
+
+  <%= render Ui::CardComponent.new(title: t(".bar_title")) do %>
+    <%= render Checks::UptimeBarComponent.new(days: @days) %>
+  <% end %>
+
+  <%= render "response_time", check: @check, series: @series %>
+
+  <%= render Ui::CardComponent.new(title: t(".incidents_title"), padded: @incidents.empty?) do |card| %>
+    <% card.with_header_actions do %>
+      <%= link_to t(".view_all"), incidents_path(check_id: @check.id), class: "text-sm font-medium text-primary hover:underline" %>
+    <% end %>
+    <% if @incidents.empty? %>
+      <p class="text-sm text-fg-muted"><%= t(".no_incidents") %></p>
+    <% else %>
+      <table class="w-full">
+        <thead class="border-b border-line">
+          <tr>
+            <% %w[status cause started duration].each do |column| %>
+              <th scope="col" class="<%= Ui::TableComponent::HEADER_CELL %>"><%= t(".incident_columns.#{column}") %></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          <% @incidents.each do |incident| %>
+            <tr class="hover:bg-surface-raised/50">
+              <td class="<%= Ui::TableComponent::CELL %>"><%= render Incidents::StatusBadgeComponent.new(incident: incident) %></td>
+              <td class="<%= Ui::TableComponent::CELL %>">
+                <%= link_to incident_cause_label(incident), incident_path(incident), class: "text-fg hover:underline" %>
+              </td>
+              <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted">
+                <time datetime="<%= incident.started_at.iso8601 %>"><%= l(incident.started_at, format: :incident) %></time>
+              </td>
+              <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted"><%= incident_duration_label(incident) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+</div>

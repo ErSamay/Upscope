@@ -1,6 +1,7 @@
 # Monitors: owners, admins and members manage them. Notify-only users cannot log in at all.
 class CheckPolicy < ApplicationPolicy
   def index? = can_manage?
+  def show? = can_manage? && in_account?
   def create? = can_manage? && in_account?
   def update? = can_manage? && in_account?
   def destroy? = can_manage? && in_account?

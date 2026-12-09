@@ -11,3 +11,5 @@ en:
       blocked_target: Address not allowed
       invalid_url: Invalid URL
       unexpected_status: HTTP %{code}
+    uptime:
+      no_data: No data

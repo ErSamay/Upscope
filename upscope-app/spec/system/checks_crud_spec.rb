@@ -18,17 +18,22 @@ RSpec.describe "Monitors CRUD", type: :system do
     click_button "Create monitor"
 
     expect(page).to have_text("Monitor created.")
-    expect(page).to have_link("example.com")
+    expect(page).to have_css("h1", text: "example.com")
     expect(page).to have_text("Every 1 min")
+    expect(page).to have_text("Never checked")
+
+    within("[data-testid='sidebar']") { click_link "Monitors" }
+    expect(page).to have_link("example.com")
     expect(page).to have_text("Not checked yet")
 
     click_link "example.com"
+    click_link "Edit"
     fill_in "Friendly name", with: "Example shop"
     click_button "Save changes"
     expect(page).to have_text("Monitor updated.")
-    expect(page).to have_link("Example shop")
+    expect(page).to have_css("h1", text: "Example shop")
 
-    click_link "Example shop"
+    click_link "Edit"
     click_button "Delete monitor"
     within("dialog#delete-check-modal") do
       expect(page).to have_text("Delete Example shop? Its history will be removed. This cannot be undone.")

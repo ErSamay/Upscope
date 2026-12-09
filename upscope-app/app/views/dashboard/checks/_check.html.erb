@@ -7,7 +7,7 @@
     </span>
   </td>
   <td class="<%= Ui::TableComponent::CELL %> max-w-md">
-    <%= link_to check.name, edit_check_path(check), class: "block truncate font-medium text-fg hover:underline" %>
+    <%= link_to check.name, check_path(check), class: "block truncate font-medium text-fg hover:underline" %>
     <span class="block truncate text-xs text-fg-muted" title="<%= check.target %>"><%= check.target %></span>
   </td>
   <td class="<%= Ui::TableComponent::CELL %>">
