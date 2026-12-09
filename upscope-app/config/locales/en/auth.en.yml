@@ -1,0 +1,105 @@
+# Copy for sign up, log in, confirmation, password reset and unlock (spec 002).
+# Keys under devise and errors override config/locales/devise.en.yml.
+en:
+  auth:
+    rate_limited: Too many attempts. Please wait a few minutes and try again.
+
+  activerecord:
+    attributes:
+      user:
+        name: Full name
+        email: Email
+        password: Password
+        remember_me: Remember me
+
+  errors:
+    messages:
+      already_confirmed: Your email is already confirmed. Please log in.
+      confirmation_period_expired: Confirmation link expired. Request a new one.
+
+  devise:
+    confirmations:
+      confirmed: Your email is confirmed. You can log in now.
+    failure:
+      invalid: Wrong email or password.
+      not_found_in_database: Wrong email or password.
+      unconfirmed: Please confirm your email first. Check your inbox or resend the email.
+      last_attempt: One more wrong attempt will lock your account.
+      locked: Your account is locked. We sent you an email to unlock it.
+      user:
+        notify_only: This user only receives alerts and cannot log in.
+    passwords:
+      send_paranoid_instructions: If that email has an account, you will get a reset link in a few minutes.
+      updated: Your password is changed. You are logged in.
+    registrations:
+      signed_up_but_unconfirmed: Check your email to confirm your account.
+    sessions:
+      signed_out: You are logged out.
+    mailer:
+      confirmation_instructions:
+        subject: Confirm your Upscope account
+      reset_password_instructions:
+        subject: Reset your Upscope password
+      unlock_instructions:
+        subject: Unlock your Upscope account
+      email_changed:
+        subject: Your Upscope email was changed
+      password_change:
+        subject: Your Upscope password was changed
+
+  users:
+    shared:
+      back_to_login: Back to log in
+    sessions:
+      new:
+        title: Log in to Upscope
+        submit: Log in
+        forgot_password: Forgot password?
+        no_account: Don't have an account?
+        sign_up: Sign up
+        no_confirmation: Didn't get the confirmation email?
+    registrations:
+      new:
+        title: Create your account
+        submit: Create account
+        password_hint: At least 8 characters
+        have_account: Already have an account?
+        log_in: Log in
+    passwords:
+      new:
+        title: Reset your password
+        submit: Send reset link
+      edit:
+        title: Choose a new password
+        password: New password
+        password_confirmation: Confirm new password
+        submit: Save password
+        invalid_link: Reset link is invalid or expired.
+        request_new: Request a new one.
+    confirmations:
+      new:
+        title: Resend confirmation email
+        submit: Resend email
+    unlocks:
+      new:
+        title: Unlock your account
+        submit: Resend unlock email
+    mailer:
+      greeting: Hi %{name},
+      not_you: If you did not make this change, reset your password or contact support.
+      confirmation_instructions:
+        body: Thanks for signing up for Upscope. Confirm your email to start monitoring.
+        button: Confirm my account
+        ignore: If you did not create an account, you can ignore this email.
+      reset_password_instructions:
+        body: Someone asked to reset the password for your Upscope account.
+        button: Reset password
+        ignore: If you did not ask for this, ignore this email. Your password stays the same.
+      unlock_instructions:
+        body: Your account was locked after too many wrong passwords.
+        button: Unlock my account
+      email_changed:
+        body: Your Upscope email is now %{email}.
+        body_pending: Your Upscope email is being changed to %{email}.
+      password_change:
+        body: Your Upscope password was changed.

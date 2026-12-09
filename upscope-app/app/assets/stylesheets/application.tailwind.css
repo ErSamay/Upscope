@@ -1,1 +1,30 @@
 @import "tailwindcss";
+@import "./components/pagination.css";
+
+/* Design tokens (spec 001). Components use only these names, never raw hex values. */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --color-canvas: #0f141c;
+  --color-surface: #161d29;
+  --color-surface-raised: #1d2533;
+  --color-line: #273142;
+  --color-fg: #e6eaf2;
+  --color-fg-muted: #8a94a7;
+  --color-primary: #5b5bf0;
+  --color-primary-hover: #4a4ae0;
+  --color-up: #22c55e;
+  --color-down: #ef4444;
+  --color-warn: #f59e0b;
+  --color-info: #3b82f6;
+  --color-idle: #6b7280;
+}
+
+html {
+  color-scheme: dark;
+}
+
+/* Native dialog backdrop for Ui::ModalComponent */
+dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}

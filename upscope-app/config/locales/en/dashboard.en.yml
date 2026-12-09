@@ -1,0 +1,19 @@
+# Copy for the logged-in app shell (spec 003).
+en:
+  dashboard:
+    nav:
+      dashboard: Dashboard
+    homes:
+      show:
+        title: Dashboard
+        empty_title: Welcome to Upscope, %{name}
+        empty_body: Your monitors and their status will show here.
+    account_menu:
+      open: Open account menu
+      log_out: Log out
+    drawer:
+      open: Open menu
+      close: Close menu
+    errors:
+      forbidden: You do not have access to that.
+      no_account: Your user is not part of any workspace. Please contact support.

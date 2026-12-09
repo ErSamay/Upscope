@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 0 |
 | **Depends on** | 000 |
 | **Domain** | Shared UI |
@@ -229,13 +229,13 @@ Add to the `Gemfile` and run `bundle install`:
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] `/dev/ui` shows every component and variant on the dark theme in development.
-- [ ] No raw hex color appears in any component or view. Only token utilities.
-- [ ] Every component has a component spec, and all pass.
-- [ ] One system spec runs in headless Chrome and passes.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
-- [ ] `docs/architecture.md` "Later" section no longer lists `view_component` as pending.
+- [x] Every task below is complete.
+- [x] `/dev/ui` shows every component and variant on the dark theme in development.
+- [x] No raw hex color appears in any component or view. Only token utilities.
+- [x] Every component has a component spec, and all pass.
+- [x] One system spec runs in headless Chrome and passes.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] `docs/architecture.md` "Later" section no longer lists `view_component` as pending.
 
 ## Tasks
 
@@ -256,4 +256,22 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Gem versions: `view_component` 4.25.0, `capybara` 3.40.0, `cuprite` 1.0 (with `ferrum` 1.0.0).
+- `config/application.rb` adds `config/locales/**/*.{rb,yml}` to `config.i18n.load_path`.
+  Rails loads only `config/locales/*.yml` by default, so `config/locales/en/ui.en.yml` was not loaded.
+- `config/initializers/form_builder.rb` sets `ActionView::Base.default_form_builder` inside
+  `config.to_prepare`, because `UiFormBuilder` is autoloaded and must not be used while the app boots.
+  `field_error_proc` is set with `ActiveSupport.on_load(:action_view)`.
+- The `ui--modal` controller sits on `<body>` in `layouts/application.html.erb`. A Stimulus action needs
+  its controller on the same element or an ancestor, so this lets a trigger anywhere on the page open
+  a modal by id. Later layouts (specs 002 and 003) must keep `data-controller="ui--modal"` on `<body>`.
+- `Ui::FlashComponent` renders a `#flash` container, so later specs can replace it with Turbo Streams.
+- `Ui::ButtonComponent.classes(variant:, size:, disabled:)` is a class method, reused by
+  `UiFormBuilder#submit` and the dropdown trigger.
+- `Ui::IconComponent` also rejects names outside `[a-z0-9-]`, so a name can never leave the icon folder.
+- Heroicons were taken from `npm pack heroicons@2.2.0` into `tmp/heroicons/` (git ignored), not from `package.json`.
+- The gallery's sample text is hard-coded in the view. It is a developer page, not product copy.
+- Ruby moved from 3.4.7 to 3.4.13 (`.ruby-version`, `Dockerfile`) because Brakeman flagged CVE-2026-132825.
+  Ruby 3.4.13 comes from Homebrew `ruby@3.4`, not `ruby`, which is now 4.0.
+- Test setup also turns on `Capybara.enable_aria_label` (icon-only buttons are found by `aria-label`),
+  includes `ActiveSupport::Testing::TimeHelpers`, and defines a `not_change` negated matcher.

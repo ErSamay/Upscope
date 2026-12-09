@@ -1,0 +1,28 @@
+<%# One row of the monitors list. Replaced live by Monitoring::BroadcastCheck when the status changes (spec 005). %>
+<tr id="<%= dom_id(check) %>" class="hover:bg-surface-raised/50">
+  <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap">
+    <span class="flex items-center gap-2">
+      <%= render Ui::StatusDotComponent.new(status: check.status) %>
+      <span aria-hidden="true" class="text-fg-muted"><%= t("ui.status.#{check.status}") %></span>
+    </span>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> max-w-md">
+    <%= link_to check.name, edit_check_path(check), class: "block truncate font-medium text-fg hover:underline" %>
+    <span class="block truncate text-xs text-fg-muted" title="<%= check.target %>"><%= check.target %></span>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %>">
+    <%= render Ui::BadgeComponent.new(label: t("checks.kinds.#{check.kind}")) %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted">
+    <%= Checks::IntervalLabel.call(check.interval_seconds) %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted">
+    <% if check.last_checked_at %>
+      <time datetime="<%= check.last_checked_at.iso8601 %>" title="<%= l(check.last_checked_at, format: :long) %>">
+        <%= t("dashboard.checks.check.ago", time: time_ago_in_words(check.last_checked_at)) %>
+      </time>
+    <% else %>
+      <%= t("dashboard.checks.check.never") %>
+    <% end %>
+  </td>
+</tr>

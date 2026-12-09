@@ -1,0 +1,10 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "fingerprint": "6b725034d5159810f72eb818c336cae230c9e7c52bcab5a5e9a02f72cd6b8d0c",
+      "file": "app/services/monitoring/create_result_partitions.rb",
+      "note": "DDL cannot bind identifiers. The table name and bounds come only from a computed Date, and both are quoted (spec 005)."
+    }
+  ]
+}

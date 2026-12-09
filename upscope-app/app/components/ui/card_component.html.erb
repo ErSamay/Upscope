@@ -1,0 +1,16 @@
+<section class="rounded-lg border border-line bg-surface">
+  <% if header? %>
+    <header class="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+      <% if @title.present? %>
+        <h2 class="text-sm font-semibold text-fg"><%= @title %></h2>
+      <% end %>
+      <% if header_actions? %>
+        <div class="flex items-center gap-2"><%= header_actions %></div>
+      <% end %>
+    </header>
+  <% end %>
+  <div class="<%= body_class %>"><%= content %></div>
+  <% if footer? %>
+    <footer class="border-t border-line px-5 py-3"><%= footer %></footer>
+  <% end %>
+</section>

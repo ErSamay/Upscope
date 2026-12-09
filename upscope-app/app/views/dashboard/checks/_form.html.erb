@@ -1,0 +1,50 @@
+<div class="max-w-2xl space-y-6">
+  <%= form_with model: check, class: "space-y-6" do |f| %>
+    <%= render Ui::CardComponent.new(title: t(".monitor_card")) do %>
+      <div class="space-y-5">
+        <div class="space-y-1.5">
+          <p class="block text-sm font-medium text-fg"><%= t(".type") %></p>
+          <p class="text-sm text-fg"><%= t(".type_value") %></p>
+          <p class="text-xs text-fg-muted"><%= t(".type_hint") %></p>
+        </div>
+        <%= f.url_field :target, autofocus: check.new_record?, placeholder: "https://example.com", hint: t(".target_hint") %>
+        <%= f.text_field :name, hint: t(".name_hint") %>
+      </div>
+    <% end %>
+
+    <%= render Ui::CardComponent.new(title: t(".settings_card")) do %>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <%= f.select :interval_seconds, Check::INTERVALS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
+                     hint: t(".interval_hint") %>
+        <%= f.select :timeout_seconds, Check::TIMEOUTS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
+                     hint: t(".timeout_hint") %>
+      </div>
+    <% end %>
+
+    <div class="flex items-center gap-3">
+      <%= f.submit check.new_record? ? t(".create") : t(".update") %>
+      <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, href: checks_path) %>
+    </div>
+  <% end %>
+
+  <% if check.persisted? %>
+    <%= render Ui::CardComponent.new(title: t(".danger_card")) do %>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="text-sm text-fg-muted"><%= t(".danger_body") %></p>
+        <%= render Ui::ButtonComponent.new(label: t(".delete"), variant: :danger,
+              data: { action: "ui--modal#open", "ui--modal-id-param": "delete-check-modal" }) %>
+      </div>
+    <% end %>
+
+    <%= render Ui::ModalComponent.new(id: "delete-check-modal", title: t(".delete")) do |modal| %>
+      <% modal.with_body do %>
+        <p><%= t(".delete_confirm", name: check.name_was || check.name) %></p>
+      <% end %>
+      <% modal.with_footer do %>
+        <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+        <%= button_to t(".delete_button"), check_path(check), method: :delete,
+                      class: Ui::ButtonComponent.classes(variant: :danger) %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

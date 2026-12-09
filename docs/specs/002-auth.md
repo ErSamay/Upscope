@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 0 |
 | **Depends on** | 001 |
 | **Domain** | Accounts |
@@ -406,16 +406,16 @@ Factories: `spec/factories/accounts.rb`, `users.rb` (confirmed by default, trait
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] Every route in "Routes" exists with the exact path, and registration edit and destroy do not.
-- [ ] A new visitor can sign up, confirm, log in and log out in the browser in development.
-- [ ] Sign up writes user, account and membership together, or nothing.
-- [ ] Emails show in `/letter_opener` with the subjects from this spec.
-- [ ] Admin login at `/admin/login` still works.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
-- [ ] `.env.example` has `MAILER_FROM`, `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD`.
-- [ ] `assume_ssl` and `force_ssl` are on in production.
+- [x] Every task below is complete.
+- [x] Every route in "Routes" exists with the exact path, and registration edit and destroy do not.
+- [x] A new visitor can sign up, confirm, log in and log out in the browser in development.
+- [x] Sign up writes user, account and membership together, or nothing.
+- [x] Emails show in `/letter_opener` with the subjects from this spec.
+- [x] Admin login at `/admin/login` still works.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] `.env.example` has `MAILER_FROM`, `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD`.
+- [x] `assume_ssl` and `force_ssl` are on in production.
 
 ## Tasks
 
@@ -438,4 +438,32 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Devise 5.0.4. Every per-model option in the `User` model is supported per model (checked in the gem), so `AdminUser` is unaffected.
+- Rails 8.1 still defaults `datetime_type` to `:timestamp`, so `config/initializers/timestamptz.rb` sets `:timestamptz`
+  with `ActiveSupport.on_load(:active_record_postgresqladapter)`.
+- `DeviseCreateUsers` was written by hand from the Devise 5.0.4 template instead of running `generate devise User`,
+  because the generator also edits `config/routes.rb` and adds files this spec does not want.
+- `memberships.account_id` has no single-column index. The unique (`account_id`, `user_id`) index covers it.
+- The logged-out root uses `redirect("/login", status: 302)`. The default is 301, which browsers cache,
+  and that would loop between `/` and `/login` after log in.
+- `Users::SessionsController#after_sign_out_path_for` returns `/login`, so the "You are logged out." notice
+  is not lost in the extra `/` redirect.
+- **Conflict, open:** with `config.paranoid = true`, Devise 5 never shows the `locked` and `last_attempt`
+  messages (see `Devise::Models::Lockable#unauthenticated_message`). The account still locks and the unlock
+  email is still sent. The copy keys exist. Paranoid stays on until the user decides.
+- `Accounts::BuildOwnerAccount` cuts the user name so the account name stays within 100 characters.
+- `UiFormBuilder` gained a `label:` option, for "New password" and "Confirm new password" on the reset page.
+- `config.parent_mailer = "ApplicationMailer"`, so Devise emails use `layouts/mailer`.
+  The email button uses inline styles with hex colors, because emails cannot load Tailwind.
+- Production also turns on the `/up` exclusion in `config.ssl_options`, so health checks over HTTP keep working.
+- Generated Devise views not used by any route, left for the user to remove:
+  `app/views/users/registrations/edit.html.erb`, `app/views/users/shared/_error_messages.html.erb`,
+  `app/views/users/shared/_links.html.erb`.
+- The reset page shows a token error as a message above the form, because the token is a hidden field.
+- An expired confirmation link renders the resend page with status 200, not 422. Devise 5.0.4 calls `render :new`
+  without a status there (see the TODO in `Devise::ConfirmationsController#show`). The error text is shown.
+- A failed sign up save returns 422: Rails maps `ActiveRecord::RecordNotSaved` to 422, and the transaction
+  rolls back the user, account and membership.
+- `spec/requests/admin/login_spec.rb` proves admin login still works and that an app user cannot open `/admin`.
+- Checked in development on 2026-12-09: `/signup` POST created the user, account and owner membership with the
+  browser timezone, and the confirmation email showed in `/letter_opener` with its subject.

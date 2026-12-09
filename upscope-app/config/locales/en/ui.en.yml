@@ -1,0 +1,15 @@
+en:
+  ui:
+    flash:
+      close: Close
+    modal:
+      close: Close
+    pagination:
+      label: Pages
+    status:
+      pending: Not checked yet
+      up: Up
+      verifying: Verifying
+      down: Down
+      paused: Paused
+      maintenance: Maintenance

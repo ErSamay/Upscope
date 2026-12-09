@@ -17,7 +17,8 @@ default: &default
   encoding: unicode
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Each check worker thread holds a connection, so the pool is at least CHECK_THREADS + 10 (spec 005).
+  max_connections: <%= [ ENV.fetch("RAILS_MAX_THREADS", 5).to_i, ENV.fetch("CHECK_THREADS", 10).to_i + 10 ].max %>
   # Development and test use the Docker PostgreSQL from compose.yaml.
   # Values come from .env (see .env.example).
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
@@ -26,43 +27,31 @@ default: &default
   password: <%= ENV["DB_PASSWORD"] %>
 
 
+# Development and test are multi-database configs like production (spec 005).
+# primary uses db/structure.sql because check_results is partitioned. schema.rb cannot keep that.
 development:
-  <<: *default
-  database: upscope_app_development
-
-  # The specified database role being used to connect to PostgreSQL.
-  # To create additional roles in PostgreSQL see `$ createuser --help`.
-  # When left blank, PostgreSQL will use the default role. This is
-  # the same name as the operating system user running Rails.
-  #username: upscope_app
-
-  # The password associated with the PostgreSQL role (username).
-  #password:
-
-  # Connect on a TCP socket. Omitted by default since the client uses a
-  # domain socket that doesn't need configuration. Windows does not have
-  # domain sockets, so uncomment these lines.
-  #host: localhost
-
-  # The TCP port the server listens on. Defaults to 5432.
-  # If your server runs on a different port number, change accordingly.
-  #port: 5432
-
-  # Schema search path. The server defaults to $user,public
-  #schema_search_path: myapp,sharedapp,public
-
-  # Minimum log levels, in increasing order:
-  #   debug5, debug4, debug3, debug2, debug1,
-  #   log, notice, warning, error, fatal, and panic
-  # Defaults to warning.
-  #min_messages: notice
+  primary:
+    <<: *default
+    database: upscope_app_development
+    schema_format: sql
+  queue:
+    <<: *default
+    database: upscope_app_development_queue
+    migrations_paths: db/queue_migrate
+  cable:
+    <<: *default
+    database: upscope_app_development_cable
+    migrations_paths: db/cable_migrate
 
 # Warning: The database defined as "test" will be erased and
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
+# Tests use the :test job adapter and the async cable adapter, so only primary.
 test:
-  <<: *default
-  database: upscope_app_test
+  primary:
+    <<: *default
+    database: upscope_app_test
+    schema_format: sql
 
 # As with config/credentials.yml, you never want to store sensitive information,
 # like your database password, in your source code. If your source code is
@@ -94,17 +83,21 @@ production:
   primary: &primary_production
     <<: *default
     database: upscope_app_production
+    schema_format: sql
     username: upscope_app
     password: <%= ENV["UPSCOPE_APP_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
     database: upscope_app_production_cache
+    schema_format: ruby
     migrations_paths: db/cache_migrate
   queue:
     <<: *primary_production
     database: upscope_app_production_queue
+    schema_format: ruby
     migrations_paths: db/queue_migrate
   cable:
     <<: *primary_production
     database: upscope_app_production_cable
+    schema_format: ruby
     migrations_paths: db/cable_migrate

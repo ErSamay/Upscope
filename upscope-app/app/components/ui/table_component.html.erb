@@ -1,0 +1,22 @@
+<%= render Ui::CardComponent.new(padded: false) do %>
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-line">
+      <thead>
+        <tr>
+          <% @columns.each do |column| %>
+            <th scope="col" class="<%= HEADER_CELL %>"><%= column %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-line">
+        <% if rows? %>
+          <% rows.each do |row| %>
+            <tr class="hover:bg-surface-raised/50"><%= row %></tr>
+          <% end %>
+        <% else %>
+          <%= content %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

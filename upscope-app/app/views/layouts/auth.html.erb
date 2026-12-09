@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html class="h-full bg-canvas text-fg antialiased">
+  <head>
+    <title><%= content_for?(:title) ? "#{content_for(:title)} · Upscope" : "Upscope" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="application-name" content="Upscope">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <%# Logged-out pages (spec 002). ui--modal stays on <body>, see spec 001 implementation notes. %>
+  <body class="h-full" data-controller="ui--modal">
+    <%= render Ui::FlashComponent.new(flash: flash) %>
+
+    <main class="flex min-h-full flex-col items-center justify-center px-4 py-12">
+      <div class="w-full max-w-[420px]">
+        <p class="mb-6 flex items-center justify-center gap-2 text-xl font-semibold text-fg">
+          <span class="size-2.5 rounded-full bg-up" aria-hidden="true"></span>
+          Upscope
+        </p>
+
+        <%= render Ui::CardComponent.new(title: content_for(:title)) do %>
+          <%= yield %>
+        <% end %>
+
+        <% if content_for?(:auth_footer) %>
+          <nav class="mt-6 flex flex-col items-center gap-2 text-sm text-fg-muted">
+            <%= yield :auth_footer %>
+          </nav>
+        <% end %>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html class="h-full bg-canvas text-fg antialiased">
+  <head>
+    <title><%= content_for?(:title) ? "#{content_for(:title)} · Upscope" : "Upscope" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="application-name" content="Upscope">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <%# Logged-in app frame (spec 003). ui--modal stays on <body>, see spec 001 implementation notes. %>
+  <body class="h-full" data-controller="ui--modal">
+    <% sidebar = Dashboard::SidebarComponent.new(items: Dashboard::Navigation::ITEMS,
+                                                  active_key: content_for(:nav_key), user: Current.user) %>
+
+    <div class="min-h-full" data-controller="ui--drawer" data-action="keydown.esc@window->ui--drawer#close">
+      <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line lg:block" data-testid="sidebar">
+        <%= render sidebar %>
+      </aside>
+
+      <div hidden class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="<%= t("dashboard.drawer.open") %>"
+           data-ui--drawer-target="drawer" data-testid="drawer">
+        <div class="absolute inset-0 bg-canvas/80" data-action="click->ui--drawer#close" data-testid="drawer-backdrop"></div>
+        <div class="relative h-full w-64 max-w-[80%] border-r border-line" data-action="click->ui--drawer#closeOnLink">
+          <button type="button" data-action="ui--drawer#close" data-ui--drawer-target="closeButton"
+                  aria-label="<%= t("dashboard.drawer.close") %>"
+                  class="absolute right-3 top-4 z-10 rounded-md p-1 text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <%= render Ui::IconComponent.new(name: "x-mark", size: 20) %>
+          </button>
+          <%= render Dashboard::SidebarComponent.new(items: Dashboard::Navigation::ITEMS,
+                                                     active_key: content_for(:nav_key), user: Current.user) %>
+        </div>
+      </div>
+
+      <div class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-surface px-4 lg:hidden">
+        <button type="button" data-action="ui--drawer#open" aria-label="<%= t("dashboard.drawer.open") %>"
+                class="rounded-md p-1 text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <%= render Ui::IconComponent.new(name: "bars-3", size: 24) %>
+        </button>
+        <%= link_to authenticated_root_path, class: "flex items-center gap-2 font-semibold text-fg" do %>
+          <span class="size-2.5 rounded-full bg-up" aria-hidden="true"></span>
+          Upscope
+        <% end %>
+      </div>
+
+      <div class="lg:pl-64">
+        <main class="mx-auto max-w-[1280px] space-y-6 p-8">
+          <%= render Ui::PageHeaderComponent.new(title: content_for(:page_title)) do |header| %>
+            <% header.with_actions { content_for(:page_actions) } if content_for?(:page_actions) %>
+          <% end %>
+          <%= render Ui::FlashComponent.new(flash: flash, inline: true) %>
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 1 |
 | **Depends on** | 004 |
 | **Domain** | Monitoring |
@@ -452,14 +452,14 @@ DNS in tests: stub `Monitoring::TargetGuard#resolve!` or `Resolv::DNS` in a shar
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] `bin/dev` runs web, CSS and jobs. A new monitor turns "Up" within one interval in development.
-- [ ] Stopping the target (for example a local server with `ALLOW_PRIVATE_TARGETS=true`) shows "Verifying", then "Down", then "Up" again after restart, live in the list.
-- [ ] `db/structure.sql` contains the partitioned `check_results` with 3 partitions.
-- [ ] `/admin/jobs` works behind admin login.
-- [ ] All tests listed above exist and pass. No test touches the real network.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
-- [ ] `docs/architecture.md` "Request flow" updated with the real class names from this spec.
+- [x] Every task below is complete.
+- [x] `bin/dev` runs web, CSS and jobs. A new monitor turns "Up" within one interval in development.
+- [x] Stopping the target (for example a local server with `ALLOW_PRIVATE_TARGETS=true`) shows "Verifying", then "Down", then "Up" again after restart, live in the list.
+- [x] `db/structure.sql` contains the partitioned `check_results` with 3 partitions.
+- [x] `/admin/jobs` works behind admin login.
+- [x] All tests listed above exist and pass. No test touches the real network.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] `docs/architecture.md` "Request flow" updated with the real class names from this spec.
 
 ## Tasks
 
@@ -483,4 +483,27 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Versions:** solid_queue 1.7.2 (`limits_concurrency ... on_conflict: :discard`), mission_control-jobs 1.3.1,
+  webmock 4.4.0, turbo-rails 2.0.23, PostgreSQL 17.12 server and client.
+- **Mission Control:** basic auth is turned off with the module setter `MissionControl::Jobs.http_basic_auth_enabled = false`
+  in `config/initializers/mission_control.rb`. The engine copies its config in `before_initialize`, so
+  `config.mission_control.jobs.*` in an initializer is too late. The request spec stubs
+  `MissionControl::Jobs::ApplicationController#process_action`, because the dashboard does not support the `:test` adapter.
+  Real `/admin/jobs` was checked by hand with Solid Queue.
+- **`db/structure.sql`:** PostgreSQL 17.12 dumps `ALTER COLUMN ... SET (pg_attver=...)` lines. They load cleanly:
+  the file was loaded into an empty database in a rolled-back transaction and gave 3 partitions.
+- **`RecordStats`:** the upsert SQL is two fixed constants, one per table. PostgreSQL needs the existing row's columns
+  qualified with the table name inside `ON CONFLICT DO UPDATE`, and fixed strings keep Brakeman clean.
+- **Brakeman:** `config/brakeman.ignore` holds one entry with a note: the partition DDL in `CreateResultPartitions`.
+  DDL cannot bind identifiers. The name and bounds come from a computed `Date` and are quoted.
+- **`Http::Client`:** `Net::HTTP.new(host, port, nil)` turns off proxies from `ENV`, which would bypass IP pinning.
+  WebMock reports `Errno::EHOSTUNREACH` as "No route to host".
+- **Broadcast:** `broadcast_replace_later_to` enqueues `Turbo::Streams::ActionBroadcastJob`.
+- **Monitors list:** `Ui::TableComponent` also takes whole `<tr>` rows as block content, so each row can carry `dom_id`
+  and be replaced by Turbo Streams. Request specs count rows by `<tr id="check_`.
+- **DNS in tests:** `spec/support/dns_helpers.rb` replaces `Resolv::DNS.open` before every example with an empty table.
+  `stub_dns("host" => "ip")` answers lookups.
+- **Dev seeds:** `db/seeds/development/checks.rb` adds 3 monitors to the demo account. `.env` needs `DEMO_USER_EMAIL`
+  and `DEMO_USER_PASSWORD` (from `.env.example`).
+- **Manual run:** with `ALLOW_PRIVATE_TARGETS=true` and a local server on port 8099, the check went up, then verifying
+  and down after the server stopped, then up after it restarted. `httpbin.org/status/503` went down after the 20 second re-check.

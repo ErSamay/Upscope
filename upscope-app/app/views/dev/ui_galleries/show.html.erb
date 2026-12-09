@@ -1,0 +1,121 @@
+<% content_for :title, "UI gallery" %>
+
+<%# Developer page. Sample text here is not product copy, so it is not in locale files. %>
+<main class="mx-auto max-w-5xl space-y-6 px-6 py-10">
+  <header>
+    <h1 class="text-2xl font-semibold text-fg">UI gallery</h1>
+    <p class="mt-1 text-sm text-fg-muted">Every component from spec 001, in every variant. Development and test only.</p>
+  </header>
+
+  <%= render Ui::CardComponent.new(title: "Ui::ButtonComponent") do %>
+    <div class="space-y-4">
+      <% %i[sm md].each do |size| %>
+        <div class="flex flex-wrap items-center gap-3">
+          <% Ui::ButtonComponent::VARIANTS.each_key do |variant| %>
+            <%= render Ui::ButtonComponent.new(label: variant.to_s.capitalize, variant: variant, size: size) %>
+          <% end %>
+          <%= render Ui::ButtonComponent.new(label: "With icon", size: size, icon: "plus") %>
+          <%= render Ui::ButtonComponent.new(label: "Link", variant: :secondary, size: size, href: "#") %>
+          <%= render Ui::ButtonComponent.new(label: "Disabled", size: size, disabled: true) %>
+          <%= render Ui::ButtonComponent.new(label: "Disabled link", variant: :secondary, size: size, href: "#", disabled: true) %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "Ui::IconComponent") do %>
+    <div class="flex flex-wrap items-center gap-4 text-fg-muted">
+      <% %w[check-circle x-circle exclamation-triangle information-circle x-mark chevron-down ellipsis-horizontal bars-3 plus].each do |name| %>
+        <span class="flex items-center gap-2 text-xs" title="<%= name %>">
+          <%= render Ui::IconComponent.new(name: name) %> <%= name %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "Ui::BadgeComponent") do %>
+    <div class="flex flex-wrap items-center gap-2">
+      <% Ui::BadgeComponent::TONES.each_key do |tone| %>
+        <%= render Ui::BadgeComponent.new(label: tone.to_s.capitalize, tone: tone) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "Ui::StatusDotComponent") do %>
+    <div class="flex flex-wrap items-center gap-6">
+      <% Ui::StatusDotComponent::COLORS.each_key do |status| %>
+        <span class="flex items-center gap-2 text-sm text-fg-muted">
+          <%= render Ui::StatusDotComponent.new(status: status, pulse: status == :down) %>
+          <%= t("ui.status.#{status}") %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "Ui::CardComponent") do |card| %>
+    <% card.with_header_actions do %>
+      <%= render Ui::ButtonComponent.new(label: "Action", variant: :ghost, size: :sm) %>
+    <% end %>
+    <% card.with_footer do %>
+      <p class="text-xs text-fg-muted">Card footer slot.</p>
+    <% end %>
+    <p class="text-sm text-fg-muted">Card body with a title, header actions and a footer.</p>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "Ui::FlashComponent") do %>
+    <p class="text-sm text-fg-muted">This page sets a sample notice and alert. They show at the top right. Close each with its button.</p>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "Ui::EmptyStateComponent", padded: false) do %>
+    <div class="p-5">
+      <%= render Ui::EmptyStateComponent.new(title: "No monitors yet", body: "Create your first monitor to start watching a website.", icon: "information-circle") do |empty| %>
+        <% empty.with_actions do %>
+          <%= render Ui::ButtonComponent.new(label: "New monitor", icon: "plus") %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "Ui::ModalComponent") do %>
+    <%= render Ui::ButtonComponent.new(label: "Open modal", variant: :secondary,
+          data: { action: "ui--modal#open", "ui--modal-id-param": "gallery-modal" }) %>
+    <%= render Ui::ModalComponent.new(id: "gallery-modal", title: "Delete monitor") do |modal| %>
+      <% modal.with_body do %>
+        <p>Sample modal body. Press Esc, click the backdrop or the close button to close it.</p>
+      <% end %>
+      <% modal.with_footer do %>
+        <%= render Ui::ButtonComponent.new(label: "Cancel", variant: :ghost, data: { action: "ui--modal#close" }) %>
+        <%= render Ui::ButtonComponent.new(label: "Delete", variant: :danger) %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "Ui::DropdownComponent and Ui::DropdownItemComponent") do %>
+    <div class="flex items-center gap-6">
+      <%= render Ui::DropdownComponent.new(align: :left) do |dropdown| %>
+        <% dropdown.with_trigger do %>
+          Actions <%= render Ui::IconComponent.new(name: "chevron-down", size: 16) %>
+        <% end %>
+        <% dropdown.with_item(label: "Edit", href: "#") %>
+        <% dropdown.with_item(label: "Pause", icon: "x-circle") %>
+        <% dropdown.with_item(label: "Delete", href: "#", method: :delete, tone: :danger) %>
+      <% end %>
+      <%= render Ui::DropdownComponent.new do |dropdown| %>
+        <% dropdown.with_trigger do %>
+          <%= render Ui::IconComponent.new(name: "ellipsis-horizontal", size: 16) %>
+          <span class="sr-only">Empty menu</span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: "UiFormBuilder") do %>
+    <%= form_with model: @sample_form, scope: :sample_form, url: "#", class: "max-w-md space-y-5" do |form| %>
+      <%= form.text_field :name, hint: "Shown on your profile." %>
+      <%= form.email_field :email %>
+      <%= form.toggle :notify, label: "Send me alerts", hint: "Email when a monitor goes down." %>
+      <%= form.check_box :notify, id: "sample_form_notify_check_box" %>
+      <%= form.submit "Save" %>
+    <% end %>
+  <% end %>
+</main>
