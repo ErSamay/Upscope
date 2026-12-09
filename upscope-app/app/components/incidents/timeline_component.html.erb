@@ -1,0 +1,15 @@
+<% if lines.empty? %>
+  <p class="text-sm text-fg-muted"><%= t("incidents.timeline.empty") %></p>
+<% else %>
+  <ol class="space-y-4">
+    <% lines.each do |line| %>
+      <li class="flex items-start gap-3">
+        <%= render Ui::IconComponent.new(name: line.icon, size: 20, class_name: "mt-0.5 shrink-0 #{line.icon_class}") %>
+        <div class="min-w-0">
+          <p class="text-sm text-fg"><%= line.text %></p>
+          <time class="text-xs text-fg-muted" datetime="<%= line.at.iso8601 %>"><%= l(line.at, format: :incident) %></time>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

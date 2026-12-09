@@ -21,6 +21,26 @@
       </div>
     <% end %>
 
+    <%= render Ui::CardComponent.new(title: t(".notify_card")) do %>
+      <%# The hidden empty value makes unchecking every box work. %>
+      <%= hidden_field_tag "check[alert_channel_ids][]", "", id: nil %>
+      <% if alert_channels.empty? %>
+        <p class="text-sm text-fg-muted"><%= t(".notify_empty") %></p>
+      <% else %>
+        <fieldset class="space-y-3" aria-describedby="notify-hint">
+          <legend class="sr-only"><%= t(".notify_card") %></legend>
+          <% alert_channels.each do |channel| %>
+            <label class="flex items-center gap-3 text-sm text-fg">
+              <%= check_box_tag "check[alert_channel_ids][]", channel.id, selected_channel_ids.include?(channel.id),
+                                id: "check_alert_channel_#{channel.id}", class: UiFormBuilder::CHECK_BOX %>
+              <%= t("alerting.channel_label.#{channel.kind}", address: channel.email_address || channel.name) %>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
+      <p id="notify-hint" class="mt-3 text-xs text-fg-muted"><%= t(".notify_hint") %></p>
+    <% end %>
+
     <div class="flex items-center gap-3">
       <%= f.submit check.new_record? ? t(".create") : t(".update") %>
       <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, href: checks_path) %>

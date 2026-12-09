@@ -5,9 +5,10 @@ module Dashboard
 
     ITEMS = [
       Item.new(key: :dashboard, label_key: "dashboard.nav.dashboard", icon: "home", path_helper: :authenticated_root_path),
-      Item.new(key: :monitors, label_key: "dashboard.nav.monitors", icon: "signal", path_helper: :checks_path)
+      Item.new(key: :monitors, label_key: "dashboard.nav.monitors", icon: "signal", path_helper: :checks_path),
+      Item.new(key: :incidents, label_key: "dashboard.nav.incidents", icon: "shield-exclamation", path_helper: :incidents_path)
       # Later specs add items here, one line each, in this order:
-      # monitors (004), incidents (006), status_pages (021), maintenance (024),
+      # status_pages (021), maintenance (024),
       # team (026), integrations (017)
     ].freeze
   end

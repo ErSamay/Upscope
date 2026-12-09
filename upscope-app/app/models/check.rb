@@ -42,6 +42,12 @@ class Check < ApplicationRecord
   has_many :check_results # rubocop:disable Rails/HasManyOrHasOneDependent
   has_many :hourly_stats, class_name: "CheckStatHourly" # rubocop:disable Rails/HasManyOrHasOneDependent
   has_many :daily_stats, class_name: "CheckStatDaily" # rubocop:disable Rails/HasManyOrHasOneDependent
+  # The database cascades incidents and their events (spec 006).
+  has_many :incidents # rubocop:disable Rails/HasManyOrHasOneDependent
+  has_one :open_incident, -> { ongoing }, class_name: "Incident", inverse_of: :check # rubocop:disable Rails/HasManyOrHasOneDependent
+  # Set through Alerting::SyncCheckChannels only (spec 007).
+  has_many :check_alert_channels, dependent: :delete_all
+  has_many :alert_channels, through: :check_alert_channels
 
   enum :kind, { http: "http" }, validate: true
   enum :status, {

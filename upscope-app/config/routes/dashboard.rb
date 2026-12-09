@@ -14,6 +14,7 @@ end
 # (from Dashboard::BaseController), not a 404.
 scope module: :dashboard do
   resources :checks, path: "monitors", except: :show
+  resources :incidents, only: %i[index show]
 end
 
 # 302, not the default 301: browsers cache a 301, which would loop after log in.

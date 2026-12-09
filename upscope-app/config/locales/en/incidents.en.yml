@@ -1,0 +1,61 @@
+# Copy for incidents (spec 006).
+en:
+  time:
+    formats:
+      incident: "%b %-d, %Y %H:%M"
+  dashboard:
+    nav:
+      incidents: Incidents
+    incidents:
+      index:
+        title: Incidents
+        tabs:
+          label: Filter incidents
+          all: All
+          ongoing: Ongoing
+          resolved: Resolved
+        columns:
+          status: Status
+          monitor: Monitor
+          cause: Root cause
+          started: Started
+          duration: Duration
+        empty:
+          all:
+            title: No incidents
+          ongoing:
+            title: No ongoing incidents
+          resolved:
+            title: No resolved incidents
+          body: When a monitor goes down, you will see it here.
+      show:
+        title: Incident on %{name}
+        open_monitor: Open monitor
+        timeline: Timeline
+        summary:
+          title: Summary
+          monitor: Monitor
+          cause: Root cause
+          started: Started
+          resolved: Resolved
+          not_yet: Not yet
+          duration: Duration
+          resolution: Resolved because
+        details:
+          title: Details
+          resolved_ip: Resolved IP
+          final_url: Final URL
+          status_code: HTTP status code
+  incidents:
+    status:
+      ongoing: Ongoing
+      resolved: Resolved
+    ongoing_for: Ongoing for %{duration}
+    resolution:
+      recovered: Monitor is up again
+      paused: Monitor was paused
+    events:
+      opened: "Monitor went down. Cause: %{cause}"
+      resolved: Monitor is up again. Down for %{duration}
+    timeline:
+      empty: No events yet.

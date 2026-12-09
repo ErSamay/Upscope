@@ -14,6 +14,8 @@ class Account < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :users, through: :memberships
   has_many :checks, dependent: :destroy
+  has_many :incidents # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  has_many :alert_channels # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :timezone, timezone: true

@@ -25,11 +25,11 @@ CREATE TABLE public.accounts (
     created_at timestamp(6) with time zone NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL
 );
-ALTER TABLE ONLY public.accounts ALTER COLUMN id SET (pg_attver=59823216);
-ALTER TABLE ONLY public.accounts ALTER COLUMN name SET (pg_attver=59823216);
-ALTER TABLE ONLY public.accounts ALTER COLUMN timezone SET (pg_attver=59823216);
-ALTER TABLE ONLY public.accounts ALTER COLUMN created_at SET (pg_attver=59823216);
-ALTER TABLE ONLY public.accounts ALTER COLUMN updated_at SET (pg_attver=59823216);
+ALTER TABLE ONLY public.accounts ALTER COLUMN id SET (pg_attver=78362632);
+ALTER TABLE ONLY public.accounts ALTER COLUMN name SET (pg_attver=78362632);
+ALTER TABLE ONLY public.accounts ALTER COLUMN timezone SET (pg_attver=78362632);
+ALTER TABLE ONLY public.accounts ALTER COLUMN created_at SET (pg_attver=78362632);
+ALTER TABLE ONLY public.accounts ALTER COLUMN updated_at SET (pg_attver=78362632);
 
 
 --
@@ -66,15 +66,15 @@ CREATE TABLE public.active_admin_comments (
     created_at timestamp(6) with time zone NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL
 );
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN id SET (pg_attver=59842664);
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN namespace SET (pg_attver=59842664);
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN body SET (pg_attver=59842664);
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN resource_type SET (pg_attver=59842664);
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN resource_id SET (pg_attver=59842664);
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN author_type SET (pg_attver=59842664);
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN author_id SET (pg_attver=59842664);
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN created_at SET (pg_attver=59842664);
-ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN updated_at SET (pg_attver=59842664);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN id SET (pg_attver=78382080);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN namespace SET (pg_attver=78382080);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN body SET (pg_attver=78382080);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN resource_type SET (pg_attver=78382080);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN resource_id SET (pg_attver=78382080);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN author_type SET (pg_attver=78382080);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN author_id SET (pg_attver=78382080);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN created_at SET (pg_attver=78382080);
+ALTER TABLE ONLY public.active_admin_comments ALTER COLUMN updated_at SET (pg_attver=78382080);
 
 
 --
@@ -110,14 +110,14 @@ CREATE TABLE public.admin_users (
     created_at timestamp(6) with time zone NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL
 );
-ALTER TABLE ONLY public.admin_users ALTER COLUMN id SET (pg_attver=59862512);
-ALTER TABLE ONLY public.admin_users ALTER COLUMN email SET (pg_attver=59862512);
-ALTER TABLE ONLY public.admin_users ALTER COLUMN encrypted_password SET (pg_attver=59862512);
-ALTER TABLE ONLY public.admin_users ALTER COLUMN reset_password_token SET (pg_attver=59862512);
-ALTER TABLE ONLY public.admin_users ALTER COLUMN reset_password_sent_at SET (pg_attver=59862512);
-ALTER TABLE ONLY public.admin_users ALTER COLUMN remember_created_at SET (pg_attver=59862512);
-ALTER TABLE ONLY public.admin_users ALTER COLUMN created_at SET (pg_attver=59862512);
-ALTER TABLE ONLY public.admin_users ALTER COLUMN updated_at SET (pg_attver=59862512);
+ALTER TABLE ONLY public.admin_users ALTER COLUMN id SET (pg_attver=78401928);
+ALTER TABLE ONLY public.admin_users ALTER COLUMN email SET (pg_attver=78401928);
+ALTER TABLE ONLY public.admin_users ALTER COLUMN encrypted_password SET (pg_attver=78401928);
+ALTER TABLE ONLY public.admin_users ALTER COLUMN reset_password_token SET (pg_attver=78401928);
+ALTER TABLE ONLY public.admin_users ALTER COLUMN reset_password_sent_at SET (pg_attver=78401928);
+ALTER TABLE ONLY public.admin_users ALTER COLUMN remember_created_at SET (pg_attver=78401928);
+ALTER TABLE ONLY public.admin_users ALTER COLUMN created_at SET (pg_attver=78401928);
+ALTER TABLE ONLY public.admin_users ALTER COLUMN updated_at SET (pg_attver=78401928);
 
 
 --
@@ -140,6 +140,104 @@ ALTER SEQUENCE public.admin_users_id_seq OWNED BY public.admin_users.id;
 
 
 --
+-- Name: alert_channels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.alert_channels (
+    id bigint NOT NULL,
+    account_id bigint NOT NULL,
+    kind character varying NOT NULL,
+    name character varying NOT NULL,
+    membership_id bigint,
+    config jsonb DEFAULT '{}'::jsonb NOT NULL,
+    notify_down boolean DEFAULT true NOT NULL,
+    notify_up boolean DEFAULT true NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL
+);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN id SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN account_id SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN kind SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN name SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN membership_id SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN config SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN notify_down SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN notify_up SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN created_at SET (pg_attver=81117272);
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN updated_at SET (pg_attver=81117272);
+
+
+--
+-- Name: alert_channels_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.alert_channels_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: alert_channels_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.alert_channels_id_seq OWNED BY public.alert_channels.id;
+
+
+--
+-- Name: alert_deliveries; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.alert_deliveries (
+    id bigint NOT NULL,
+    account_id bigint NOT NULL,
+    incident_id bigint NOT NULL,
+    alert_channel_id bigint NOT NULL,
+    event character varying NOT NULL,
+    sequence integer DEFAULT 0 NOT NULL,
+    status character varying DEFAULT 'pending'::character varying NOT NULL,
+    attempts integer DEFAULT 0 NOT NULL,
+    sent_at timestamp(6) with time zone,
+    error_message character varying,
+    created_at timestamp(6) with time zone NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL
+);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN id SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN account_id SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN incident_id SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN alert_channel_id SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN event SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN sequence SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN status SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN attempts SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN sent_at SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN error_message SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN created_at SET (pg_attver=81282456);
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN updated_at SET (pg_attver=81282456);
+
+
+--
+-- Name: alert_deliveries_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.alert_deliveries_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: alert_deliveries_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.alert_deliveries_id_seq OWNED BY public.alert_deliveries.id;
+
+
+--
 -- Name: ar_internal_metadata; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -149,10 +247,45 @@ CREATE TABLE public.ar_internal_metadata (
     created_at timestamp(6) with time zone NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL
 );
-ALTER TABLE ONLY public.ar_internal_metadata ALTER COLUMN key SET (pg_attver=59882808);
-ALTER TABLE ONLY public.ar_internal_metadata ALTER COLUMN value SET (pg_attver=59882808);
-ALTER TABLE ONLY public.ar_internal_metadata ALTER COLUMN created_at SET (pg_attver=59882808);
-ALTER TABLE ONLY public.ar_internal_metadata ALTER COLUMN updated_at SET (pg_attver=59882808);
+ALTER TABLE ONLY public.ar_internal_metadata ALTER COLUMN key SET (pg_attver=78422248);
+ALTER TABLE ONLY public.ar_internal_metadata ALTER COLUMN value SET (pg_attver=78422248);
+ALTER TABLE ONLY public.ar_internal_metadata ALTER COLUMN created_at SET (pg_attver=78422248);
+ALTER TABLE ONLY public.ar_internal_metadata ALTER COLUMN updated_at SET (pg_attver=78422248);
+
+
+--
+-- Name: check_alert_channels; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.check_alert_channels (
+    id bigint NOT NULL,
+    check_id bigint NOT NULL,
+    alert_channel_id bigint NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL
+);
+ALTER TABLE ONLY public.check_alert_channels ALTER COLUMN id SET (pg_attver=81254808);
+ALTER TABLE ONLY public.check_alert_channels ALTER COLUMN check_id SET (pg_attver=81254808);
+ALTER TABLE ONLY public.check_alert_channels ALTER COLUMN alert_channel_id SET (pg_attver=81254808);
+ALTER TABLE ONLY public.check_alert_channels ALTER COLUMN created_at SET (pg_attver=81254808);
+
+
+--
+-- Name: check_alert_channels_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.check_alert_channels_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: check_alert_channels_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.check_alert_channels_id_seq OWNED BY public.check_alert_channels.id;
 
 
 --
@@ -171,15 +304,15 @@ CREATE TABLE public.check_results (
     details jsonb DEFAULT '{}'::jsonb NOT NULL
 )
 PARTITION BY RANGE (checked_at);
-ALTER TABLE ONLY public.check_results ALTER COLUMN id SET (pg_attver=60466864);
-ALTER TABLE ONLY public.check_results ALTER COLUMN checked_at SET (pg_attver=60466864);
-ALTER TABLE ONLY public.check_results ALTER COLUMN check_id SET (pg_attver=60466864);
-ALTER TABLE ONLY public.check_results ALTER COLUMN passed SET (pg_attver=60466864);
-ALTER TABLE ONLY public.check_results ALTER COLUMN response_time_ms SET (pg_attver=60466864);
-ALTER TABLE ONLY public.check_results ALTER COLUMN status_code SET (pg_attver=60466864);
-ALTER TABLE ONLY public.check_results ALTER COLUMN error_code SET (pg_attver=60466864);
-ALTER TABLE ONLY public.check_results ALTER COLUMN error_message SET (pg_attver=60466864);
-ALTER TABLE ONLY public.check_results ALTER COLUMN details SET (pg_attver=60466864);
+ALTER TABLE ONLY public.check_results ALTER COLUMN id SET (pg_attver=78435384);
+ALTER TABLE ONLY public.check_results ALTER COLUMN checked_at SET (pg_attver=78435384);
+ALTER TABLE ONLY public.check_results ALTER COLUMN check_id SET (pg_attver=78435384);
+ALTER TABLE ONLY public.check_results ALTER COLUMN passed SET (pg_attver=78435384);
+ALTER TABLE ONLY public.check_results ALTER COLUMN response_time_ms SET (pg_attver=78435384);
+ALTER TABLE ONLY public.check_results ALTER COLUMN status_code SET (pg_attver=78435384);
+ALTER TABLE ONLY public.check_results ALTER COLUMN error_code SET (pg_attver=78435384);
+ALTER TABLE ONLY public.check_results ALTER COLUMN error_message SET (pg_attver=78435384);
+ALTER TABLE ONLY public.check_results ALTER COLUMN details SET (pg_attver=78435384);
 
 
 --
@@ -216,15 +349,15 @@ CREATE TABLE public.check_results_2026_12 (
     error_message character varying,
     details jsonb DEFAULT '{}'::jsonb NOT NULL
 );
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN id SET (pg_attver=60484360);
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN checked_at SET (pg_attver=60484360);
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN check_id SET (pg_attver=60484360);
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN passed SET (pg_attver=60484360);
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN response_time_ms SET (pg_attver=60484360);
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN status_code SET (pg_attver=60484360);
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN error_code SET (pg_attver=60484360);
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN error_message SET (pg_attver=60484360);
-ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN details SET (pg_attver=60484360);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN id SET (pg_attver=78449688);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN checked_at SET (pg_attver=78449688);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN check_id SET (pg_attver=78449688);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN passed SET (pg_attver=78449688);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN response_time_ms SET (pg_attver=78449688);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN status_code SET (pg_attver=78449688);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN error_code SET (pg_attver=78449688);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN error_message SET (pg_attver=78449688);
+ALTER TABLE ONLY public.check_results_2026_12 ALTER COLUMN details SET (pg_attver=78449688);
 
 
 --
@@ -242,15 +375,15 @@ CREATE TABLE public.check_results_2027_01 (
     error_message character varying,
     details jsonb DEFAULT '{}'::jsonb NOT NULL
 );
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN id SET (pg_attver=60508696);
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN checked_at SET (pg_attver=60508696);
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN check_id SET (pg_attver=60508696);
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN passed SET (pg_attver=60508696);
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN response_time_ms SET (pg_attver=60508696);
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN status_code SET (pg_attver=60508696);
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN error_code SET (pg_attver=60508696);
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN error_message SET (pg_attver=60508696);
-ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN details SET (pg_attver=60508696);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN id SET (pg_attver=78466712);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN checked_at SET (pg_attver=78466712);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN check_id SET (pg_attver=78466712);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN passed SET (pg_attver=78466712);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN response_time_ms SET (pg_attver=78466712);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN status_code SET (pg_attver=78466712);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN error_code SET (pg_attver=78466712);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN error_message SET (pg_attver=78466712);
+ALTER TABLE ONLY public.check_results_2027_01 ALTER COLUMN details SET (pg_attver=78466712);
 
 
 --
@@ -268,15 +401,15 @@ CREATE TABLE public.check_results_2027_02 (
     error_message character varying,
     details jsonb DEFAULT '{}'::jsonb NOT NULL
 );
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN id SET (pg_attver=60535256);
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN checked_at SET (pg_attver=60535256);
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN check_id SET (pg_attver=60535256);
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN passed SET (pg_attver=60535256);
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN response_time_ms SET (pg_attver=60535256);
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN status_code SET (pg_attver=60535256);
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN error_code SET (pg_attver=60535256);
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN error_message SET (pg_attver=60535256);
-ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN details SET (pg_attver=60535256);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN id SET (pg_attver=78483968);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN checked_at SET (pg_attver=78483968);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN check_id SET (pg_attver=78483968);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN passed SET (pg_attver=78483968);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN response_time_ms SET (pg_attver=78483968);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN status_code SET (pg_attver=78483968);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN error_code SET (pg_attver=78483968);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN error_message SET (pg_attver=78483968);
+ALTER TABLE ONLY public.check_results_2027_02 ALTER COLUMN details SET (pg_attver=78483968);
 
 
 --
@@ -294,15 +427,15 @@ CREATE TABLE public.check_stats_daily (
     response_time_min_ms integer,
     response_time_max_ms integer
 );
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN id SET (pg_attver=60595328);
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN check_id SET (pg_attver=60595328);
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN bucket_date SET (pg_attver=60595328);
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN checks_count SET (pg_attver=60595328);
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN failures_count SET (pg_attver=60595328);
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN responses_count SET (pg_attver=60595328);
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN response_time_sum_ms SET (pg_attver=60595328);
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN response_time_min_ms SET (pg_attver=60595328);
-ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN response_time_max_ms SET (pg_attver=60595328);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN id SET (pg_attver=78501536);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN check_id SET (pg_attver=78501536);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN bucket_date SET (pg_attver=78501536);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN checks_count SET (pg_attver=78501536);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN failures_count SET (pg_attver=78501536);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN responses_count SET (pg_attver=78501536);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN response_time_sum_ms SET (pg_attver=78501536);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN response_time_min_ms SET (pg_attver=78501536);
+ALTER TABLE ONLY public.check_stats_daily ALTER COLUMN response_time_max_ms SET (pg_attver=78501536);
 
 
 --
@@ -339,15 +472,15 @@ CREATE TABLE public.check_stats_hourly (
     response_time_min_ms integer,
     response_time_max_ms integer
 );
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN id SET (pg_attver=60570240);
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN check_id SET (pg_attver=60570240);
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN bucket_start SET (pg_attver=60570240);
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN checks_count SET (pg_attver=60570240);
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN failures_count SET (pg_attver=60570240);
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN responses_count SET (pg_attver=60570240);
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN response_time_sum_ms SET (pg_attver=60570240);
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN response_time_min_ms SET (pg_attver=60570240);
-ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN response_time_max_ms SET (pg_attver=60570240);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN id SET (pg_attver=78517736);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN check_id SET (pg_attver=78517736);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN bucket_start SET (pg_attver=78517736);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN checks_count SET (pg_attver=78517736);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN failures_count SET (pg_attver=78517736);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN responses_count SET (pg_attver=78517736);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN response_time_sum_ms SET (pg_attver=78517736);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN response_time_min_ms SET (pg_attver=78517736);
+ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN response_time_max_ms SET (pg_attver=78517736);
 
 
 --
@@ -392,23 +525,23 @@ CREATE TABLE public.checks (
     created_at timestamp(6) with time zone NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL
 );
-ALTER TABLE ONLY public.checks ALTER COLUMN id SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN account_id SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN name SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN kind SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN target SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN interval_seconds SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN timeout_seconds SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN status SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN settings SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN next_check_at SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN last_checked_at SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN status_changed_at SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN consecutive_failures SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN first_failure_at SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN last_response_time_ms SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN created_at SET (pg_attver=59895984);
-ALTER TABLE ONLY public.checks ALTER COLUMN updated_at SET (pg_attver=59895984);
+ALTER TABLE ONLY public.checks ALTER COLUMN id SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN account_id SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN name SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN kind SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN target SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN interval_seconds SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN timeout_seconds SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN status SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN settings SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN next_check_at SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN last_checked_at SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN status_changed_at SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN consecutive_failures SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN first_failure_at SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN last_response_time_ms SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN created_at SET (pg_attver=78534576);
+ALTER TABLE ONLY public.checks ALTER COLUMN updated_at SET (pg_attver=78534576);
 
 
 --
@@ -431,6 +564,97 @@ ALTER SEQUENCE public.checks_id_seq OWNED BY public.checks.id;
 
 
 --
+-- Name: incident_events; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.incident_events (
+    id bigint NOT NULL,
+    incident_id bigint NOT NULL,
+    kind character varying NOT NULL,
+    occurred_at timestamp(6) with time zone NOT NULL,
+    data jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL
+);
+ALTER TABLE ONLY public.incident_events ALTER COLUMN id SET (pg_attver=78564448);
+ALTER TABLE ONLY public.incident_events ALTER COLUMN incident_id SET (pg_attver=78564448);
+ALTER TABLE ONLY public.incident_events ALTER COLUMN kind SET (pg_attver=78564448);
+ALTER TABLE ONLY public.incident_events ALTER COLUMN occurred_at SET (pg_attver=78564448);
+ALTER TABLE ONLY public.incident_events ALTER COLUMN data SET (pg_attver=78564448);
+ALTER TABLE ONLY public.incident_events ALTER COLUMN created_at SET (pg_attver=78564448);
+
+
+--
+-- Name: incident_events_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.incident_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: incident_events_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.incident_events_id_seq OWNED BY public.incident_events.id;
+
+
+--
+-- Name: incidents; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.incidents (
+    id bigint NOT NULL,
+    account_id bigint NOT NULL,
+    check_id bigint NOT NULL,
+    started_at timestamp(6) with time zone NOT NULL,
+    resolved_at timestamp(6) with time zone,
+    resolution character varying,
+    cause_code character varying NOT NULL,
+    cause_message character varying,
+    status_code integer,
+    details jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp(6) with time zone NOT NULL,
+    updated_at timestamp(6) with time zone NOT NULL,
+    CONSTRAINT incidents_resolved_after_started CHECK (((resolved_at IS NULL) OR (resolved_at >= started_at)))
+);
+ALTER TABLE ONLY public.incidents ALTER COLUMN id SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN account_id SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN check_id SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN started_at SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN resolved_at SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN resolution SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN cause_code SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN cause_message SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN status_code SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN details SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN created_at SET (pg_attver=78583552);
+ALTER TABLE ONLY public.incidents ALTER COLUMN updated_at SET (pg_attver=78583552);
+
+
+--
+-- Name: incidents_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.incidents_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: incidents_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.incidents_id_seq OWNED BY public.incidents.id;
+
+
+--
 -- Name: memberships; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -442,12 +666,12 @@ CREATE TABLE public.memberships (
     created_at timestamp(6) with time zone NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL
 );
-ALTER TABLE ONLY public.memberships ALTER COLUMN id SET (pg_attver=59924704);
-ALTER TABLE ONLY public.memberships ALTER COLUMN account_id SET (pg_attver=59924704);
-ALTER TABLE ONLY public.memberships ALTER COLUMN user_id SET (pg_attver=59924704);
-ALTER TABLE ONLY public.memberships ALTER COLUMN role SET (pg_attver=59924704);
-ALTER TABLE ONLY public.memberships ALTER COLUMN created_at SET (pg_attver=59924704);
-ALTER TABLE ONLY public.memberships ALTER COLUMN updated_at SET (pg_attver=59924704);
+ALTER TABLE ONLY public.memberships ALTER COLUMN id SET (pg_attver=78608704);
+ALTER TABLE ONLY public.memberships ALTER COLUMN account_id SET (pg_attver=78608704);
+ALTER TABLE ONLY public.memberships ALTER COLUMN user_id SET (pg_attver=78608704);
+ALTER TABLE ONLY public.memberships ALTER COLUMN role SET (pg_attver=78608704);
+ALTER TABLE ONLY public.memberships ALTER COLUMN created_at SET (pg_attver=78608704);
+ALTER TABLE ONLY public.memberships ALTER COLUMN updated_at SET (pg_attver=78608704);
 
 
 --
@@ -476,7 +700,7 @@ ALTER SEQUENCE public.memberships_id_seq OWNED BY public.memberships.id;
 CREATE TABLE public.schema_migrations (
     version character varying NOT NULL
 );
-ALTER TABLE ONLY public.schema_migrations ALTER COLUMN version SET (pg_attver=59943184);
+ALTER TABLE ONLY public.schema_migrations ALTER COLUMN version SET (pg_attver=78627264);
 
 
 --
@@ -502,23 +726,23 @@ CREATE TABLE public.users (
     created_at timestamp(6) with time zone NOT NULL,
     updated_at timestamp(6) with time zone NOT NULL
 );
-ALTER TABLE ONLY public.users ALTER COLUMN id SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN name SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN timezone SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN email SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN encrypted_password SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN reset_password_token SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN reset_password_sent_at SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN remember_created_at SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN confirmation_token SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN confirmed_at SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN confirmation_sent_at SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN unconfirmed_email SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN failed_attempts SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN unlock_token SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN locked_at SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN created_at SET (pg_attver=59955208);
-ALTER TABLE ONLY public.users ALTER COLUMN updated_at SET (pg_attver=59955208);
+ALTER TABLE ONLY public.users ALTER COLUMN id SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN name SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN timezone SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN email SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN encrypted_password SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN reset_password_token SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN reset_password_sent_at SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN remember_created_at SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN confirmation_token SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN confirmed_at SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN confirmation_sent_at SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN unconfirmed_email SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN failed_attempts SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN unlock_token SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN locked_at SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN created_at SET (pg_attver=78638016);
+ALTER TABLE ONLY public.users ALTER COLUMN updated_at SET (pg_attver=78638016);
 
 
 --
@@ -583,6 +807,27 @@ ALTER TABLE ONLY public.admin_users ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
+-- Name: alert_channels id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_channels ALTER COLUMN id SET DEFAULT nextval('public.alert_channels_id_seq'::regclass);
+
+
+--
+-- Name: alert_deliveries id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_deliveries ALTER COLUMN id SET DEFAULT nextval('public.alert_deliveries_id_seq'::regclass);
+
+
+--
+-- Name: check_alert_channels id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.check_alert_channels ALTER COLUMN id SET DEFAULT nextval('public.check_alert_channels_id_seq'::regclass);
+
+
+--
 -- Name: check_results id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -608,6 +853,20 @@ ALTER TABLE ONLY public.check_stats_hourly ALTER COLUMN id SET DEFAULT nextval('
 --
 
 ALTER TABLE ONLY public.checks ALTER COLUMN id SET DEFAULT nextval('public.checks_id_seq'::regclass);
+
+
+--
+-- Name: incident_events id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.incident_events ALTER COLUMN id SET DEFAULT nextval('public.incident_events_id_seq'::regclass);
+
+
+--
+-- Name: incidents id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.incidents ALTER COLUMN id SET DEFAULT nextval('public.incidents_id_seq'::regclass);
 
 
 --
@@ -649,11 +908,35 @@ ALTER TABLE ONLY public.admin_users
 
 
 --
+-- Name: alert_channels alert_channels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_channels
+    ADD CONSTRAINT alert_channels_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: alert_deliveries alert_deliveries_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_deliveries
+    ADD CONSTRAINT alert_deliveries_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: ar_internal_metadata ar_internal_metadata_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.ar_internal_metadata
     ADD CONSTRAINT ar_internal_metadata_pkey PRIMARY KEY (key);
+
+
+--
+-- Name: check_alert_channels check_alert_channels_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.check_alert_channels
+    ADD CONSTRAINT check_alert_channels_pkey PRIMARY KEY (id);
 
 
 --
@@ -710,6 +993,22 @@ ALTER TABLE ONLY public.check_stats_hourly
 
 ALTER TABLE ONLY public.checks
     ADD CONSTRAINT checks_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: incident_events incident_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.incident_events
+    ADD CONSTRAINT incident_events_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: incidents incidents_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.incidents
+    ADD CONSTRAINT incidents_pkey PRIMARY KEY (id);
 
 
 --
@@ -800,6 +1099,55 @@ CREATE UNIQUE INDEX index_admin_users_on_reset_password_token ON public.admin_us
 
 
 --
+-- Name: index_alert_channels_on_account_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_alert_channels_on_account_id ON public.alert_channels USING btree (account_id);
+
+
+--
+-- Name: index_alert_channels_one_email_per_membership; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_alert_channels_one_email_per_membership ON public.alert_channels USING btree (membership_id) WHERE ((kind)::text = 'email'::text);
+
+
+--
+-- Name: index_alert_deliveries_on_account_id_and_created_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_alert_deliveries_on_account_id_and_created_at ON public.alert_deliveries USING btree (account_id, created_at DESC);
+
+
+--
+-- Name: index_alert_deliveries_on_alert_channel_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_alert_deliveries_on_alert_channel_id ON public.alert_deliveries USING btree (alert_channel_id);
+
+
+--
+-- Name: index_alert_deliveries_uniqueness; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_alert_deliveries_uniqueness ON public.alert_deliveries USING btree (incident_id, alert_channel_id, event, sequence);
+
+
+--
+-- Name: index_check_alert_channels_on_alert_channel_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_check_alert_channels_on_alert_channel_id ON public.check_alert_channels USING btree (alert_channel_id);
+
+
+--
+-- Name: index_check_alert_channels_on_check_id_and_alert_channel_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_check_alert_channels_on_check_id_and_alert_channel_id ON public.check_alert_channels USING btree (check_id, alert_channel_id);
+
+
+--
 -- Name: index_check_stats_daily_on_check_id_and_bucket_date; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -832,6 +1180,34 @@ CREATE INDEX index_checks_on_account_id_and_status ON public.checks USING btree 
 --
 
 CREATE INDEX index_checks_on_next_check_at_active ON public.checks USING btree (next_check_at) WHERE ((status)::text <> ALL (ARRAY[('paused'::character varying)::text, ('maintenance'::character varying)::text]));
+
+
+--
+-- Name: index_incident_events_on_incident_id_and_occurred_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_incident_events_on_incident_id_and_occurred_at ON public.incident_events USING btree (incident_id, occurred_at DESC);
+
+
+--
+-- Name: index_incidents_on_account_id_and_started_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_incidents_on_account_id_and_started_at ON public.incidents USING btree (account_id, started_at DESC);
+
+
+--
+-- Name: index_incidents_on_check_id_and_started_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_incidents_on_check_id_and_started_at ON public.incidents USING btree (check_id, started_at DESC);
+
+
+--
+-- Name: index_incidents_one_open_per_check; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_incidents_one_open_per_check ON public.incidents USING btree (check_id) WHERE (resolved_at IS NULL);
 
 
 --
@@ -927,6 +1303,38 @@ ALTER TABLE ONLY public.check_stats_hourly
 
 
 --
+-- Name: incidents fk_rails_18e68b9a35; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.incidents
+    ADD CONSTRAINT fk_rails_18e68b9a35 FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE CASCADE;
+
+
+--
+-- Name: alert_channels fk_rails_1b91265fc1; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_channels
+    ADD CONSTRAINT fk_rails_1b91265fc1 FOREIGN KEY (membership_id) REFERENCES public.memberships(id) ON DELETE CASCADE;
+
+
+--
+-- Name: alert_deliveries fk_rails_20b5598dca; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_deliveries
+    ADD CONSTRAINT fk_rails_20b5598dca FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE CASCADE;
+
+
+--
+-- Name: incidents fk_rails_3097672f6f; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.incidents
+    ADD CONSTRAINT fk_rails_3097672f6f FOREIGN KEY (check_id) REFERENCES public.checks(id) ON DELETE CASCADE;
+
+
+--
 -- Name: checks fk_rails_36fd524c62; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -943,11 +1351,51 @@ ALTER TABLE ONLY public.check_stats_daily
 
 
 --
+-- Name: check_alert_channels fk_rails_73aae1b5ec; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.check_alert_channels
+    ADD CONSTRAINT fk_rails_73aae1b5ec FOREIGN KEY (alert_channel_id) REFERENCES public.alert_channels(id) ON DELETE CASCADE;
+
+
+--
+-- Name: alert_deliveries fk_rails_89a37c9be7; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_deliveries
+    ADD CONSTRAINT fk_rails_89a37c9be7 FOREIGN KEY (alert_channel_id) REFERENCES public.alert_channels(id) ON DELETE CASCADE;
+
+
+--
+-- Name: check_alert_channels fk_rails_9540bb3776; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.check_alert_channels
+    ADD CONSTRAINT fk_rails_9540bb3776 FOREIGN KEY (check_id) REFERENCES public.checks(id) ON DELETE CASCADE;
+
+
+--
 -- Name: memberships fk_rails_99326fb65d; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.memberships
     ADD CONSTRAINT fk_rails_99326fb65d FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+
+--
+-- Name: alert_deliveries fk_rails_9bab45662d; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_deliveries
+    ADD CONSTRAINT fk_rails_9bab45662d FOREIGN KEY (incident_id) REFERENCES public.incidents(id) ON DELETE CASCADE;
+
+
+--
+-- Name: alert_channels fk_rails_c43633ad91; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.alert_channels
+    ADD CONSTRAINT fk_rails_c43633ad91 FOREIGN KEY (account_id) REFERENCES public.accounts(id) ON DELETE CASCADE;
 
 
 --
@@ -959,12 +1407,25 @@ ALTER TABLE ONLY public.memberships
 
 
 --
+-- Name: incident_events fk_rails_fefada5c31; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.incident_events
+    ADD CONSTRAINT fk_rails_fefada5c31 FOREIGN KEY (incident_id) REFERENCES public.incidents(id) ON DELETE CASCADE;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209160003'),
+('20261209160002'),
+('20261209160001'),
+('20261209150002'),
+('20261209150001'),
 ('20261209140003'),
 ('20261209140002'),
 ('20261209140001'),

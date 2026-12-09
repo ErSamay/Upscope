@@ -1,0 +1,38 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :incidents %>
+<%# Live refresh (spec 006): Incidents::BroadcastIncident refreshes this page, which morphs in place. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from Current.account, :incidents %>
+
+<%= render Ui::TabsComponent.new(label: t(".tabs.label")) do |tabs| %>
+  <% tabs.with_tab(label: t(".tabs.all"), href: incidents_path, active: @status.nil?) %>
+  <% tabs.with_tab(label: t(".tabs.ongoing"), href: incidents_path(status: "ongoing"), active: @status == "ongoing") %>
+  <% tabs.with_tab(label: t(".tabs.resolved"), href: incidents_path(status: "resolved"), active: @status == "resolved") %>
+<% end %>
+
+<% if @pagy.count.zero? %>
+  <%= render Ui::EmptyStateComponent.new(title: t(".empty.#{@status || "all"}.title"), body: t(".empty.body"),
+                                          icon: "shield-exclamation") %>
+<% else %>
+  <%= render Ui::TableComponent.new(columns: [ t(".columns.status"), t(".columns.monitor"), t(".columns.cause"),
+                                               t(".columns.started"), t(".columns.duration") ]) do |table| %>
+    <% @incidents.each do |incident| %>
+      <% table.with_row do %>
+        <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap">
+          <%= render Incidents::StatusBadgeComponent.new(incident: incident) %>
+        </td>
+        <td class="<%= Ui::TableComponent::CELL %> max-w-xs">
+          <%= link_to incident.check.name, incident_path(incident), class: "block truncate font-medium text-fg hover:underline" %>
+        </td>
+        <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= incident_cause_label(incident) %></td>
+        <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted">
+          <time datetime="<%= incident.started_at.iso8601 %>"><%= l(incident.started_at, format: :incident) %></time>
+        </td>
+        <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted"><%= incident_duration_label(incident) %></td>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::PaginationComponent.new(pagy: @pagy) %>
+<% end %>

@@ -13,7 +13,7 @@ RSpec.describe Dashboard::SidebarComponent, type: :component do
   end
 
   it "marks no item when another key is active" do
-    render_inline(described_class.new(items: Dashboard::Navigation::ITEMS, active_key: :incidents, user: user))
+    render_inline(described_class.new(items: Dashboard::Navigation::ITEMS, active_key: :status_pages, user: user))
 
     expect(page).to have_css("nav a.text-fg-muted", text: "Dashboard")
     expect(page).to have_no_css("nav a[aria-current]")
