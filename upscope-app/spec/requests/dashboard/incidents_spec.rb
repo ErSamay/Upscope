@@ -50,6 +50,25 @@ RSpec.describe "Incidents", type: :request do
         expect(response.body).not_to include("/incidents/#{ongoing.id}")
       end
 
+      it "filters by monitor and keeps the filter on the tabs" do
+        other = create(:incident, check: create(:check, account: account, name: "Blog"))
+
+        get "/incidents", params: { check_id: check.id }
+
+        expect(response.body).to include("/incidents/#{ongoing.id}", "/incidents/#{resolved.id}")
+        expect(response.body).not_to include("/incidents/#{other.id}")
+        expect(response.body).to include("/incidents?check_id=#{check.id}&amp;status=ongoing")
+      end
+
+      it "shows an empty list for another account's monitor id" do
+        foreign = create(:incident, check: create(:check))
+
+        get "/incidents", params: { check_id: foreign.check_id }
+
+        expect(response.body).to include("No incidents")
+        expect(response.body).not_to include("/incidents/#{foreign.id}")
+      end
+
       it "shows All for an unknown status" do
         get "/incidents", params: { status: "drop table" }
 
@@ -88,7 +107,7 @@ RSpec.describe "Incidents", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Incident on Shop", "Ongoing", "Timeout", "&lt;b&gt;slow&lt;/b&gt;", "Not yet",
                                          "93.184.215.14", "https://shop.example.com/", "Monitor went down. Cause: Timeout",
-                                         "/monitors/#{check.id}/edit")
+                                         "href=\"/monitors/#{check.id}\"")
         expect(response.body).not_to include("<b>slow</b>", "Resolved because", "HTTP status code")
       end
 

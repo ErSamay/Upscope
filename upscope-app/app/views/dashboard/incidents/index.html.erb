@@ -6,9 +6,11 @@
 <%= turbo_stream_from Current.account, :incidents %>
 
 <%= render Ui::TabsComponent.new(label: t(".tabs.label")) do |tabs| %>
-  <% tabs.with_tab(label: t(".tabs.all"), href: incidents_path, active: @status.nil?) %>
-  <% tabs.with_tab(label: t(".tabs.ongoing"), href: incidents_path(status: "ongoing"), active: @status == "ongoing") %>
-  <% tabs.with_tab(label: t(".tabs.resolved"), href: incidents_path(status: "resolved"), active: @status == "resolved") %>
+  <% tabs.with_tab(label: t(".tabs.all"), href: incidents_path(check_id: @check_id), active: @status.nil?) %>
+  <% tabs.with_tab(label: t(".tabs.ongoing"), href: incidents_path(status: "ongoing", check_id: @check_id),
+                   active: @status == "ongoing") %>
+  <% tabs.with_tab(label: t(".tabs.resolved"), href: incidents_path(status: "resolved", check_id: @check_id),
+                   active: @status == "resolved") %>
 <% end %>
 
 <% if @pagy.count.zero? %>

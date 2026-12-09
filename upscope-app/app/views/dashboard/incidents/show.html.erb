@@ -6,7 +6,7 @@
   <%= render Incidents::StatusBadgeComponent.new(incident: @incident) %>
 <% end %>
 <% content_for :page_actions do %>
-  <%= render Ui::ButtonComponent.new(label: t(".open_monitor"), variant: :secondary, href: edit_check_path(check)) %>
+  <%= render Ui::ButtonComponent.new(label: t(".open_monitor"), variant: :secondary, href: check_path(check)) %>
 <% end %>
 <%# Live refresh (spec 006): Incidents::BroadcastIncident refreshes this page, which morphs in place. %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>

@@ -1,0 +1,33 @@
+<figure class="space-y-2">
+  <div class="flex gap-3">
+    <%# Y axis labels, top to bottom %>
+    <div class="relative w-14 shrink-0 text-right text-xs text-fg-muted" style="height: <%= height %>px" aria-hidden="true">
+      <% grid_lines.each do |y, label| %>
+        <span class="absolute right-0 -translate-y-1/2" style="top: <%= (y / height * 100).round(2) %>%"><%= label %></span>
+      <% end %>
+    </div>
+    <svg class="block w-full overflow-visible" style="height: <%= height %>px" viewBox="<%= view_box %>"
+         preserveAspectRatio="none" role="img" aria-label="<%= aria_label %>" xmlns="http://www.w3.org/2000/svg">
+      <% grid_lines.each do |y, _label| %>
+        <line x1="0" x2="<%= Charts::LineChartComponent::WIDTH %>" y1="<%= y %>" y2="<%= y %>"
+              class="stroke-line" stroke-width="1" vector-effect="non-scaling-stroke" />
+      <% end %>
+      <line x1="0" x2="<%= Charts::LineChartComponent::WIDTH %>" y1="<%= height %>" y2="<%= height %>"
+            class="stroke-line" stroke-width="1" vector-effect="non-scaling-stroke" />
+      <% segments.each do |coords| %>
+        <% if coords.size == 1 %>
+          <circle cx="<%= coords.first[0] %>" cy="<%= coords.first[1] %>" r="3" class="fill-primary" />
+        <% else %>
+          <polygon points="<%= area(coords) %>" class="fill-primary/10" />
+          <polyline points="<%= polyline(coords) %>" fill="none" class="stroke-primary" stroke-width="2"
+                    stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        <% end %>
+      <% end %>
+    </svg>
+  </div>
+  <div class="ml-17 flex justify-between text-xs text-fg-muted" aria-hidden="true">
+    <% x_labels.each do |label| %>
+      <span><%= label %></span>
+    <% end %>
+  </div>
+</figure>

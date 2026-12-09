@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 1 |
 | **Depends on** | 007 |
 | **Domain** | Monitoring |
@@ -257,13 +257,13 @@ Use `travel_to` in every time-based test.
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] The detail page shows real numbers in development for seeded monitors.
-- [ ] Uptime is computed only in `Monitoring::UptimeCalculator`.
-- [ ] Switching chart range updates only the chart frame.
-- [ ] The page refreshes every 60 seconds while visible.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] The detail page shows real numbers in development for seeded monitors.
+- [x] Uptime is computed only in `Monitoring::UptimeCalculator`.
+- [x] Switching chart range updates only the chart frame.
+- [x] The page refreshes every 60 seconds while visible.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -281,4 +281,28 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **`UptimeCalculator`** loads incidents once for the widest range asked so far, and again only for a wider range.
+  It also has `incidents_count(range)` (from the loaded incidents), so the uptime boxes run no extra query.
+  The controller passes the same calculator to `Checks::DailyUptimeQuery` (`calculator:`), so the page makes one incident query.
+- **Exclusions:** `exclusions(start, finish)` returns a list of intervals (empty for now). Downtime is
+  `total(incidents + excluded) - total(excluded)`, so time inside an exclusion never counts as downtime.
+- **`UptimeFormat`** floors with `BigDecimal(value.to_s)`, because float math turns 99.9 into 99.899. It also gives the
+  text and bar colors (`text_color`, `bar_color`), shared by the boxes and the bar.
+- **`Charts::Scale.nice_max`** returns a value at or above the max (200 stays 200). Ticks are the 4 lines above 0.
+- **`Charts::LineChartComponent`:** the SVG plot stretches (`preserveAspectRatio="none"`, `vector-effect="non-scaling-stroke"`);
+  axis labels are HTML around it, so text never stretches. Renders nothing without values; the view shows "No data".
+- **`ResponseTimeSeriesQuery`** is an object: `new(check, range_key)`, then `call` (points), `range` (x axis) and
+  `note_key`. Buckets are UTC.
+- **Day bar title:** a day with no downtime shows "Dec 9: 100%" without ", down 0s".
+- **Header:** name is the page `<h1>`; status dot, label and "for {duration}" sit in the page badge slot (from spec 006).
+- **Frame:** `turbo-frame#response_time` has `data-turbo-action="advance"`, so the URL keeps `range`, and the auto refresh
+  keeps the chosen range.
+- **Auto refresh:** `ui--auto-refresh` restarts its timer when `interval` changes (`intervalValueChanged`). The system spec
+  sets it to 1 second and checks the page updates without a full reload and keeps the scroll.
+- **Incidents filter:** the tabs keep `check_id`.
+- **Index:** `EXPLAIN` of the 24h query (with seq scans off, since the dev table is tiny) uses
+  `index_check_results_on_check_id_and_checked_at` on the current partition only. No new index.
+- **Copy:** `checks.en.yml` had a second top-level `checks:` key by mistake during this spec, which hid the first one;
+  merged into one block. `charts.en.yml` holds the chart aria label.
+- **Manual run:** the 4 dev monitors show real numbers. A monitor that went down before spec 006 shows 100%, since
+  uptime comes from incidents only.

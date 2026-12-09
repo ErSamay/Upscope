@@ -11,7 +11,7 @@ RSpec.describe "Monitors", type: :request do
       check = create(:check)
       requests = [
         -> { get "/monitors" }, -> { get "/monitors/new" }, -> { post "/monitors", params: valid_params },
-        -> { get "/monitors/#{check.id}/edit" }, -> { patch "/monitors/#{check.id}", params: valid_params },
+        -> { get "/monitors/#{check.id}" }, -> { get "/monitors/#{check.id}/edit" }, -> { patch "/monitors/#{check.id}", params: valid_params },
         -> { delete "/monitors/#{check.id}" }
       ]
 
@@ -150,7 +150,7 @@ RSpec.describe "Monitors", type: :request do
         check = account.checks.last
         expect(check).to have_attributes(name: "example.com", status: "pending", interval_seconds: 60, timeout_seconds: 10)
         expect(check.next_check_at).to be <= 60.seconds.from_now
-        expect(response).to redirect_to("/monitors")
+        expect(response).to redirect_to("/monitors/#{check.id}")
         expect(response).to have_http_status(:see_other)
         expect(flash[:notice]).to eq("Monitor created.")
       end
@@ -169,6 +169,82 @@ RSpec.describe "Monitors", type: :request do
         check = account.checks.last
         expect([ check.kind, check.status ]).to eq(%w[http pending])
         expect(check.next_check_at).to be < 1.day.from_now
+      end
+    end
+
+    describe "GET /monitors/:id" do
+      let(:now) { Time.utc(2026, 12, 9, 12, 7) }
+      let(:check) do
+        create(:check, account: account, name: "Shop", target: "https://shop.example.com/", status: "up",
+                       created_at: now - 40.days, status_changed_at: now - (3.hours + 12.minutes), last_checked_at: now - 20.seconds)
+      end
+
+      around { |example| travel_to(now) { example.run } }
+
+      before do
+        create(:incident, check: check, started_at: now - 2.days, resolved_at: now - 2.days + 864, resolution: "recovered",
+                          cause_code: "unexpected_status", status_code: 503)
+        CheckResult.insert!({ check_id: check.id, checked_at: now - 3.minutes, passed: true, response_time_ms: 182 })
+      end
+
+      it "shows status, uptime boxes, the 30 day bar, the chart and the latest incidents" do
+        get "/monitors/#{check.id}"
+
+        expect(response).to have_http_status(:ok)
+        page = Capybara.string(response.body)
+        expect(page).to have_css("h1", text: "Shop")
+        expect(page).to have_text("for 3h 12m")
+        expect(page).to have_text("Last check 20s ago")
+        expect(page).to have_css("a[href='https://shop.example.com/'][target='_blank'][rel='noopener noreferrer nofollow']")
+        expect(page).to have_css("a[href='/monitors/#{check.id}/edit']", text: "Edit")
+        expect(page).to have_css("p.text-up", text: "100%", count: 1)
+        expect(page).to have_css("p.text-warn", text: "99.857%")
+        expect(page).to have_text("1 incident")
+        expect(page).to have_css("div[role='img'] span", count: 30)
+        expect(page).to have_css("turbo-frame#response_time[data-turbo-action='advance'] svg[aria-label='Response time, average 182 ms']")
+        expect(page).to have_css("a[aria-current='page'][href='/monitors/#{check.id}?range=24h']")
+        expect(page).to have_link("HTTP 503", href: "/incidents/#{check.incidents.sole.id}")
+        expect(page).to have_link("View all", href: "/incidents?check_id=#{check.id}")
+        expect(page).to have_css("[data-controller='ui--auto-refresh'][data-ui--auto-refresh-interval-value='60']")
+        expect(response.body).to include('name="turbo-refresh-method" content="morph"')
+      end
+
+      %w[7d 30d].each do |range|
+        it "shows the #{range} range with its note" do
+          get "/monitors/#{check.id}", params: { range: range }
+
+          expect(response.body).to include(range == "7d" ? "Grouped by hour (UTC)" : "Grouped by day (UTC)")
+          expect(Capybara.string(response.body)).to have_css("a[aria-current='page'][href='/monitors/#{check.id}?range=#{range}']")
+        end
+      end
+
+      it "falls back to 24 hours for an unknown range" do
+        get "/monitors/#{check.id}", params: { range: "junk" }
+
+        expect(Capybara.string(response.body)).to have_css("a[aria-current='page'][href='/monitors/#{check.id}?range=24h']")
+      end
+
+      it "renders only the chart frame for a frame request" do
+        get "/monitors/#{check.id}", params: { range: "7d" }, headers: { "Turbo-Frame" => "response_time" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("<turbo-frame", "Grouped by hour (UTC)")
+        expect(response.body).not_to include("<html", "Last 30 days", "Latest incidents")
+      end
+
+      it "shows empty states for a new monitor" do
+        fresh = create(:check, account: account, created_at: now - 10.seconds)
+
+        get "/monitors/#{fresh.id}"
+
+        expect(response.body).to include("Never checked", "No incidents. Nice.", "No data")
+        expect(Capybara.string(response.body)).to have_css("p.text-up", text: "100%", count: 4)
+      end
+
+      it "returns 404 for another account's monitor" do
+        get "/monitors/#{other_check.id}"
+
+        expect(response).to have_http_status(:not_found)
       end
     end
 
@@ -198,7 +274,7 @@ RSpec.describe "Monitors", type: :request do
 
           expect(check.reload).to have_attributes(name: "Store", interval_seconds: 60)
           expect(check.next_check_at).to eq(1.minute.from_now)
-          expect(response).to redirect_to("/monitors")
+          expect(response).to redirect_to("/monitors/#{check.id}")
           expect(flash[:notice]).to eq("Monitor updated.")
         end
       end
