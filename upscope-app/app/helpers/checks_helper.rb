@@ -8,6 +8,19 @@ module ChecksHelper
     Monitoring::UptimeCalculator.new(check).percent((Time.current - 1.day)...Time.current)
   end
 
+  # "GET, 2 headers, codes 200-399, follow redirects" (spec 016).
+  def advanced_http_summary(check)
+    settings = check.typed_settings
+    parts = [ settings.http_method ]
+    count = check.typed_secrets&.headers&.size.to_i
+    parts << t("dashboard.checks.advanced_http.summary.headers", count: count) if count.positive?
+    parts << t("dashboard.checks.advanced_http.summary.basic_auth") if check.typed_secrets&.basic_auth
+    parts << t("dashboard.checks.advanced_http.summary.codes", codes: settings.up_status_codes)
+    parts << t("dashboard.checks.advanced_http.summary.#{settings.follow_redirects ? 'follow' : 'no_follow'}")
+    parts << t("dashboard.checks.advanced_http.summary.slow", ms: settings.slow_threshold_ms) if settings.slow_threshold_ms
+    parts.join(", ")
+  end
+
   def check_response_time(check)
     return "-" if check.last_response_time_ms.nil?
 

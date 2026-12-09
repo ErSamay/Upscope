@@ -20,6 +20,7 @@ scope module: :dashboard do
   end
   resources :checks, path: "monitors" do
     resource :pause, only: %i[create destroy], module: :checks
+    resource :heartbeat_token, only: :create, module: :checks
   end
   resources :incidents, only: %i[index show]
 end

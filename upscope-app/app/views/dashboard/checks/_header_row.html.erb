@@ -1,0 +1,13 @@
+<%# One request header row (spec 016). Locals: name, value %>
+<div class="flex items-start gap-2" data-checks--header-rows-target="row">
+  <input type="text" name="check[secret][headers][][name]" value="<%= name %>" maxlength="100"
+         placeholder="<%= t("dashboard.checks.advanced_http.header_name") %>" aria-label="<%= t("dashboard.checks.advanced_http.header_name") %>"
+         class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %> font-mono">
+  <input type="text" name="check[secret][headers][][value]" value="<%= value %>" maxlength="2000"
+         placeholder="<%= t("dashboard.checks.advanced_http.header_value") %>" aria-label="<%= t("dashboard.checks.advanced_http.header_value") %>"
+         class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %> font-mono">
+  <button type="button" class="mt-1.5 rounded p-1 text-fg-muted hover:text-down" data-action="checks--header-rows#remove"
+          aria-label="<%= t("dashboard.checks.advanced_http.remove_header") %>">
+    <%= render Ui::IconComponent.new(name: "x-mark", size: 16) %>
+  </button>
+</div>

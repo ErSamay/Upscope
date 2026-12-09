@@ -109,4 +109,91 @@ RSpec.describe Monitoring::Http::Client do
   it "rejects a non-http URL" do
     expect { described_class.new("ftp://example.com", timeout: 5).call }.to raise_error(Monitoring::Http::Error::InvalidUrl)
   end
+
+  describe "certificate (spec 015)" do
+    it "captures the certificate of the first hop only" do
+      first = build_certificate(common_name: "example.com", not_after: Time.utc(2027, 1, 30))
+      second = build_certificate(common_name: "www.example.com", not_after: Time.utc(2030, 1, 1))
+      allow_any_instance_of(Net::HTTP).to receive(:peer_cert).and_return(first, second)
+      stub_request(:get, "https://example.com/").to_return(status: 301, headers: { "Location" => "https://www.example.com/" })
+      stub_request(:get, "https://www.example.com/").to_return(status: 200)
+
+      certificate = client.call.certificate
+
+      expect(certificate).to have_attributes(host: "example.com", subject: "example.com", not_after: Time.utc(2027, 1, 30))
+    end
+
+    it "has no certificate for plain HTTP" do
+      stub_request(:get, "http://example.com/").to_return(status: 200)
+
+      expect(described_class.new("http://example.com/", timeout: 5).call.certificate).to be_nil
+    end
+  end
+  describe "request options (spec 016)" do
+    def client_for(**options) = described_class.new("https://example.com/", timeout: 5, **options)
+
+    it "sends each method" do
+      Monitoring::Http::Client::REQUESTS.each_key do |method|
+        stub = stub_request(method.downcase.to_sym, "https://example.com/").to_return(status: 200)
+        client_for(method: method).call
+        expect(stub).to have_been_requested
+      end
+    end
+
+    it "sends user headers, keeps ours only when absent, and always identity encoding" do
+      stub = stub_request(:get, "https://example.com/")
+             .with(headers: { "User-Agent" => "Custom/2", "Accept" => "*/*", "X-Token" => "abc", "Accept-Encoding" => "identity" })
+      client_for(headers: [ [ "User-Agent", "Custom/2" ], [ "X-Token", "abc" ], [ "Accept-Encoding", "gzip" ] ]).call
+
+      expect(stub).to have_been_requested
+    end
+
+    it "sends basic auth and a body for POST" do
+      stub = stub_request(:post, "https://example.com/").with(basic_auth: %w[ops hunter2], body: '{"a":1}')
+      client_for(method: "POST", body: '{"a":1}', basic_auth: %w[ops hunter2]).call
+
+      expect(stub).to have_been_requested
+    end
+
+    it "sends no body for GET" do
+      stub_request(:get, "https://example.com/")
+      client_for(body: "ignored").call
+
+      expect(a_request(:get, "https://example.com/").with { it.body.blank? }).to have_been_made
+    end
+
+    it "follows a 302 after POST as GET without a body" do
+      stub_request(:post, "https://example.com/").to_return(status: 302, headers: { "Location" => "/done" })
+      stub_request(:get, "https://example.com/done").to_return(status: 200)
+
+      expect(client_for(method: "POST", body: "x").call.status).to eq(200)
+      expect(a_request(:get, "https://example.com/done").with { it.body.blank? }).to have_been_made
+    end
+
+    it "keeps method and body on 307 and turns any method into GET on 303" do
+      stub_request(:put, "https://example.com/").to_return(status: 307, headers: { "Location" => "/again" })
+      stub_request(:put, "https://example.com/again").with(body: "x").to_return(status: 303, headers: { "Location" => "/done" })
+      stub_request(:get, "https://example.com/done").to_return(status: 200)
+
+      expect(client_for(method: "PUT", body: "x").call.status).to eq(200)
+    end
+
+    it "drops credentials on a redirect to another host, and keeps them on the same host" do
+      stub_request(:get, "https://example.com/").to_return(status: 301, headers: { "Location" => "https://example.com/a" })
+      stub_request(:get, "https://example.com/a").with(basic_auth: %w[ops pw])
+                                                 .to_return(status: 302, headers: { "Location" => "https://www.example.com/" })
+      stub_request(:get, "https://www.example.com/").to_return(status: 200)
+
+      client_for(basic_auth: %w[ops pw], headers: [ [ "Authorization", "Bearer t" ] ]).call
+
+      expect(a_request(:get, "https://www.example.com/").with { it.headers.keys.none? { |name| name.casecmp?("Authorization") } })
+        .to have_been_made
+    end
+
+    it "returns the 3xx when not following redirects" do
+      stub_request(:get, "https://example.com/").to_return(status: 301, headers: { "Location" => "https://www.example.com/" })
+
+      expect(client_for(follow_redirects: false).call).to have_attributes(status: 301, redirects: [])
+    end
+  end
 end

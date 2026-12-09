@@ -89,9 +89,9 @@ A spec is finished before the next one starts.
 | 011 | [Keyword check and the check type framework](011-keyword-check.md) | 010 | Done |
 | 012 | [Ping check](012-ping-check.md) | 011 | Done |
 | 013 | [Port check](013-port-check.md) | 012 | Done |
-| 014 | [Heartbeat check](014-heartbeat-check.md) | 013 | Ready |
-| 015 | [SSL certificate and domain expiry (RDAP), expiry reminders](015-ssl-domain-expiry.md) | 014 | Ready |
-| 016 | [Advanced HTTP: method, headers, body, auth, status codes, slow response, encryption](016-advanced-http.md) | 015 | Ready |
+| 014 | [Heartbeat check](014-heartbeat-check.md) | 013 | Done |
+| 015 | [SSL certificate and domain expiry (RDAP), expiry reminders](015-ssl-domain-expiry.md) | 014 | Done |
+| 016 | [Advanced HTTP: method, headers, body, auth, status codes, slow response, encryption](016-advanced-http.md) | 015 | Done |
 
 ### Phase 3: Alerting
 

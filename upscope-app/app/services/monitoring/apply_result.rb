@@ -5,10 +5,12 @@ module Monitoring
   class ApplyResult
     ERROR_MESSAGE_LIMIT = 500
 
-    def initialize(check, outcome, checked_at)
+    # next_check_at overrides the normal schedule. RecordHeartbeat uses it for the next deadline (spec 014).
+    def initialize(check, outcome, checked_at, next_check_at: nil)
       @check = check
       @outcome = outcome
       @checked_at = checked_at
+      @next_check_at = next_check_at
     end
 
     def call
@@ -17,6 +19,7 @@ module Monitoring
         next nil if @check.paused? || @check.maintenance?
 
         insert_result
+        record_certificate
         RecordStats.new(@check, @outcome, @checked_at).call
         move_status
       end
@@ -33,6 +36,11 @@ module Monitoring
       })
     end
 
+    def record_certificate
+      certificate = (@outcome.details || {})[:certificate]
+      RecordCertificate.new(@check, certificate, @checked_at).call if certificate
+    end
+
     def move_status
       from = @check.status
       first_failure_before = @check.first_failure_at
@@ -45,13 +53,14 @@ module Monitoring
 
     # update_columns skips validations and callbacks on purpose: these are system columns.
     def changes_for(state, from)
-      changes = {
-        status: state[:status], consecutive_failures: state[:consecutive_failures],
-        last_checked_at: @checked_at, last_response_time_ms: @outcome.response_time_ms,
-        first_failure_at: first_failure_at
-      }
+      changes = { status: state[:status], consecutive_failures: state[:consecutive_failures], first_failure_at: first_failure_at }
+      # For a heartbeat, "last checked" means the last ping, so an overdue run does not move it (spec 014).
+      unless @check.heartbeat? && !@outcome.passed
+        changes.merge!(last_checked_at: @checked_at, last_response_time_ms: @outcome.response_time_ms)
+      end
       changes[:status_changed_at] = @checked_at if state[:status] != from
       changes[:next_check_at] = verify_time if state[:verify]
+      changes[:next_check_at] = @next_check_at if @next_check_at
       changes
     end
 

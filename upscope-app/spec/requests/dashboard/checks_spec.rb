@@ -256,6 +256,139 @@ RSpec.describe "Monitors", type: :request do
       end
     end
 
+    describe "heartbeat monitors (spec 014)" do
+      it "shows the heartbeat form without target or timeout" do
+        get "/monitors/new", params: { kind: "heartbeat" }
+
+        page = Capybara.string(response.body)
+        expect(page).to have_no_field("check[target]")
+        expect(page).to have_no_field("check[timeout_seconds]")
+        expect(page).to have_select("Expected every")
+        expect(page).to have_select("Grace period", selected: "5 minutes")
+      end
+
+      it "creates a heartbeat waiting for its first ping" do
+        post "/monitors", params: { check: { kind: "heartbeat", name: "Nightly backup", interval_seconds: 30,
+                                             settings: { grace_seconds: 60 } } }
+
+        check = account.checks.last
+        expect(response).to redirect_to("/monitors/#{check.id}")
+        expect(check).to have_attributes(kind: "heartbeat", target: nil, next_check_at: nil, status: "pending",
+                                         settings: { "grace_seconds" => 60 })
+        expect(check.heartbeat_token).to match(/\A[A-Za-z0-9_-]{32}\z/)
+
+        get "/monitors/#{check.id}"
+        page = Capybara.string(response.body)
+        expect(page).to have_field(with: check.heartbeat_url, type: "text")
+        expect(page).to have_text("curl -fsS --retry 3 #{check.heartbeat_url}")
+        expect(page).to have_no_css("turbo-frame#response_time")
+
+        get "/monitors/#{check.id}/edit"
+        expect(Capybara.string(response.body)).to have_button("Regenerate URL")
+      end
+
+      it "requires a name" do
+        post "/monitors", params: { check: { kind: "heartbeat", name: "", interval_seconds: 300 } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(Check.count).to eq(0)
+      end
+
+      it "resumes a paused heartbeat waiting for a ping" do
+        check = create(:check, :heartbeat, account: account, status: "up", next_check_at: 1.minute.from_now)
+        Monitoring::PauseCheck.new(check).call
+
+        delete "/monitors/#{check.id}/pause"
+
+        expect(check.reload).to have_attributes(status: "pending", next_check_at: nil)
+      end
+    end
+
+    describe "advanced settings (spec 016)" do
+      let(:advanced) do
+        { settings: { http_method: "POST", up_status_codes: "200-299,401", follow_redirects: "0", slow_threshold_ms: "2000" },
+          secret: { headers: [ { name: "", value: "" }, { name: "Content-Type", value: "application/json" } ], body: '{"ping":1}',
+                    auth_username: "ops", auth_password: "hunter2" } }
+      end
+
+      it "saves the settings and encrypted secrets, and filters secrets from the logged params" do
+        post "/monitors", params: { check: valid_params[:check].merge(advanced) }
+
+        check = account.checks.last
+        expect(check.settings).to eq("http_method" => "POST", "up_status_codes" => "200-299, 401", "follow_redirects" => false,
+                                     "slow_threshold_ms" => 2000)
+        expect(check.typed_secrets).to have_attributes(headers: [ { "name" => "Content-Type", "value" => "application/json" } ],
+                                                       body: '{"ping":1}', basic_auth: %w[ops hunter2])
+        expect(request.filtered_parameters.dig("check", "secret")).to eq("[FILTERED]")
+      end
+
+      it "keeps the password when it is left blank, and removing every header row clears them" do
+        check = create(:check, account: account, secret: { headers: [ { name: "X-A", value: "1" } ], auth_username: "ops", auth_password: "hunter2" })
+
+        patch "/monitors/#{check.id}", params: { check: { secret: { headers: [ { name: "" } ], auth_username: "ops", auth_password: "" } } }
+
+        expect(check.reload.typed_secrets).to have_attributes(headers: [], basic_auth: %w[ops hunter2])
+      end
+
+      it "shows errors in the open card, and never renders the stored password" do
+        check = create(:check, account: account, secret: { auth_username: "ops", auth_password: "hunter2" })
+        get "/monitors/#{check.id}/edit"
+        expect(response.body).not_to include("hunter2")
+        expect(response.body).to include("POST").and include("GET, basic auth, codes 200-399, follow redirects")
+
+        patch "/monitors/#{check.id}", params: { check: { settings: { up_status_codes: "abc" }, secret: { headers: [ { name: "Host", value: "x" } ] } } }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        page = Capybara.string(response.body)
+        expect(page).to have_css("details[open]")
+        expect(page).to have_text("cannot set the Host header")
+        expect(page).to have_text("has an invalid part: abc")
+      end
+
+      it "shows the method badge on the monitor page when it is not GET" do
+        check = create(:check, account: account, settings: { http_method: "POST" })
+
+        get "/monitors/#{check.id}"
+
+        expect(Capybara.string(response.body)).to have_css("span", text: /\APOST\z/)
+      end
+    end
+
+    describe "expiry reminders (spec 015)" do
+      it "saves the toggles" do
+        post "/monitors", params: { check: valid_params[:check].merge(ssl_expiry_reminders: "0", domain_expiry_reminders: "1") }
+
+        expect(account.checks.last).to have_attributes(ssl_expiry_reminders: false, domain_expiry_reminders: true)
+      end
+
+      it "shows each toggle only where it applies" do
+        https = create(:check, account: account, target: "https://shop.example.com/")
+        plain = create(:check, account: account, target: "http://shop.example.com/")
+        ip = create(:check, account: account, kind: "ping", target: "93.184.215.14")
+        heartbeat = create(:check, :heartbeat, account: account)
+
+        toggles = ->(check) do
+          get "/monitors/#{check.id}/edit"
+          page = Capybara.string(response.body)
+          %w[ssl_expiry_reminders domain_expiry_reminders].select { page.has_field?("check[#{it}]", type: "checkbox") }
+        end
+
+        expect(toggles.call(https)).to eq(%w[ssl_expiry_reminders domain_expiry_reminders])
+        expect(toggles.call(plain)).to eq(%w[domain_expiry_reminders])
+        expect(toggles.call(ip)).to eq([])
+        expect(toggles.call(heartbeat)).to eq([])
+      end
+
+      it "shows the SSL and domain cards on the monitor page" do
+        check = create(:check, account: account, target: "https://shop.example.com/", ssl_expires_at: 54.days.from_now,
+                               ssl_issuer: "Let's Encrypt", domain_lookup_status: "unsupported_tld")
+
+        get "/monitors/#{check.id}"
+
+        expect(response.body).to include("SSL certificate", "Expires in 5", "Let&#39;s Encrypt", "does not offer RDAP lookups")
+      end
+    end
+
     describe "alert channels" do
       let(:own_channel) { Alerting::EnsureEmailChannel.new(user.memberships.sole).call }
       let(:teammate_channel) { create(:alert_channel, membership: create(:membership, account: account)) }

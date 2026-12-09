@@ -10,6 +10,7 @@
 #  kind          :string           not null
 #  name          :string           not null
 #  notify_down   :boolean          default(TRUE), not null
+#  notify_expiry :boolean          default(TRUE), not null
 #  notify_up     :boolean          default(TRUE), not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
@@ -40,11 +41,12 @@ class AlertChannel < ApplicationRecord
 
   scope :ordered, -> { order(:name, :id) }
 
-  # event is :down or :up
+  # event is down, up, ssl_expiry or domain_expiry (spec 015).
   def wants?(event)
     case event.to_s
     when "down" then notify_down
     when "up" then notify_up
+    when "ssl_expiry", "domain_expiry" then notify_expiry
     else raise ArgumentError, "Unknown alert event: #{event}"
     end
   end

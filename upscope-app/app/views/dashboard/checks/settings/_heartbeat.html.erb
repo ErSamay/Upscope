@@ -1,0 +1,5 @@
+<%# Heartbeat fields (spec 014). Locals: f, check %>
+<%= f.fields_for :settings, check.typed_settings do |s| %>
+  <%= s.select :grace_seconds, Check::Settings::Heartbeat::GRACE_PERIODS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
+               label: t("checks.settings.heartbeat.grace_seconds"), hint: t("checks.settings.heartbeat.grace_hint") %>
+<% end %>

@@ -15,7 +15,8 @@ module Monitoring
         outcome = @http.outcome_for(response)
         return outcome unless outcome.passed?
 
-        apply_rule(outcome, KeywordMatcher.match?(decode(response), settings.keyword, case_sensitive: settings.case_sensitive))
+        found = KeywordMatcher.match?(decode(response), settings.keyword, case_sensitive: settings.case_sensitive)
+        @http.check_slow(apply_rule(outcome, found))
       end
 
       private

@@ -39,6 +39,11 @@ Rails.application.configure do
   config.action_mailer.raise_delivery_errors = true
 
   # N+1 queries and unused eager loading fail request and system specs (spec 009)
+  # Active Record encryption keys for tests only (spec 016). They protect nothing, so they may be committed.
+  config.active_record.encryption.primary_key = "xSr6AQXAVVFIscyZ4q6pxJFiciLVE3IA"
+  config.active_record.encryption.deterministic_key = "eFw8RLypDEvLLRGCflPkkSnxe9jWEVm3"
+  config.active_record.encryption.key_derivation_salt = "DJH7Ig7yagV9Qppx6KEDELEySeHFiVvE"
+
   config.after_initialize do
     Bullet.enable = true
     Bullet.raise = true

@@ -12,7 +12,8 @@ module Monitoring
         @check.lock!
         next false unless @check.paused?
 
-        @check.update_columns(status: "pending", status_changed_at: @now, next_check_at: @now)
+        # A heartbeat waits for its next ping instead of running at once (spec 014).
+        @check.update_columns(status: "pending", status_changed_at: @now, next_check_at: @check.heartbeat? ? nil : @now)
         @check.pauses.open.update_all(ended_at: @now, updated_at: @now)
         true
       end

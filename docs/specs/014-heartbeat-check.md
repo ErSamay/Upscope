@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 2 |
 | **Depends on** | 013 |
 | **Domain** | Monitoring |
@@ -180,11 +180,11 @@ Add `no_heartbeat` ("No heartbeat received") to `Monitoring::ErrorCodes`. The in
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] In development, `curl` to the heartbeat URL turns the monitor Up, and stopping turns it Down after interval plus grace plus about 20 seconds.
-- [ ] All earlier engine tests still pass after extracting `Monitoring::AfterResult`.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] In development, `curl` to the heartbeat URL turns the monitor Up, and stopping turns it Down after interval plus grace plus about 20 seconds.
+- [x] All earlier engine tests still pass after extracting `Monitoring::AfterResult`.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -200,4 +200,20 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Extra migration:** `AddNullSafeSearchIndexToChecks`. The list search (spec 009) used `lower(name) || ' ' || lower(target)`,
+  which is NULL when `target` is NULL, so heartbeats could not be found by name. The search now uses `coalesce(target, '')`
+  with a new index `index_checks_on_search_null_safe` (EXPLAIN confirmed it is used). The old `index_checks_on_search` is no
+  longer used. Agents may not drop indexes (AGENTS.md), so dropping it is left to the user (pending decision D26).
+- **Migration timestamps:** files dated tomorrow were refused by Rails (`InvalidMigrationTimestampError`) and renamed to today.
+- **Heartbeat URL** uses the mailer `default_url_options` (host, port, and `https` in production) instead of
+  `ENV.fetch("APP_HOST", "localhost:3000")`, so links match the emails in every environment.
+- **Last ping:** for a heartbeat, a failed (overdue) run does not move `last_checked_at`, so "Last ping 2 min ago" stays true.
+- **Target:** a heartbeat drops any submitted target before validation, and that runs before the default name, so a
+  heartbeat is never named after a submitted URL (a model spec caught this order bug).
+- **Timeout rule** (`timeout < interval`) is skipped for heartbeats: the timeout field is hidden and unused.
+- **Test note:** a request spec that does a 404 and then another request in the same example loses the session, so the
+  two not-found cases are separate examples.
+- **Manual run in development** (dev server and `bin/jobs`, interval 30 s, grace 1 min): `curl` turned the monitor Up at once
+  with the next deadline 90 s later; it went Verifying at about 99 s and Down at about 121 s with an incident; a second
+  `curl` brought it Up and resolved the incident ("Expected every 30 seconds plus 1 minute grace").
+  The monitor "tmp heartbeat (spec 014)" was left paused in the development database.

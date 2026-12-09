@@ -8,6 +8,7 @@
 #  kind          :string           not null
 #  name          :string           not null
 #  notify_down   :boolean          default(TRUE), not null
+#  notify_expiry :boolean          default(TRUE), not null
 #  notify_up     :boolean          default(TRUE), not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null

@@ -4,7 +4,7 @@ module Monitoring
     ALL = %w[
       timeout connection_refused connection_reset dns_failure ssl_error
       too_many_redirects blocked_target invalid_url unexpected_status
-      keyword_missing keyword_found no_ping_reply
+      keyword_missing keyword_found no_ping_reply no_heartbeat slow_response
     ].freeze
 
     module_function

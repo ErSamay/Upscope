@@ -97,9 +97,11 @@ module Dashboard
     end
 
     # Status and scheduling columns are never user input. kind is read on create only.
-    # The model keeps only the settings keys of the check's type.
+    # The model keeps only the settings and secret keys of the check's type.
     def check_params
-      params.expect(check: [ :kind, :target, :name, :interval_seconds, :timeout_seconds, { settings: {} } ])
+      params.expect(check: [ :kind, :target, :name, :interval_seconds, :timeout_seconds, :ssl_expiry_reminders,
+                             :domain_expiry_reminders, { settings: {} },
+                             { secret: [ :body, :auth_username, :auth_password, { headers: [ [ :name, :value ] ] } ] } ])
     end
 
     # nil when the form did not send the field at all. Foreign ids are dropped by Alerting::SyncCheckChannels.

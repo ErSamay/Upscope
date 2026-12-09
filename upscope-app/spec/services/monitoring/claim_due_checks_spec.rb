@@ -36,4 +36,10 @@ RSpec.describe Monitoring::ClaimDueChecks do
   it "binds the limit as a value" do
     expect { described_class.new.call(limit: "1; DROP TABLE checks") }.to raise_error(ArgumentError)
   end
+
+  it "never claims a pending heartbeat waiting for its first ping" do
+    heartbeat = create(:check, :heartbeat)
+
+    expect(described_class.new.call).not_to include(heartbeat.id)
+  end
 end

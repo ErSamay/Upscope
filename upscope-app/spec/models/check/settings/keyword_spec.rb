@@ -5,7 +5,8 @@ RSpec.describe Check::Settings::Keyword, type: :model do
     settings = described_class.new
 
     expect(settings).to have_attributes(keyword_mode: "present", case_sensitive: false)
-    expect(described_class.permitted).to eq(%i[keyword keyword_mode case_sensitive])
+    # The HTTP settings come first: keyword checks inherit them (spec 016).
+    expect(described_class.permitted).to eq(%i[http_method up_status_codes follow_redirects slow_threshold_ms keyword keyword_mode case_sensitive])
   end
 
   it "validates the keyword and the mode" do

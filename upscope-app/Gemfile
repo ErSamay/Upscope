@@ -60,6 +60,8 @@ gem "pundit", "~> 2.5"
 
 # Pagination [https://ddnexus.github.io/pagy]
 gem "pagy", "~> 43.8"
+# Registrable domains for RDAP lookups (spec 015)
+gem "public_suffix", "~> 7.1"
 
 # Jobs dashboard at /admin/jobs [https://github.com/rails/mission_control-jobs]
 gem "mission_control-jobs", "~> 1.3"

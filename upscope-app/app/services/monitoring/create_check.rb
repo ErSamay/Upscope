@@ -12,8 +12,7 @@ module Monitoring
 
     def call
       check = @account.checks.new(@params)
-      # Jitter spreads checks created together (spec 000 section 7.2). Uses the interval just assigned.
-      check.next_check_at = Time.current + rand(0..check.interval_seconds.to_i).seconds
+      schedule(check)
 
       Check.transaction do
         Alerting::SyncCheckChannels.new(check, channel_ids).call if check.save
@@ -22,6 +21,17 @@ module Monitoring
     end
 
     private
+
+    # A heartbeat waits for its first ping: NULL next_check_at is never claimed (spec 014).
+    # Other checks start soon, with jitter to spread checks created together (spec 000 section 7.2).
+    def schedule(check)
+      if check.heartbeat?
+        check.heartbeat_token = Check.generate_heartbeat_token
+        check.next_check_at = nil
+      else
+        check.next_check_at = Time.current + rand(0..check.interval_seconds.to_i).seconds
+      end
+    end
 
     def channel_ids
       return @alert_channel_ids unless @alert_channel_ids.nil?
