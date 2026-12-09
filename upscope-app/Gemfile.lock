@@ -559,6 +559,7 @@ DEPENDENCIES
   pagy (~> 43.8)
   pg (~> 1.1)
   propshaft
+  public_suffix (~> 7.1)
   puma (>= 5.0)
   pundit (~> 2.5)
   rails (~> 8.1.4)

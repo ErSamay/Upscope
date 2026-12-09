@@ -33,15 +33,18 @@
     <% if @check.target_kind == :url %>
       <%= link_to @check.target, @check.target, target: "_blank", rel: "noopener noreferrer nofollow",
                   class: "max-w-full truncate text-fg hover:underline" %>
-    <% else %>
+    <% elsif @check.target.present? %>
       <span class="max-w-full truncate text-fg"><%= @check.display_target %></span>
     <% end %>
     <%= render Ui::BadgeComponent.new(label: t(@check.check_type.label_key)) %>
+    <% if @check.typed_secrets && @check.typed_settings.http_method != "GET" %>
+      <%= render Ui::BadgeComponent.new(label: @check.typed_settings.http_method, tone: :info) %>
+    <% end %>
     <span><%= Checks::IntervalLabel.call(@check.interval_seconds) %></span>
     <span>
       <% if @check.last_checked_at %>
         <time datetime="<%= @check.last_checked_at.iso8601 %>">
-          <%= t(".last_check", time: Incidents::DurationLabel.call(Time.current - @check.last_checked_at)) %>
+          <%= t(@check.heartbeat? ? ".last_ping" : ".last_check", time: Incidents::DurationLabel.call(Time.current - @check.last_checked_at)) %>
         </time>
       <% else %>
         <%= t(".never_checked") %>
@@ -57,7 +60,18 @@
     <%= render Checks::UptimeBarComponent.new(days: @days) %>
   <% end %>
 
-  <%= render "response_time", check: @check, series: @series %>
+  <% if @check.ssl_expiry_applies? || @check.domain_expiry_applies? %>
+    <div class="grid gap-6 md:grid-cols-2">
+      <% if @check.ssl_expiry_applies? %><%= render Checks::ExpiryCardComponent.new(check: @check, kind: :ssl) %><% end %>
+      <% if @check.domain_expiry_applies? %><%= render Checks::ExpiryCardComponent.new(check: @check, kind: :domain) %><% end %>
+    </div>
+  <% end %>
+
+  <% if @check.heartbeat? %>
+    <%= render "dashboard/checks/heartbeat_url", check: @check, examples: true %>
+  <% else %>
+    <%= render "response_time", check: @check, series: @series %>
+  <% end %>
 
   <%= render Ui::CardComponent.new(title: t(".incidents_title"), padded: @incidents.empty?) do |card| %>
     <% card.with_header_actions do %>

@@ -14,5 +14,15 @@ en:
       keyword_missing: Keyword not found
       keyword_found: Keyword found
       no_ping_reply: No ping reply
+      no_heartbeat: No heartbeat received
+      slow_response: Slow response
+    slow_message: "%{elapsed}, limit %{limit}"
+    status_codes:
+      empty: must list at least one status code
+      too_many: can have at most %{count} parts
+      invalid: "has an invalid part: %{part}. Use codes like 200 or ranges like 200-299"
+      out_of_range: must use codes from 100 to 599
+      backwards: "has a range that goes backwards: %{part}"
+    heartbeat_expected: Expected every %{interval} plus %{grace} grace
     uptime:
       no_data: No data

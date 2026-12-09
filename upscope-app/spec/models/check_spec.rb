@@ -5,30 +5,45 @@ require "rails_helper"
 # Table name: checks
 # Database name: primary
 #
-#  id                    :bigint           not null, primary key
-#  consecutive_failures  :integer          default(0), not null
-#  first_failure_at      :datetime
-#  interval_seconds      :integer          default(300), not null
-#  kind                  :string           default("http"), not null
-#  last_checked_at       :datetime
-#  last_response_time_ms :integer
-#  name                  :string           not null
-#  next_check_at         :datetime
-#  settings              :jsonb            not null
-#  status                :string           default("pending"), not null
-#  status_changed_at     :datetime
-#  target                :string           not null
-#  timeout_seconds       :integer          default(30), not null
-#  created_at            :datetime         not null
-#  updated_at            :datetime         not null
-#  account_id            :bigint           not null
+#  id                      :bigint           not null, primary key
+#  consecutive_failures    :integer          default(0), not null
+#  domain_checked_at       :datetime
+#  domain_expires_at       :datetime
+#  domain_expiry_reminders :boolean          default(TRUE), not null
+#  domain_lookup_error     :string
+#  domain_lookup_status    :string
+#  domain_name             :string
+#  first_failure_at        :datetime
+#  heartbeat_token         :string
+#  interval_seconds        :integer          default(300), not null
+#  kind                    :string           default("http"), not null
+#  last_checked_at         :datetime
+#  last_response_time_ms   :integer
+#  name                    :string           not null
+#  next_check_at           :datetime
+#  secret_settings         :text
+#  settings                :jsonb            not null
+#  ssl_checked_at          :datetime
+#  ssl_expires_at          :datetime
+#  ssl_expiry_reminders    :boolean          default(TRUE), not null
+#  ssl_issuer              :string
+#  ssl_subject             :string
+#  status                  :string           default("pending"), not null
+#  status_changed_at       :datetime
+#  target                  :string
+#  timeout_seconds         :integer          default(30), not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :bigint           not null
 #
 # Indexes
 #
 #  index_checks_on_account_id_and_name    (account_id, lower((name)::text))
 #  index_checks_on_account_id_and_status  (account_id,status)
+#  index_checks_on_heartbeat_token        (heartbeat_token) UNIQUE WHERE (heartbeat_token IS NOT NULL)
 #  index_checks_on_next_check_at_active   (next_check_at) WHERE ((status)::text <> ALL ((ARRAY['paused'::character varying, 'maintenance'::character varying])::text[]))
 #  index_checks_on_search                 ((((lower((name)::text) || ' '::text) || lower((target)::text))) gin_trgm_ops) USING gin
+#  index_checks_on_search_null_safe       ((((lower((name)::text) || ' '::text) || lower((COALESCE(target, ''::character varying))::text))) gin_trgm_ops) USING gin
 #
 # Foreign Keys
 #
@@ -178,6 +193,88 @@ RSpec.describe Check, type: :model do
 
       expect(check).not_to be_valid
       expect(check.errors[:target]).to be_present
+    end
+  end
+
+  describe "heartbeat (spec 014)" do
+    let(:account) { create(:account) }
+
+    it "needs no target but a name, and drops a submitted target" do
+      check = account.checks.new(kind: "heartbeat", target: "https://example.com", interval_seconds: 30)
+
+      expect(check).not_to be_valid
+      expect(check.errors[:name]).to eq([ "can't be blank" ])
+      expect(check.errors[:target]).to be_empty
+      expect(check.errors[:timeout_seconds]).to be_empty
+      expect(check.target).to be_nil
+
+      check.name = "Backup"
+      expect(check).to be_valid
+    end
+
+    it "still needs a target for other kinds" do
+      %w[http keyword ping port].each do |kind|
+        check = account.checks.new(kind: kind, name: "x")
+        check.validate
+        expect(check.errors[:target]).to include("can't be blank"), kind
+      end
+    end
+
+    it "builds the heartbeat URL from the mailer host" do
+      check = build(:check, :heartbeat, heartbeat_token: "a" * 32)
+
+      expect(check.heartbeat_url).to eq("http://example.com/hb/#{'a' * 32}")
+      expect(build(:check).heartbeat_url).to be_nil
+      expect(Check.generate_heartbeat_token).to match(/\A[A-Za-z0-9_-]{32}\z/)
+    end
+
+    it "is found by search without a target" do
+      check = create(:check, :heartbeat, account: account, name: "Nightly backup")
+
+      expect(Checks::FilterQuery.new(account.checks, ActionController::Parameters.new(q: "nightly")).call).to eq([ check ])
+    end
+  end
+  describe "secrets (spec 016)" do
+    let(:secret) { { headers: [ { name: "X-Token", value: "tok-123" } ], body: "{}", auth_username: "ops", auth_password: "hunter2" } }
+
+    it "round trips encrypted: the column holds no plain secret" do
+      check = create(:check, secret: secret)
+      raw = Check.connection.select_value("SELECT secret_settings FROM checks WHERE id = #{check.id}")
+
+      expect(raw).not_to include("tok-123", "hunter2", "X-Token")
+      expect(check.reload.typed_secrets).to have_attributes(headers: [ { "name" => "X-Token", "value" => "tok-123" } ],
+                                                            body: "{}", basic_auth: %w[ops hunter2])
+    end
+
+    it "keeps the stored password when the form sends a blank one" do
+      check = create(:check, secret: secret)
+
+      check.update!(secret: secret.merge(auth_password: ""))
+      expect(check.reload.typed_secrets.basic_auth).to eq(%w[ops hunter2])
+
+      check.update!(secret: secret.merge(auth_username: "", auth_password: ""))
+      expect(check.reload.secret_hash).not_to have_key("auth_password")
+    end
+
+    it "copies secret errors to the check" do
+      check = build(:check, secret: { headers: [ { name: "Host", value: "evil.com" } ] })
+
+      expect(check).not_to be_valid
+      expect(check.errors[:"secret.headers"]).to eq([ "cannot set the Host header" ])
+    end
+
+    it "ignores secrets for types without them" do
+      expect(create(:check, kind: "ping", target: "example.com", secret: secret).secret_settings).to be_nil
+    end
+
+    it "rejects HEAD for a keyword check, and a slow threshold above the timeout" do
+      keyword = build(:check, kind: "keyword", settings: { keyword: "OK", http_method: "HEAD" })
+      slow = build(:check, timeout_seconds: 30, settings: { slow_threshold_ms: 40_000 })
+
+      expect(keyword).not_to be_valid
+      expect(keyword.errors[:"settings.http_method"]).to eq([ "Keyword monitors need a method that returns a body." ])
+      expect(slow).not_to be_valid
+      expect(slow.errors[:"settings.slow_threshold_ms"]).to eq([ "must be below the timeout" ])
     end
   end
 end

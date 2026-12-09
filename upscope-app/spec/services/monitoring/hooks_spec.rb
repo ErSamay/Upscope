@@ -13,7 +13,7 @@ RSpec.describe Monitoring::Hooks do
   it "opens an incident and sends down alerts when the check went down" do
     down = transition("verifying", "down")
     expect(Incidents::OpenIncident).to receive(:new).with(down, outcome).and_return(instance_double(Incidents::OpenIncident, call: incident))
-    expect(Alerting::Dispatch).to receive(:new).with(incident, :down).and_return(dispatch)
+    expect(Alerting::Dispatch).to receive(:new).with(source: incident, event: :down).and_return(dispatch)
 
     described_class.after_transition(down, outcome)
   end
@@ -22,7 +22,7 @@ RSpec.describe Monitoring::Hooks do
     up = transition("down", "up")
     expect(Incidents::ResolveIncident).to receive(:new).with(check_id: 7, at: up.at, resolution: :recovered)
                                                        .and_return(instance_double(Incidents::ResolveIncident, call: incident))
-    expect(Alerting::Dispatch).to receive(:new).with(incident, :up).and_return(dispatch)
+    expect(Alerting::Dispatch).to receive(:new).with(source: incident, event: :up).and_return(dispatch)
 
     described_class.after_transition(up, outcome)
   end

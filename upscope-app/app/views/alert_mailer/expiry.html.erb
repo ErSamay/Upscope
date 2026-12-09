@@ -1,0 +1,8 @@
+<p><%= t("alert_mailer.expiry.#{@reminder.kind}.intro", name: @subject_name, when: @when) %></p>
+<%= render "alert_mailer/details", check: @check %>
+<p><%= t("alert_mailer.expiry.expires_on") %>: <%= l(@reminder.expires_at.in_time_zone, format: :alert) %></p>
+<% if @reminder.ssl? && @check.ssl_issuer.present? %>
+  <p><%= t("alert_mailer.expiry.issuer") %>: <%= @check.ssl_issuer %></p>
+<% end %>
+<p><%= t("alert_mailer.expiry.#{@reminder.kind}.what_to_do") %></p>
+<%= render "users/mailer/button", text: t("alert_mailer.expiry.open_monitor"), url: check_url(@check) %>

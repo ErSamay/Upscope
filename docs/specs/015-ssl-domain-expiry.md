@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 2 |
 | **Depends on** | 014 |
 | **Domain** | Monitoring, Alerting |
@@ -243,13 +243,13 @@ All RDAP calls stubbed with WebMock and stored JSON fixtures in `spec/fixtures/r
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] An HTTPS monitor shows its certificate expiry after one run in development.
-- [ ] Running the domain job in development fills the domain card for `example.com`.
-- [ ] A test with a certificate 10 days from expiry sends exactly one reminder email.
-- [ ] Incident alerts work exactly as before.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] An HTTPS monitor shows its certificate expiry after one run in development.
+- [x] Running the domain job in development fills the domain card for `example.com`.
+- [x] A test with a certificate 10 days from expiry sends exactly one reminder email.
+- [x] Incident alerts work exactly as before.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -268,4 +268,19 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Migrations:** one `add_column` per column, because strong_migrations cannot inspect a `change_table` block and asked
+  for `safety_assured`, which was not used. The delivery changes are five small migrations: reference and index
+  (concurrently), foreign key without validation, validate it, nullable `incident_id` with the check constraint not
+  validated, validate it, and the unique reminder index (concurrently).
+- **`Alerting::Dispatch.new(source:, event:)`:** the 007 specs and the hooks spec were updated to the keyword form only.
+  `AlertDelivery` checks "exactly one source" on the associations (so built records work in specs) and the database checks it too.
+- **RDAP:** `Monitoring::Rdap::Fetcher` does the HTTPS GETs with `Net::HTTP` (the `Accept` header is needed and
+  `Http::Client` takes headers only from spec 016). Up to 3 HTTPS redirects. Errors live in `app/services/monitoring/rdap.rb`.
+- **Fixtures:** `spec/fixtures/rdap/example_com.json` is a real Verisign reply for example.com, saved on 2026-12-10.
+  `dns.json` is the IANA file cut down to six TLDs. The full IANA file had 594 services and no `.io`, as the spec says.
+- **Domain refresh:** checks added after a recent lookup copy that lookup's values instead of waiting a day.
+  Private suffixes are ignored (`foo.github.io` looks up `github.io`).
+- **Reminder text** counts the days left when the email is built: "today", "tomorrow" or "in N days".
+- **Manual run in development:** after one run, example.com showed "Expires in 75 days (Feb 22, 2027)", issuer
+  "SSL Corporation". The domain job made 3 lookups in 3.8 s and the domain card showed "Expires in 246 days (Aug 13, 2027)".
+- **Incident alerts** are unchanged: all spec 007 tests pass.

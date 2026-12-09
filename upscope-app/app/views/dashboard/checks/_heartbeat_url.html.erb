@@ -1,0 +1,40 @@
+<%# Heartbeat URL card (spec 014). Locals: check, regenerate (edit page only), examples (detail page only) %>
+<% regenerate = local_assigns.fetch(:regenerate, false) %>
+<%= render Ui::CardComponent.new(title: t("dashboard.checks.heartbeat_url.title")) do %>
+  <div class="space-y-4">
+    <div class="flex gap-2" data-controller="ui--clipboard" data-ui--clipboard-copied-value="<%= t("dashboard.checks.heartbeat_url.copied") %>">
+      <label for="heartbeat-url-<%= check.id %>" class="sr-only"><%= t("dashboard.checks.heartbeat_url.title") %></label>
+      <input id="heartbeat-url-<%= check.id %>" type="text" readonly value="<%= check.heartbeat_url %>"
+             class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %> font-mono" data-ui--clipboard-target="source">
+      <button type="button" class="<%= Ui::ButtonComponent.classes(variant: :secondary) %> shrink-0" data-action="ui--clipboard#copy">
+        <%= render Ui::IconComponent.new(name: "clipboard", size: 16) %>
+        <span data-ui--clipboard-target="label"><%= t("dashboard.checks.heartbeat_url.copy") %></span>
+      </button>
+    </div>
+
+    <% if local_assigns.fetch(:examples, false) %>
+      <pre class="overflow-x-auto rounded-lg bg-surface-raised p-4 text-xs text-fg"><code><%= t("dashboard.checks.heartbeat_url.examples", url: check.heartbeat_url) %></code></pre>
+    <% end %>
+
+    <% if regenerate %>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="text-sm text-fg-muted"><%= t("dashboard.checks.heartbeat_url.regenerate_body") %></p>
+        <%= render Ui::ButtonComponent.new(label: t("dashboard.checks.heartbeat_url.regenerate"), variant: :ghost,
+              data: { action: "ui--modal#open", "ui--modal-id-param": "regenerate-heartbeat-modal" }) %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<% if regenerate %>
+  <%= render Ui::ModalComponent.new(id: "regenerate-heartbeat-modal", title: t("dashboard.checks.heartbeat_url.regenerate")) do |modal| %>
+    <% modal.with_body do %>
+      <p><%= t("dashboard.checks.heartbeat_url.regenerate_confirm") %></p>
+    <% end %>
+    <% modal.with_footer do %>
+      <%= render Ui::ButtonComponent.new(label: t("dashboard.checks.form.cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+      <%= button_to t("dashboard.checks.heartbeat_url.regenerate"), check_heartbeat_token_path(check), method: :post,
+                    class: Ui::ButtonComponent.classes(variant: :danger) %>
+    <% end %>
+  <% end %>
+<% end %>

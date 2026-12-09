@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 2 |
 | **Depends on** | 015 |
 | **Domain** | Monitoring |
@@ -168,13 +168,13 @@ Add `secret_settings` to `config.filter_parameters` (`config/initializers/filter
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] An HTTP monitor can POST JSON with a custom header and basic auth, verified against a WebMock stub in tests and a real endpoint (for example `https://httpbin.org/post`) in development.
-- [ ] `secret_settings` in the database is ciphertext.
-- [ ] ADR 0003 exists. `.env.example` has the three encryption keys.
-- [ ] All earlier HTTP and keyword tests still pass.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] An HTTP monitor can POST JSON with a custom header and basic auth, verified against a WebMock stub in tests and a real endpoint (for example `https://httpbin.org/post`) in development.
+- [x] `secret_settings` in the database is ciphertext.
+- [x] ADR 0003 exists. `.env.example` has the three encryption keys.
+- [x] All earlier HTTP and keyword tests still pass.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -191,4 +191,22 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Keys:** development keys were generated with `bin/rails db:encryption:init` straight into `upscope-app/.env`
+  (values never printed; a backup of the old `.env` was kept outside the repo). Test keys are fixed in
+  `config/environments/test.rb`. The production boot check skips the Docker build step (`SECRET_KEY_BASE_DUMMY`).
+- **Defaults are not stored:** `Check::Settings::Http#to_h` drops values equal to the defaults, so existing and plain
+  checks keep `settings = {}`.
+- **Up status codes** are saved normalized (`200 -299,401` becomes `200-299, 401`). A value that does not parse is kept
+  as typed so the form shows it with the parser's message.
+- **Default headers:** Net::HTTP adds its own `User-Agent` and `Accept`, so "only when absent" means "not set by the user".
+  `Accept-Encoding: identity` always wins.
+- **Removing every header row:** the form always sends one blank row (dropped by the model), so an empty list clears
+  the stored headers instead of keeping them.
+- **Params:** `secret` is permitted with an explicit list (`body`, `auth_username`, `auth_password`, `headers: [[name, value]]`).
+  It is filtered from logs as `[FILTERED]` (the existing `:secret` filter, plus `secret_settings`, `headers`, `body`, `auth_password`).
+- **Card:** a native `<details>` element, opened on the server when one of its fields has an error. The stored password
+  is never rendered; a hint says a blank one keeps it.
+- **Manual run in development** (rolled back afterwards): a POST to `https://httpbin.org/post` with a JSON body, a custom
+  header and basic auth passed (200); httpbin echoed the body, the header, `Authorization: Basic` and
+  `User-Agent: UpscopeBot/1.0`. `https://httpbin.org/basic-auth/ops/...` returned 200. The `secret_settings` column held
+  ciphertext (`{"p":...`), not the secrets.

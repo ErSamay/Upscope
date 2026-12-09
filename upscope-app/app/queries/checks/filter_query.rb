@@ -3,7 +3,8 @@ module Checks
   class FilterQuery
     SORTS = %w[name status last_checked created].freeze
     Q_LIMIT = 100
-    SEARCH = "(lower(checks.name) || ' ' || lower(checks.target)) LIKE ?".freeze
+    # coalesce: a heartbeat has no target, and `x || NULL` is NULL (spec 014). Uses index_checks_on_search_null_safe.
+    SEARCH = "(lower(checks.name) || ' ' || lower(coalesce(checks.target, ''))) LIKE ?".freeze
     STATUS_ORDER = <<~SQL.squish.freeze
       CASE checks.status WHEN 'down' THEN 0 WHEN 'verifying' THEN 1 WHEN 'pending' THEN 2
       WHEN 'up' THEN 3 WHEN 'paused' THEN 4 WHEN 'maintenance' THEN 5 ELSE 6 END

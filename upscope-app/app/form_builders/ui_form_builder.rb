@@ -109,16 +109,16 @@ class UiFormBuilder < ActionView::Helpers::FormBuilder
     @template.tag.p(message, id: field_id(attribute, :error), class: ERROR) if message
   end
 
-  # Fields for a check's settings (f.fields_for :settings) read their errors from the parent as
-  # "settings.<attribute>" (spec 011).
+  # Fields for a check's settings and secrets (f.fields_for :settings, :secret) read their errors from the parent
+  # as "settings.<attribute>" (spec 011) and "secret.<attribute>" (spec 016).
   def error_for(attribute)
     parent = options[:parent_builder]&.object
-    return parent.errors[:"settings.#{attribute}"].first if settings_fields? && parent.respond_to?(:errors)
+    return parent.errors[:"#{nested_prefix}.#{attribute}"].first if nested_prefix && parent.respond_to?(:errors)
 
     @object.errors[attribute].first if @object.respond_to?(:errors)
   end
 
-  def settings_fields?
-    @object_name.to_s.end_with?("[settings]")
+  def nested_prefix
+    @object_name.to_s[/\[(settings|secret)\]\z/, 1]
   end
 end

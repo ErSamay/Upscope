@@ -1,5 +1,5 @@
 module Monitoring
-  # Runs one check: checker, then ApplyResult, then (after commit) broadcast and hooks.
+  # Runs one check: checker, then ApplyResult, then (after commit) Monitoring::AfterResult.
   class RunCheck
     def initialize(check)
       @check = check
@@ -11,8 +11,7 @@ module Monitoring
       transition = ApplyResult.new(@check, outcome, checked_at).call
       return if transition.nil? # paused or in maintenance meanwhile
 
-      BroadcastCheck.new(@check).call if transition.changed?
-      Hooks.after_transition(transition, outcome)
+      AfterResult.new(@check, transition, outcome).call
       transition
     end
   end

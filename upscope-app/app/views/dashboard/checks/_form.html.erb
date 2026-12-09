@@ -14,7 +14,7 @@
           <% unless check.new_record? %><p class="text-xs text-fg-muted"><%= t(".type_fixed") %></p><% end %>
         </div>
         <%= render "dashboard/checks/target_field", f: f, check: check %>
-        <%= f.text_field :name, hint: t(".name_hint") %>
+        <%= f.text_field :name, hint: check.heartbeat? ? t(".name_hint_heartbeat") : t(".name_hint") %>
         <%# Safe: kind was checked against Monitoring::CheckTypes before this renders. %>
         <%= render "dashboard/checks/settings/#{check.check_type.key}", f: f, check: check %>
       </div>
@@ -22,11 +22,32 @@
 
     <%= render Ui::CardComponent.new(title: t(".settings_card")) do %>
       <div class="grid gap-5 sm:grid-cols-2">
+        <%# A heartbeat has no timeout: it waits for pings (spec 014). %>
         <%= f.select :interval_seconds, Check::INTERVALS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
-                     hint: t(".interval_hint") %>
-        <%= f.select :timeout_seconds, Check::TIMEOUTS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
-                     hint: check.ping? ? t(".timeout_hint_ping") : t(".timeout_hint") %>
+                     label: (t(".expected_every") if check.heartbeat?),
+                     hint: check.heartbeat? ? t(".expected_every_hint") : t(".interval_hint") %>
+        <% unless check.target_kind == :none %>
+          <%= f.select :timeout_seconds, Check::TIMEOUTS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
+                       hint: check.ping? ? t(".timeout_hint_ping") : t(".timeout_hint") %>
+        <% end %>
       </div>
+    <% end %>
+
+    <% if check.typed_secrets %>
+      <%= render "dashboard/checks/advanced_http", f: f, check: check %>
+    <% end %>
+
+    <%# Expiry reminders (spec 015): shown for URL and host types, each toggle only where it can apply. %>
+    <% ssl_toggle = check.target_kind == :url && (check.target.blank? || check.ssl_expiry_applies?) %>
+    <% domain_toggle = check.target_kind.in?(%i[url host]) && (check.target.blank? || check.domain_expiry_applies?) %>
+    <% if ssl_toggle || domain_toggle %>
+      <%= render Ui::CardComponent.new(title: t(".expiry_card")) do %>
+        <div class="space-y-4">
+          <% if ssl_toggle %><%= f.toggle :ssl_expiry_reminders, label: t(".ssl_expiry_reminders") %><% end %>
+          <% if domain_toggle %><%= f.toggle :domain_expiry_reminders, label: t(".domain_expiry_reminders") %><% end %>
+          <p class="text-xs text-fg-muted"><%= t(".expiry_hint") %></p>
+        </div>
+      <% end %>
     <% end %>
 
     <%= render Ui::CardComponent.new(title: t(".notify_card")) do %>
@@ -53,6 +74,10 @@
       <%= f.submit check.new_record? ? t(".create") : t(".update") %>
       <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, href: checks_path) %>
     </div>
+  <% end %>
+
+  <% if check.persisted? && check.heartbeat? %>
+    <%= render "dashboard/checks/heartbeat_url", check: check, regenerate: true %>
   <% end %>
 
   <% if check.persisted? %>

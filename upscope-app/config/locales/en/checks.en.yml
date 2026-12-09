@@ -23,11 +23,41 @@ en:
       url_scheme: must start with http:// or https://
       url_invalid: is not a valid URL
       url_private: points to a private or local address, which Upscope cannot check
-      url_credentials: must not contain a username or password. Authentication comes in a later update
+      url_credentials: must not contain a username or password. Use Basic auth in Advanced settings.
+      below_timeout: must be below the timeout
+      needs_body: "Keyword monitors need a method that returns a body."
+      too_many: can have at most %{count} rows
+      invalid_name: "has an invalid header name: %{name}"
+      forbidden_name: "cannot set the %{name} header"
+      value_too_long: "has a value that is too long for %{name}"
+      invalid_value: "has a line break in the value of %{name}"
+      too_long_bytes: is too long (at most %{count} bytes)
+      needs_username: needs a username
       host_invalid: must be a host name or IP, without http://
       host_port: must not include a port
 
   checks:
+    expiry:
+      not_checked: Not checked yet
+      could_not_check: "Could not check: %{error}"
+      expires_in:
+        zero: Expires today (%{date})
+        one: Expires in 1 day (%{date})
+        other: Expires in %{count} days (%{date})
+      expired:
+        one: Expired 1 day ago (%{date})
+        other: Expired %{count} days ago (%{date})
+      checked: Checked %{time} ago
+      ssl:
+        title: SSL certificate
+        issuer: Issuer
+        subject: Certificate for
+      domain:
+        title: Domain
+        name: Domain
+        last_known: Last known expiry
+        unsupported: "Unknown: this domain's registry does not offer RDAP lookups"
+        not_found: "Unknown: the registry has no record of this domain"
     types:
       http:
         label: HTTP(S)
@@ -41,6 +71,9 @@ en:
       port:
         label: Port
         description: Check that a TCP port accepts connections. It checks the port only, not the service behind it.
+      heartbeat:
+        label: Heartbeat
+        description: Get alerted when a cron job or worker stops checking in.
     settings:
       keyword:
         keyword: Keyword
@@ -51,6 +84,9 @@ en:
           present: Keyword is missing
           absent: Keyword is found
         case_sensitive: Case sensitive
+      heartbeat:
+        grace_seconds: Grace period
+        grace_hint: Extra time before Upscope calls it down, for jobs that run late.
       port:
         preset: Port
         port: Port number
@@ -158,6 +194,7 @@ en:
         resume: Resume
         for: for %{duration}
         last_check: Last check %{time} ago
+        last_ping: Last ping %{time} ago
         never_checked: Never checked
         uptime_title: Uptime
         bar_title: Last 30 days
@@ -195,6 +232,10 @@ en:
       form:
         monitor_card: Monitor
         settings_card: Check settings
+        expiry_card: Expiry reminders
+        ssl_expiry_reminders: Remind me before the SSL certificate expires
+        domain_expiry_reminders: Remind me before the domain expires
+        expiry_hint: Reminders go to the channels below 30, 14, 7, 3 and 1 days before expiry.
         danger_card: Danger zone
         type: Type
         change_type: Change type
@@ -204,6 +245,9 @@ en:
         host_hint: A domain name or IP address, without http://
         timeout_hint_ping: How long to wait for a reply. 5 seconds is enough for most servers.
         name_hint: Shown in lists and alerts. Leave empty to use the domain.
+        name_hint_heartbeat: Shown in lists and alerts, for example "Nightly backup".
+        expected_every: Expected every
+        expected_every_hint: How often your job calls the heartbeat URL.
         interval_hint: How often Upscope checks it.
         timeout_hint: How long to wait for a response before calling it a failure.
         create: Create monitor
@@ -213,6 +257,49 @@ en:
         delete: Delete monitor
         delete_button: Delete
         delete_confirm: Delete %{name}? Its history will be removed. This cannot be undone.
+      advanced_http:
+        title: Advanced settings
+        http_method: Method
+        headers: Request headers
+        header_name: Name
+        header_value: Value
+        add_header: Add header
+        remove_header: Remove header
+        body: Request body
+        body_hint: Sent as typed, at most 10,000 bytes. Add a Content-Type header, for example application/json.
+        auth_username: Basic auth username
+        auth_password: Basic auth password
+        auth_password_hint: Leave empty to keep the saved password. Clear the username to remove basic auth.
+        up_status_codes: Up status codes
+        up_status_codes_hint: Codes or ranges, separated by commas. Example 200-299, 401
+        follow_redirects: Follow redirects
+        slow_threshold_ms: Alert if slower than (ms)
+        slow_threshold_ms_hint: Optional, 100 to 60,000 and below the timeout. A slower response counts as down.
+        summary:
+          headers:
+            one: 1 header
+            other: "%{count} headers"
+          basic_auth: basic auth
+          codes: codes %{codes}
+          follow: follow redirects
+          no_follow: no redirects
+          slow: slow over %{ms} ms
+      heartbeat_url:
+        title: Heartbeat URL
+        copy: Copy
+        copied: Copied
+        regenerate: Regenerate URL
+        regenerate_body: Make a new URL if the old one leaked. Your jobs must use the new one.
+        regenerate_confirm: The old URL will stop working at once.
+        examples: |-
+          # Call this at the end of your job
+          curl -fsS --retry 3 %{url}
+
+          # Cron example: every 5 minutes
+          */5 * * * * /path/to/job.sh && curl -fsS --retry 3 %{url}
+      heartbeat_tokens:
+        create:
+          success: New heartbeat URL created. Update your jobs.
       create:
         success: Monitor created.
       update:
@@ -244,3 +331,4 @@ en:
   date:
     formats:
       short_day: "%b %-d"
+      expiry: "%b %-d, %Y"

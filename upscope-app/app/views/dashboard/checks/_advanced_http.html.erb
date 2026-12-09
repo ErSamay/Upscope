@@ -1,0 +1,62 @@
+<%# Advanced settings of HTTP and keyword checks (spec 016). Collapsed with a summary line; open when a field has an error.
+    Locals: f, check %>
+<% settings = check.typed_settings %>
+<% secrets = check.typed_secrets %>
+<% open = check.errors.attribute_names.any? { |name| name.to_s.start_with?("secret.") || name.to_s.in?(%w[settings.http_method settings.up_status_codes settings.slow_threshold_ms]) } %>
+<section class="rounded-lg border border-line bg-surface">
+  <details class="group" <%= "open" if open %>>
+    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-3">
+      <span class="flex flex-col gap-0.5">
+        <span class="text-sm font-semibold text-fg"><%= t(".title") %></span>
+        <span class="text-xs text-fg-muted" data-testid="advanced-summary"><%= advanced_http_summary(check) %></span>
+      </span>
+      <%= render Ui::IconComponent.new(name: "chevron-down", size: 16, class_name: "text-fg-muted transition-transform group-open:rotate-180") %>
+    </summary>
+    <div class="space-y-5 border-t border-line p-5" data-controller="checks--http-method">
+      <%= f.fields_for :settings, settings do |s| %>
+        <%= s.select :http_method, Check::Settings::Http::METHODS, { label: t(".http_method") },
+                     data: { checks__http_method_target: "select", action: "checks--http-method#toggle" } %>
+      <% end %>
+
+      <%= f.fields_for :secret, secrets do |s| %>
+        <fieldset class="space-y-2" data-controller="checks--header-rows" data-checks--header-rows-max-value="<%= Check::Secrets::Http::MAX_HEADERS %>">
+          <legend class="<%= UiFormBuilder::LABEL %>"><%= t(".headers") %></legend>
+          <%# Always sent, so removing every row clears the stored headers. %>
+          <input type="hidden" name="check[secret][headers][][name]" value="">
+          <div class="space-y-2" data-checks--header-rows-target="list">
+            <% secrets.headers.each do |header| %>
+              <%= render "dashboard/checks/header_row", name: header["name"], value: header["value"] %>
+            <% end %>
+          </div>
+          <template data-checks--header-rows-target="template">
+            <%= render "dashboard/checks/header_row", name: "", value: "" %>
+          </template>
+          <button type="button" class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  data-checks--header-rows-target="add" data-action="checks--header-rows#add">
+            <%= render Ui::IconComponent.new(name: "plus", size: 16) %><%= t(".add_header") %>
+          </button>
+          <% if (error = check.errors[:"secret.headers"].first) %>
+            <p class="<%= UiFormBuilder::ERROR %>"><%= error %></p>
+          <% end %>
+        </fieldset>
+
+        <div data-checks--http-method-target="body" class="<%= "hidden" unless settings.body_allowed? %>">
+          <%= s.text_area :body, label: t(".body"), rows: 5, class: "font-mono", hint: t(".body_hint") %>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <%= s.text_field :auth_username, label: t(".auth_username"), maxlength: 200, autocomplete: "off" %>
+          <%= s.password_field :auth_password, label: t(".auth_password"), maxlength: 200, autocomplete: "new-password",
+                               hint: (t(".auth_password_hint") if check.persisted? && check.secret_hash["auth_password"].present?) %>
+        </div>
+      <% end %>
+
+      <%= f.fields_for :settings, settings do |s| %>
+        <%= s.text_field :up_status_codes, label: t(".up_status_codes"), hint: t(".up_status_codes_hint") %>
+        <%= s.toggle :follow_redirects, label: t(".follow_redirects") %>
+        <%= s.number_field :slow_threshold_ms, label: t(".slow_threshold_ms"), min: 100, max: 60_000, step: 1,
+                           hint: t(".slow_threshold_ms_hint") %>
+      <% end %>
+    </div>
+  </details>
+</section>

@@ -14,7 +14,8 @@ RSpec.describe Monitoring::Checkers::HttpChecker do
     it "passes on #{status}" do
       response = Monitoring::Http::Response.new(status: status, headers: {}, body: "", final_url: "https://example.com/",
                                                 redirects: [], resolved_ip: "93.184.215.14", elapsed_ms: 42)
-      allow(Monitoring::Http::Client).to receive(:new).with("https://example.com/", timeout: 10)
+      allow(Monitoring::Http::Client).to receive(:new).with("https://example.com/", timeout: 10, method: "GET", follow_redirects: true,
+                                                                                         headers: [], body: nil, basic_auth: nil)
                                                      .and_return(instance_double(Monitoring::Http::Client, call: response))
 
       outcome = described_class.new(check).call
@@ -62,5 +63,37 @@ RSpec.describe Monitoring::Checkers::HttpChecker do
     stub_dns("example.com" => "10.0.0.5")
 
     expect(described_class.new(check).call.error_code).to eq("blocked_target")
+  end
+  describe "status codes and slow responses (spec 016)" do
+    it "uses the check's up status codes" do
+      check.settings = { up_status_codes: "200-299, 401" }
+      stub_request(:get, "https://example.com/").to_return({ status: 401 }, { status: 302, headers: { "Location" => "/x" } })
+
+      expect(described_class.new(check).call.passed).to be true
+      stub_request(:get, "https://example.com/").to_return(status: 302, headers: { "Location" => "https://example.com/x" })
+      stub_request(:get, "https://example.com/x").to_return(status: 304)
+      expect(described_class.new(check).call).to have_attributes(passed: false, error_code: "unexpected_status")
+    end
+
+    it "fails a response slower than the threshold" do
+      check.settings = { slow_threshold_ms: 2_000 }
+      response = Monitoring::Http::Response.new(status: 200, headers: {}, body: "", final_url: "https://example.com/",
+                                                redirects: [], resolved_ip: "93.184.215.14", elapsed_ms: 2_400)
+      allow(Monitoring::Http::Client).to receive(:new).and_return(instance_double(Monitoring::Http::Client, call: response))
+
+      expect(described_class.new(check).call).to have_attributes(passed: false, error_code: "slow_response",
+                                                                 error_message: "2.4 s, limit 2 s", response_time_ms: 2_400)
+    end
+
+    it "passes the method, headers, body and auth to the client" do
+      check.settings = { http_method: "POST", follow_redirects: false }
+      check.secret = { headers: [ { name: "X-Token", value: "abc" } ], body: "{}", auth_username: "ops", auth_password: "pw" }
+      check.validate
+      stub = stub_request(:post, "https://example.com/").with(headers: { "X-Token" => "abc" }, body: "{}", basic_auth: %w[ops pw])
+
+      described_class.new(check).call
+
+      expect(stub).to have_been_requested
+    end
   end
 end

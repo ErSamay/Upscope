@@ -42,4 +42,33 @@ RSpec.describe AlertMailer do
       expect(Time.zone.name).to eq("Etc/UTC")
     end
   end
+  describe "expiry (spec 015)" do
+    def expiry_delivery(kind, expires_at)
+      check.update_columns(domain_name: "example.com", ssl_issuer: "Let's Encrypt")
+      reminder = create(:expiry_reminder, check: check, kind: kind, expires_at: expires_at)
+      create(:alert_delivery, incident: nil, expiry_reminder: reminder, account: check.account, alert_channel: channel,
+                              event: "#{kind}_expiry")
+    end
+
+    it "sends the SSL reminder with the date in the user's time zone" do
+      travel_to(Time.utc(2026, 12, 9, 9)) do
+        mail = described_class.expiry(expiry_delivery("ssl", Time.utc(2027, 1, 8, 12)))
+
+        expect(mail.subject).to eq("[SSL] Certificate for shop.example.com expires in 30 days")
+        html = mail.html_part.body.to_s
+        expect(html).to include("Jan 8, 2027 17:30 IST", "Let&#39;s Encrypt", "Renew the certificate with your provider.",
+                                "http://example.com/monitors/#{check.id}")
+        expect(mail.text_part.body.to_s).to include("Renew the certificate with your provider.")
+      end
+    end
+
+    it "says tomorrow on the last day, and names the domain" do
+      travel_to(Time.utc(2026, 12, 9, 9)) do
+        expect(described_class.expiry(expiry_delivery("ssl", Time.utc(2026, 12, 10, 20))).subject)
+          .to eq("[SSL] Certificate for shop.example.com expires tomorrow")
+        expect(described_class.expiry(expiry_delivery("domain", Time.utc(2027, 1, 23, 20))).subject)
+          .to eq("[Domain] example.com expires in 45 days")
+      end
+    end
+  end
 end

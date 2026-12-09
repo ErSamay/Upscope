@@ -1,5 +1,12 @@
 # Copy for email alerts (spec 007).
 en:
+  activerecord:
+    errors:
+      models:
+        alert_delivery:
+          attributes:
+            base:
+              one_source: must belong to an incident or an expiry reminder, not both
   time:
     formats:
       alert: "%b %-d, %Y %H:%M %Z"
@@ -9,6 +16,8 @@ en:
     events:
       down: down
       up: up
+      ssl_expiry: SSL expiry
+      domain_expiry: domain expiry
     skip:
       unconfirmed: Email not confirmed
       membership_gone: Member is no longer in the workspace
@@ -24,6 +33,23 @@ en:
       subject: "[Up] %{name} is back up"
       intro: "%{name} is back up."
       down_for: It was down for %{duration}.
+    expiry:
+      today: expires today
+      tomorrow: expires tomorrow
+      in_days:
+        one: expires in 1 day
+        other: expires in %{count} days
+      expires_on: Expires on
+      issuer: Issuer
+      open_monitor: Open monitor
+      ssl:
+        subject: "[SSL] Certificate for %{name} %{when}"
+        intro: "The SSL certificate for %{name} %{when}."
+        what_to_do: Renew the certificate with your provider.
+      domain:
+        subject: "[Domain] %{name} %{when}"
+        intro: "The domain %{name} %{when}."
+        what_to_do: Renew the domain with your registrar.
   incidents:
     events:
       alert_sent: Email alert sent to %{address} (%{event})

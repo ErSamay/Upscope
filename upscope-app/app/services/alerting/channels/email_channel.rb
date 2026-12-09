@@ -10,9 +10,14 @@ module Alerting
       ].freeze
 
       def deliver!
-        AlertMailer.public_send(delivery.event, delivery).deliver_now
+        AlertMailer.public_send(mailer_method, delivery).deliver_now
       rescue *ERRORS => error
         raise DeliveryError, "#{error.class}: #{error.message}"
+      end
+
+      # down and up have their own emails. Both expiry events use one (spec 015).
+      def mailer_method
+        delivery.event_down? || delivery.event_up? ? delivery.event : "expiry"
       end
 
       def skip_reason
