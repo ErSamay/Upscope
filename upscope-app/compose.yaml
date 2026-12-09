@@ -1,0 +1,21 @@
+# Local PostgreSQL for development and test.
+# Start: docker compose up -d
+# Port 5433 is used so it does not clash with a local PostgreSQL on 5432.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-upscope}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - upscope_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-upscope}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  upscope_pgdata:

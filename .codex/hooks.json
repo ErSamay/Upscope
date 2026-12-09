@@ -1,0 +1,17 @@
+{
+  "description": "Upscope shared guardrails. See AGENTS.md.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/agent-hooks/guard.py\" codex",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

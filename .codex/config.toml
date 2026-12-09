@@ -1,0 +1,5 @@
+# Upscope guardrails for Codex. See AGENTS.md.
+# read-only sandbox: Codex must ask before any file change or write command.
+sandbox_mode = "read-only"
+# Codex asks the user when it needs more than the sandbox allows.
+approval_policy = "on-request"

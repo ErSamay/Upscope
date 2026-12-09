@@ -1,0 +1,29 @@
+{
+  "context": {
+    "fileName": ["AGENTS.md"]
+  },
+  "general": {
+    "defaultApprovalMode": "plan"
+  },
+  "security": {
+    "disableYoloMode": true
+  },
+  "hooksConfig": {
+    "enabled": true
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "upscope-guard",
+            "type": "command",
+            "command": "python3 \"$GEMINI_PROJECT_DIR/scripts/agent-hooks/guard.py\" gemini",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
+  }
+}
