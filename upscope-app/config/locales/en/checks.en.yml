@@ -67,13 +67,51 @@ en:
           status: Status
           name: Name
           type: Type
+          uptime: Uptime 24h
+          response: Response
           interval: Interval
           last_checked: Last checked
+          actions: Actions
+        no_results_title: No monitors match
+        no_results_body: Try another search or clear the filters.
+        toolbar:
+          search_label: Search monitors
+          search_placeholder: Search by name or URL
+          status_label: Status
+          all_statuses: All statuses
+          kind_label: Type
+          all_kinds: All types
+          sort_label: Sort
+          sorts:
+            name: Name (A to Z)
+            status: Status (down first)
+            last_checked: Last checked (newest first)
+            created: Created (newest first)
+          apply: Apply
+          clear: Clear filters
+        bulk:
+          label: Bulk actions
+          select_all: Select all monitors on this page
+          selected: selected
+          pause: Pause
+          resume: Resume
+          delete: Delete
+          clear: Clear selection
+          delete_confirm_html: Delete %{count} monitors? This cannot be undone.
       check:
         ago: "%{time} ago"
         never: Never
+        select: Select %{name}
+        menu: Actions for %{name}
+        open: Open
+        edit: Edit
+        pause: Pause
+        resume: Resume
+        delete: Delete
       show:
         edit: Edit
+        pause: Pause
+        resume: Resume
         for: for %{duration}
         last_check: Last check %{time} ago
         never_checked: Never checked
@@ -132,6 +170,27 @@ en:
         success: Monitor updated.
       destroy:
         success: Monitor deleted.
+      bulk:
+        too_many: Too many monitors selected. The limit is 100.
+      pauses:
+        create:
+          success: Monitor paused.
+        destroy:
+          success: Monitor resumed.
+      bulk_pauses:
+        create:
+          success:
+            one: 1 monitor paused.
+            other: "%{count} monitors paused."
+        destroy:
+          success:
+            one: 1 monitor resumed.
+            other: "%{count} monitors resumed."
+      bulk_deletions:
+        create:
+          success:
+            one: 1 monitor deleted.
+            other: "%{count} monitors deleted."
 
   date:
     formats:

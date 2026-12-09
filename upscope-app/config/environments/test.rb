@@ -38,6 +38,12 @@ Rails.application.configure do
   # Alerting::DeliverAlertJob relies on delivery errors being raised (spec 007)
   config.action_mailer.raise_delivery_errors = true
 
+  # N+1 queries and unused eager loading fail request and system specs (spec 009)
+  config.after_initialize do
+    Bullet.enable = true
+    Bullet.raise = true
+  end
+
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
 

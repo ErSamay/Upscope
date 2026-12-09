@@ -41,10 +41,11 @@ RSpec.describe Incidents::ResolveIncident do
     expect { described_class.new(check_id: check.id, at: Time.current, resolution: :deleted) }.to raise_error(ArgumentError)
   end
 
-  it "refreshes the list and the detail page" do
+  it "refreshes the list, the detail page and the dashboard" do
     create(:incident, check: check)
     expect(Turbo::StreamsChannel).to receive(:broadcast_refresh_later_to).with(check.account, :incidents)
     expect(Turbo::StreamsChannel).to receive(:broadcast_refresh_later_to).with(an_instance_of(Incident))
+    expect(Turbo::StreamsChannel).to receive(:broadcast_refresh_later_to).with(check.account, :dashboard)
 
     described_class.new(check_id: check.id, at: Time.current, resolution: :recovered).call
   end

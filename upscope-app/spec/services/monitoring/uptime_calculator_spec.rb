@@ -60,14 +60,14 @@ RSpec.describe Monitoring::UptimeCalculator do
     expect(calc.downtime_seconds((now - 60.days)...(now - 31.days))).to eq(0)
   end
 
-  it "loads incidents once for many ranges" do
+  it "loads incidents and pauses once for many ranges" do
     incident(now - 3.days, now - 2.days)
     ranges = [ 1.day, 7.days, 30.days, 365.days ].map { |length| (now - length)...now }
 
     queries = count_queries { calc.percents(ranges) }
     later = count_queries { ranges.each { |range| calc.downtime_seconds(range) && calc.incidents_count(range) } }
 
-    expect(queries).to eq(1)
+    expect(queries).to eq(2)
     expect(later).to eq(0)
   end
 
@@ -79,7 +79,34 @@ RSpec.describe Monitoring::UptimeCalculator do
     expect(calc.incidents_count((now - 7.days)...now)).to eq(2)
   end
 
-  def count_queries(&block)
+  describe "paused time" do
+    def pause(started, ended)
+      create(:check_pause, check: check, started_at: started, ended_at: ended)
+    end
+
+    it "is not monitored time" do
+      pause(now - 6.hours, now - 4.hours)
+      incident(now - 1.hour, now - 30.minutes)
+
+      expect(calc.percent((now - 1.day)...now)).to be_within(1e-9).of((79_200 - 1800) / 79_200.0 * 100)
+    end
+
+    it "counts an incident inside a pause once and not as downtime" do
+      pause(now - 6.hours, now - 4.hours)
+      incident(now - 5.hours, now - 3.hours)
+
+      expect(calc.downtime_seconds((now - 1.day)...now)).to eq(3600)
+      expect(calc.percent((now - 1.day)...now)).to be_within(1e-9).of((79_200 - 3600) / 79_200.0 * 100)
+    end
+
+    it "gives nil when paused for the whole range, an open pause ending now" do
+      pause(now - 2.days, nil)
+
+      expect(calc.percent((now - 1.day)...now)).to be_nil
+    end
+  end
+
+    def count_queries(&block)
     count = 0
     counter = ->(*, payload) { count += 1 unless payload[:name] == "SCHEMA" || payload[:sql].start_with?("SAVEPOINT", "RELEASE") }
     ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)

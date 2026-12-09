@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 1 |
 | **Depends on** | 008 |
 | **Domain** | Monitoring |
@@ -253,13 +253,13 @@ Turn on `Bullet.raise = true` in `config/environments/test.rb` in this spec, if 
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] Search, filters and sort work together and live in the URL.
-- [ ] Pause and resume work from the row menu, the detail page and the bulk bar.
-- [ ] Uptime excludes paused time.
-- [ ] The list page runs a fixed number of queries, no matter how many rows (checked by Bullet and a query count test).
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] Search, filters and sort work together and live in the URL.
+- [x] Pause and resume work from the row menu, the detail page and the bulk bar.
+- [x] Uptime excludes paused time.
+- [x] The list page runs a fixed number of queries, no matter how many rows (checked by Bullet and a query count test).
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -278,4 +278,28 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Bug fix in spec 005:** `Monitoring::ClaimDueChecks` used `WHERE id IN (SELECT ... LIMIT ? FOR UPDATE SKIP LOCKED)`.
+  After this spec's new index changed the plan, PostgreSQL ran the subquery more than once and claimed more checks than
+  the limit (a test caught 2 for `limit: 1`). It now uses `WITH due AS MATERIALIZED (...) UPDATE ... FROM due`, which runs
+  the locking subquery exactly once.
+- **Namespace clash:** `Dashboard::Checks` (pause and bulk controllers, concerns) shadows the top-level `Checks` module
+  inside `Dashboard::ChecksController`. That controller now writes `::Checks::...`. Code in `Dashboard::` must do the same.
+- **Pause services** return `true` or `false` (changed or not), so bulk notices count only real changes. Both run their
+  broadcast and the paused incident resolve after commit (`ActiveRecord.after_all_transactions_commit`).
+  `check_pauses` also has a check constraint `ended_at >= started_at`.
+- **Uptime:** `UptimeCalculator` loads pauses with incidents (2 queries) and takes `incidents:` and `pauses:` to skip them.
+  `BulkUptime#call` returns `{ check_id => percent }`; `#calculators` gives the calculators.
+- **List page:** `ChecksHelper#check_row_uptime` uses the page's uptimes, or computes one row's uptime for a broadcast.
+  The row partial takes `return_to`; a broadcast falls back to `/monitors`. Links and forms inside the frame use
+  `data-turbo-frame="_top"` so they leave the frame. Each row renders its own delete modal (25 per page at most).
+- **`Ui::DropdownItemComponent`** takes `params:` (extra form params) and `data:` (for example to open a modal).
+- **Bulk bar** sits inside the list frame, so a filter change resets the selection. The delete modal copy uses a
+  `_html` key so the count can be a live span.
+- **`return_to`** must parse as a relative path matching `\A/monitors(/|\z)` and not start with `//`.
+- **Bullet** raises in test (`config/environments/test.rb`), through its Rack middleware in request and system specs.
+  Checked with a real N+1 in the test environment.
+- **Queries:** a request spec shows the list runs the same number of queries for 3 and 30 monitors. `EXPLAIN` (seq scans
+  off) shows the search uses `index_checks_on_search`.
+- **Copy:** a scan of every locale file for duplicate keys found none after merging a second `show:` key added during this spec.
+- **Manual run:** on a dev server as the demo user: search, sort, pause from the list (back to the filtered list),
+  the paused filter, and resume from the monitor page all worked.

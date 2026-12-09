@@ -1,5 +1,64 @@
 <% content_for :title, t(".title") %>
 <% content_for :page_title, t(".title") %>
 <% content_for :nav_key, :dashboard %>
+<% content_for :page_actions do %>
+  <%= render Ui::ButtonComponent.new(label: t(".new_monitor"), href: new_check_path, icon: "plus") %>
+<% end %>
+<%# Live (spec 010): status changes refresh this page, and it reloads every 60 seconds so durations stay current. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from Current.account, :dashboard %>
 
-<%= render Ui::EmptyStateComponent.new(title: t(".empty_title", name: Current.user.name), body: t(".empty_body"), icon: "home") %>
+<div data-controller="ui--auto-refresh" data-ui--auto-refresh-interval-value="60">
+  <% if @overview.empty? %>
+    <%= render Ui::EmptyStateComponent.new(title: t(".empty_title", name: Current.user.name), body: t(".empty_body"), icon: "home") do |empty| %>
+      <% empty.with_actions do %>
+        <%= render Ui::ButtonComponent.new(label: t(".new_monitor"), href: new_check_path, icon: "plus") %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <% counts = @overview.status_counts %>
+    <div class="space-y-6">
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <%= render Dashboard::StatusTileComponent.new(label: t(".tiles.up"), count: counts["up"], tone: :up, href: checks_path(status: "up")) %>
+        <%= render Dashboard::StatusTileComponent.new(label: t(".tiles.down"), count: @overview.down_total, tone: :down,
+                                                      href: checks_path(status: "down")) %>
+        <%= render Dashboard::StatusTileComponent.new(label: t(".tiles.paused"), count: counts["paused"], tone: :idle,
+                                                      href: checks_path(status: "paused")) %>
+        <%= render Dashboard::StatusTileComponent.new(label: t(".tiles.pending"), count: counts["pending"], tone: :idle,
+                                                      href: checks_path(status: "pending")) %>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        <div class="lg:col-span-2">
+          <%= render Dashboard::DownNowComponent.new(checks: @overview.down_checks, more_count: @overview.down_more_count,
+                                                     no_active_checks: @overview.no_active_checks?) %>
+        </div>
+        <%= render Dashboard::Last24HoursComponent.new(stats: @overview.last_24_hours) %>
+      </div>
+
+      <%= render Ui::CardComponent.new(title: t(".latest_incidents"), padded: @overview.latest_incidents.empty?) do |card| %>
+        <% card.with_header_actions do %>
+          <%= link_to t(".view_all"), incidents_path, class: "text-sm font-medium text-primary hover:underline" %>
+        <% end %>
+        <% if @overview.latest_incidents.empty? %>
+          <p class="text-sm text-fg-muted"><%= t(".no_incidents") %></p>
+        <% else %>
+          <table class="w-full">
+            <thead class="border-b border-line">
+              <tr>
+                <% %w[status monitor cause started duration].each do |column| %>
+                  <th scope="col" class="<%= Ui::TableComponent::HEADER_CELL %>"><%= t("dashboard.incidents.index.columns.#{column}") %></th>
+                <% end %>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              <% @overview.latest_incidents.each do |incident| %>
+                <tr class="hover:bg-surface-raised/50"><%= render "dashboard/incidents/incident_row", incident: incident %></tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -9,6 +9,7 @@ module Incidents
     def call
       Turbo::StreamsChannel.broadcast_refresh_later_to(@incident.account, :incidents)
       Turbo::StreamsChannel.broadcast_refresh_later_to(@incident)
+      Turbo::StreamsChannel.broadcast_refresh_later_to(@incident.account, :dashboard)
     end
   end
 end

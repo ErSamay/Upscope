@@ -43,9 +43,10 @@ RSpec.describe Incidents::OpenIncident do
     expect(IncidentEvent.count).to eq(1)
   end
 
-  it "refreshes the list and the detail page" do
+  it "refreshes the list, the detail page and the dashboard" do
     expect(Turbo::StreamsChannel).to receive(:broadcast_refresh_later_to).with(check.account, :incidents)
     expect(Turbo::StreamsChannel).to receive(:broadcast_refresh_later_to).with(an_instance_of(Incident))
+    expect(Turbo::StreamsChannel).to receive(:broadcast_refresh_later_to).with(check.account, :dashboard)
 
     described_class.new(transition, outcome).call
   end

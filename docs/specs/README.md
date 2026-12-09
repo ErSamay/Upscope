@@ -79,8 +79,8 @@ A spec is finished before the next one starts.
 | 006 | [Incidents: open, resolve, list, detail](006-incidents.md) | 005 | Done |
 | 007 | [Email alerts on down and up](007-email-alerts.md) | 006 | Done |
 | 008 | [Check detail page: uptime, response time chart, incidents](008-check-detail.md) | 007 | Done |
-| 009 | [Checks list: search, filters, pause and resume, bulk actions](009-checks-list.md) | 008 | Ready |
-| 010 | [Dashboard overview stats](010-dashboard-stats.md) | 009 | Ready |
+| 009 | [Checks list: search, filters, pause and resume, bulk actions](009-checks-list.md) | 008 | Done |
+| 010 | [Dashboard overview stats](010-dashboard-stats.md) | 009 | Done |
 
 ### Phase 2: Check types
 
