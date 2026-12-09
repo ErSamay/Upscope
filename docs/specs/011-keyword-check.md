@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 2 |
 | **Depends on** | 010 |
 | **Domain** | Monitoring |
@@ -200,12 +200,12 @@ Add `keyword_missing` and `keyword_found` to `Monitoring::ErrorCodes`.
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] HTTP monitors behave exactly as before (all earlier tests pass unchanged, except the removed hint).
-- [ ] A keyword monitor goes down when its rule breaks, with the right cause label in the incident.
-- [ ] Adding a type needs only: a registry line, a settings class, a checker, a form partial, copy.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] HTTP monitors behave exactly as before (all earlier tests pass unchanged, except the removed hint).
+- [x] A keyword monitor goes down when its rule breaks, with the right cause label in the incident.
+- [x] Adding a type needs only: a registry line, a settings class, a checker, a form partial, copy.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -221,4 +221,17 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Missing `check[kind]` on create means `http`**, so old forms and the API keep working. An unknown kind gives 422 and the picker.
+- **Settings casting:** `Check::TypedSettings#settings=` casts with the current kind, and `before_validation` casts again with the
+  final kind, because `kind` may be assigned after `settings`. A model spec covers both orders.
+- **Kind is fixed:** the model adds `kind: cannot be changed` on update, and the controller also drops `kind` from update params.
+- **Case-insensitive matching uses Unicode case folding** (`downcase(:fold)`), not plain `downcase`, so `STRASSE` finds `straße`.
+- **`HttpChecker#fetch` and `#outcome_for`** are public. `KeywordChecker` composes them, so the status is checked before the keyword.
+- **Form:** `UiFormBuilder#radio_group` is new (fieldset, legend, hint, error). Nested `settings` fields read errors from the
+  parent as `settings.<attribute>`. The target field moved to `_target_field.html.erb`, keyed on `target_kind`.
+  A new form has a "Change type" link back to the picker.
+- **Type labels** come from the registry everywhere (list badge, detail badge, list filter). `checks.kinds` copy was removed.
+- **Tests changed on purpose:** tests that opened `/monitors/new` now pass `kind=http` or click the HTTP(S) card, and two tests that
+  used `ping` as an unknown kind use `ftp` (ping became real in spec 012).
+- **Manual run in development** (real network, rolled-back transaction, through `Monitoring::RunCheck`): keyword present passed;
+  missing and unwanted keywords went down with incidents "Keyword not found" and "Keyword found".

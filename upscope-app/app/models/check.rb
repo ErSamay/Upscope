@@ -1,5 +1,5 @@
 # One thing Upscope watches. Users call it a "monitor" (docs/decisions/0001).
-# Only HTTP checks in spec 004. The engine (spec 005) writes status and scheduling columns.
+# Types come from Monitoring::CheckTypes (spec 011). The engine (spec 005) writes status and scheduling columns.
 # == Schema Information
 #
 # Table name: checks
@@ -38,6 +38,8 @@ class Check < ApplicationRecord
   INTERVALS = [ 30, 60, 120, 300, 600, 900, 1800, 3600 ].freeze
   TIMEOUTS = [ 5, 10, 15, 30, 45, 60 ].freeze
 
+  include TypedSettings
+
   belongs_to :account
   # No dependent: results have no foreign key and age out with their partition. The database cascades stats.
   has_many :check_results # rubocop:disable Rails/HasManyOrHasOneDependent
@@ -52,7 +54,7 @@ class Check < ApplicationRecord
   has_many :check_alert_channels, dependent: :delete_all
   has_many :alert_channels, through: :check_alert_channels
 
-  enum :kind, { http: "http" }, validate: true
+  enum :kind, Monitoring::CheckTypes::ALL.to_h { [ it.key.to_sym, it.key ] }, validate: true
   enum :status, {
     pending: "pending", up: "up", verifying: "verifying", down: "down", paused: "paused", maintenance: "maintenance"
   }, validate: true
@@ -63,12 +65,21 @@ class Check < ApplicationRecord
   before_validation :default_name, on: :create
 
   validates :name, presence: true, length: { maximum: 100 }
-  validates :target, presence: true, length: { maximum: 2048 }, url: true
+  # The format rule depends on the type's target_kind (Check::TypedSettings).
+  validates :target, presence: true, length: { maximum: 2048 }
   validates :interval_seconds, inclusion: { in: INTERVALS }
   validates :timeout_seconds, inclusion: { in: TIMEOUTS }
   validate :timeout_shorter_than_interval
 
   scope :ordered, -> { order(Arel.sql("lower(name)"), :id) }
+
+  # The target as people read it: the URL, the host, or host:port for port checks ([addr]:port for IPv6, spec 013).
+  def display_target
+    port_number = port? && typed_settings.port
+    return target unless port_number
+
+    "#{target.include?(':') ? "[#{target}]" : target}:#{port_number}"
+  end
 
   # Called by the controller only when interval_seconds changed, so a shorter interval starts soon.
   def reschedule_for_new_interval
@@ -80,7 +91,7 @@ class Check < ApplicationRecord
   def default_name
     return if name.present? || target.blank?
 
-    self.name = URI.parse(target).host
+    self.name = target_kind == :url ? URI.parse(target).host : display_target
   rescue URI::InvalidURIError
     nil
   end

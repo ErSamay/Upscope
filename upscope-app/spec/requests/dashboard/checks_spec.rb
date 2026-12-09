@@ -68,7 +68,7 @@ RSpec.describe "Monitors", type: :request do
 
     describe "GET /monitors/new" do
       it "shows the form" do
-        get "/monitors/new"
+        get "/monitors/new", params: { kind: "http" }
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("New monitor", "HTTP(S)", "Create monitor", "5 minutes")
@@ -128,6 +128,134 @@ RSpec.describe "Monitors", type: :request do
       end
     end
 
+    describe "check types (spec 011)" do
+      it "shows the type picker without a kind, or with an unknown one" do
+        [ {}, { kind: "ftp" } ].each do |query|
+          get "/monitors/new", params: query
+
+          page = Capybara.string(response.body)
+          expect(response).to have_http_status(:ok)
+          expect(page).to have_link(href: "/monitors/new?kind=http")
+          expect(page).to have_link(href: "/monitors/new?kind=keyword")
+          expect(page).to have_no_button("Create monitor")
+        end
+      end
+
+      it "shows the keyword form" do
+        get "/monitors/new", params: { kind: "keyword" }
+
+        page = Capybara.string(response.body)
+        expect(page).to have_field("check[kind]", type: :hidden, with: "keyword")
+        expect(page).to have_field("check[settings][keyword]")
+        expect(page).to have_checked_field("Keyword is missing")
+        expect(page).to have_field("Case sensitive", type: :checkbox)
+        expect(page).to have_link("Change type", href: "/monitors/new")
+        expect(response.body).not_to include("More types are coming.")
+      end
+
+      it "creates a keyword monitor and drops unknown settings" do
+        post "/monitors", params: { check: valid_params[:check].merge(
+          kind: "keyword", settings: { keyword: " Welcome ", keyword_mode: "absent", case_sensitive: "1", other: "x" }
+        ) }
+
+        check = account.checks.last
+        expect(response).to redirect_to("/monitors/#{check.id}")
+        expect(check).to have_attributes(kind: "keyword")
+        expect(check.settings).to eq("keyword" => "Welcome", "keyword_mode" => "absent", "case_sensitive" => true)
+      end
+
+      it "shows a missing keyword next to the field with 422" do
+        post "/monitors", params: { check: valid_params[:check].merge(kind: "keyword", settings: { keyword: "" }) }
+
+        page = Capybara.string(response.body)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(page).to have_css("p#check_settings_keyword_error", text: "can't be blank")
+        expect(Check.count).to eq(0)
+      end
+
+      it "answers an unknown kind with 422 and the picker" do
+        post "/monitors", params: { check: valid_params[:check].merge(kind: "ftp") }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(Capybara.string(response.body)).to have_link(href: "/monitors/new?kind=keyword")
+        expect(Check.count).to eq(0)
+      end
+
+      it "ignores kind on update and shows the type as text" do
+        check = create(:check, account: account)
+
+        get "/monitors/#{check.id}/edit"
+        page = Capybara.string(response.body)
+        expect(page).to have_text("The type cannot be changed after the monitor is created.")
+        expect(page).to have_no_field("check[kind]", type: :hidden)
+
+        patch "/monitors/#{check.id}", params: { check: { kind: "keyword", name: "Renamed" } }
+
+        expect(check.reload).to have_attributes(kind: "http", name: "Renamed")
+      end
+    end
+
+    describe "ping monitors (spec 012)" do
+      it "shows the Host field" do
+        get "/monitors/new", params: { kind: "ping" }
+
+        page = Capybara.string(response.body)
+        expect(page).to have_field("Host", type: "text")
+        expect(page).to have_text("A domain name or IP address, without http://")
+        expect(page).to have_text("5 seconds is enough for most servers.")
+      end
+
+      it "creates a ping monitor named after the host" do
+        post "/monitors", params: { check: valid_params[:check].merge(kind: "ping", target: " example.com ") }
+
+        check = account.checks.last
+        expect(check).to have_attributes(kind: "ping", target: "example.com", name: "example.com")
+
+        get "/monitors/#{check.id}"
+        page = Capybara.string(response.body)
+        expect(page).to have_no_link("example.com")
+        expect(page).to have_css("span", text: "example.com")
+      end
+
+      it "refuses an invalid host with 422" do
+        post "/monitors", params: { check: valid_params[:check].merge(kind: "ping", target: "https://example.com") }
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("must be a host name or IP, without http://")
+        expect(Check.count).to eq(0)
+      end
+    end
+
+    describe "port monitors (spec 013)" do
+      it "creates with a preset, ignoring a tampered port, and shows host:port" do
+        post "/monitors", params: { check: valid_params[:check].merge(kind: "port", target: "mail.example.com",
+                                                                       settings: { preset: "ssh", port: "23" }) }
+
+        check = account.checks.last
+        expect(check).to have_attributes(kind: "port", name: "mail.example.com:22", settings: { "preset" => "ssh", "port" => 22 })
+
+        get "/monitors"
+        expect(response.body).to include("mail.example.com:22")
+      end
+
+      it "creates with a custom port and shows IPv6 in brackets" do
+        post "/monitors", params: { check: valid_params[:check].merge(kind: "port", target: "2606:2800:220:1:248:1893:25c8:1946",
+                                                                       settings: { preset: "custom", port: "8443" }) }
+
+        expect(account.checks.last.display_target).to eq("[2606:2800:220:1:248:1893:25c8:1946]:8443")
+      end
+
+      it "refuses a custom port out of range with 422" do
+        post "/monitors", params: { check: valid_params[:check].merge(kind: "port", target: "example.com",
+                                                                       settings: { preset: "custom", port: "70000" }) }
+
+        page = Capybara.string(response.body)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(page).to have_css("p#check_settings_port_error")
+        expect(page).to have_css("[data-checks--port-preset-target='custom']:not(.hidden)", visible: :all)
+      end
+    end
+
     describe "alert channels" do
       let(:own_channel) { Alerting::EnsureEmailChannel.new(user.memberships.sole).call }
       let(:teammate_channel) { create(:alert_channel, membership: create(:membership, account: account)) }
@@ -137,7 +265,7 @@ RSpec.describe "Monitors", type: :request do
         own_channel
         teammate_channel
 
-        get "/monitors/new"
+        get "/monitors/new", params: { kind: "http" }
 
         expect(response.body).to include("Notify", "Email: #{user.email}", "Email: #{teammate_channel.email_address}",
                                          "Alerts are sent when the monitor goes down and when it is back up.")
@@ -145,7 +273,7 @@ RSpec.describe "Monitors", type: :request do
       end
 
       it "shows the empty text without channels" do
-        get "/monitors/new"
+        get "/monitors/new", params: { kind: "http" }
 
         expect(response.body).to include("No alert contacts yet.")
       end
@@ -222,8 +350,8 @@ RSpec.describe "Monitors", type: :request do
         expect(Check.count).to eq(0)
       end
 
-      it "ignores kind, status and scheduling params" do
-        post "/monitors", params: { check: valid_params[:check].merge(kind: "ping", status: "up", next_check_at: 1.year.from_now) }
+      it "ignores status and scheduling params" do
+        post "/monitors", params: { check: valid_params[:check].merge(kind: "http", status: "up", next_check_at: 1.year.from_now) }
 
         check = account.checks.last
         expect([ check.kind, check.status ]).to eq(%w[http pending])

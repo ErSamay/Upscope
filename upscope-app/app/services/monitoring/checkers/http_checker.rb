@@ -10,14 +10,18 @@ module Monitoring
       end
 
       def call
-        response = Http::Client.new(@check.target, timeout: @check.timeout_seconds).call
-        outcome_for(response)
+        response = fetch
+        response.is_a?(Outcome) ? response : outcome_for(response)
+      end
+
+      # The Http::Response, or a failed Outcome when the request itself failed. Used by KeywordChecker too.
+      def fetch
+        Http::Client.new(@check.target, timeout: @check.timeout_seconds).call
       rescue Http::Error => error
         Outcome.fail(error_code: error.code, error_message: error.message)
       end
 
-      private
-
+      # Status 200 to 399 passes.
       def outcome_for(response)
         details = { resolved_ip: response.resolved_ip, redirects: response.redirects, final_url: response.final_url }
         timing = { response_time_ms: response.elapsed_ms, status_code: response.status, details: details }

@@ -7,7 +7,7 @@ RSpec.describe Monitoring::Checkers::HttpChecker do
 
   it "is the checker for http" do
     expect(Monitoring::Checkers.for("http")).to eq(described_class)
-    expect { Monitoring::Checkers.for("ping") }.to raise_error(KeyError)
+    expect { Monitoring::Checkers.for("ftp") }.to raise_error(KeyError)
   end
 
   [ 200, 204, 301, 304, 399 ].each do |status|

@@ -45,13 +45,13 @@ RSpec.describe Check, type: :model do
   it { is_expected.to validate_inclusion_of(:timeout_seconds).in_array(Check::TIMEOUTS) }
 
   it "has string enums for kind and status" do
-    expect(described_class.kinds).to eq("http" => "http")
+    expect(described_class.kinds).to eq(Monitoring::CheckTypes::ALL.to_h { [ it.key, it.key ] })
     expect(described_class.statuses.keys).to eq(%w[pending up verifying down paused maintenance])
     expect(described_class.statuses.values).to eq(described_class.statuses.keys)
   end
 
   it "rejects an unknown kind or status" do
-    check.kind = "ping"
+    check.kind = "ftp"
     check.status = "broken"
 
     expect(check).not_to be_valid
@@ -124,5 +124,60 @@ RSpec.describe Check, type: :model do
     check = create(:check)
 
     expect { check.account.destroy }.to change(described_class, :count).by(-1)
+  end
+
+  describe "typed settings (spec 011)" do
+    let(:account) { create(:account) }
+
+    it "casts settings and drops unknown keys" do
+      check = account.checks.create!(kind: "keyword", target: "https://example.com", interval_seconds: 300,
+                                     settings: { "keyword" => " Hello ", "case_sensitive" => "1", "evil" => "x" })
+
+      expect(check.reload.settings).to eq("keyword" => "Hello", "keyword_mode" => "present", "case_sensitive" => true)
+      expect(check.typed_settings).to be_a(Check::Settings::Keyword)
+    end
+
+    it "casts with the final kind whatever the assignment order" do
+      check = account.checks.new(settings: { keyword: "Hi" }, kind: "keyword", target: "https://example.com")
+
+      expect(check).to be_valid
+      expect(check.settings).to include("keyword" => "Hi")
+    end
+
+    it "keeps no settings for http" do
+      check = account.checks.create!(target: "https://example.com", settings: { keyword: "x" })
+
+      expect(check.settings).to eq({})
+    end
+
+    it "copies settings errors as settings.<attribute>" do
+      check = account.checks.new(kind: "keyword", target: "https://example.com", settings: { keyword_mode: "maybe" })
+
+      expect(check).not_to be_valid
+      expect(check.errors[:"settings.keyword"]).to eq([ "can't be blank" ])
+      expect(check.errors[:"settings.keyword_mode"]).to be_present
+    end
+
+    it "rejects an unknown kind without raising" do
+      check = account.checks.new(kind: "ftp", target: "https://example.com")
+
+      expect(check).not_to be_valid
+      expect(check.errors[:kind]).to be_present
+    end
+
+    it "cannot change kind after creation" do
+      check = create(:check, account: account)
+      check.assign_attributes(kind: "keyword", settings: { keyword: "x" })
+
+      expect(check).not_to be_valid
+      expect(check.errors[:kind]).to eq([ "cannot be changed" ])
+    end
+
+    it "validates the target as a URL for url types" do
+      check = account.checks.new(kind: "keyword", target: "example.com", settings: { keyword: "x" })
+
+      expect(check).not_to be_valid
+      expect(check.errors[:target]).to be_present
+    end
   end
 end

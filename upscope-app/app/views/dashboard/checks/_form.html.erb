@@ -4,11 +4,19 @@
       <div class="space-y-5">
         <div class="space-y-1.5">
           <p class="block text-sm font-medium text-fg"><%= t(".type") %></p>
-          <p class="text-sm text-fg"><%= t(".type_value") %></p>
-          <p class="text-xs text-fg-muted"><%= t(".type_hint") %></p>
+          <p class="flex items-center gap-3 text-sm text-fg">
+            <%= t(check.check_type.label_key) %>
+            <% if check.new_record? %>
+              <%= hidden_field_tag "check[kind]", check.kind, id: nil %>
+              <%= link_to t(".change_type"), new_check_path, class: "text-sm font-medium text-primary hover:underline" %>
+            <% end %>
+          </p>
+          <% unless check.new_record? %><p class="text-xs text-fg-muted"><%= t(".type_fixed") %></p><% end %>
         </div>
-        <%= f.url_field :target, autofocus: check.new_record?, placeholder: "https://example.com", hint: t(".target_hint") %>
+        <%= render "dashboard/checks/target_field", f: f, check: check %>
         <%= f.text_field :name, hint: t(".name_hint") %>
+        <%# Safe: kind was checked against Monitoring::CheckTypes before this renders. %>
+        <%= render "dashboard/checks/settings/#{check.check_type.key}", f: f, check: check %>
       </div>
     <% end %>
 
@@ -17,7 +25,7 @@
         <%= f.select :interval_seconds, Check::INTERVALS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
                      hint: t(".interval_hint") %>
         <%= f.select :timeout_seconds, Check::TIMEOUTS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
-                     hint: t(".timeout_hint") %>
+                     hint: check.ping? ? t(".timeout_hint_ping") : t(".timeout_hint") %>
       </div>
     <% end %>
 

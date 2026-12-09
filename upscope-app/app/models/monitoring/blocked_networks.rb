@@ -10,6 +10,7 @@ module Monitoring
       224.0.0.0/4 240.0.0.0/4 255.255.255.255/32
       ::/128 ::1/128 64:ff9b::/96 fc00::/7 fe80::/10 ff00::/8
     ].map { |range| IPAddr.new(range) }.freeze
+    LOCAL_SUFFIXES = %w[.localhost .local .internal].freeze
 
     module_function
 
@@ -19,6 +20,12 @@ module Monitoring
       address = ip.is_a?(IPAddr) ? ip : IPAddr.new(ip.to_s)
       address = address.native if address.ipv4_mapped?
       RANGES.any? { |range| range.family == address.family && range.include?(address) }
+    end
+
+    # Names that only mean something on a local network. Used by UrlValidator and HostValidator (spec 012).
+    def local_name?(host)
+      host = host.to_s.downcase.chomp(".")
+      host == "localhost" || LOCAL_SUFFIXES.any? { |suffix| host.end_with?(suffix) }
     end
   end
 end

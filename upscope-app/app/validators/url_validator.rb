@@ -4,7 +4,6 @@ require "ipaddr"
 # Host names are not resolved here. Monitoring::TargetGuard checks DNS at run time (spec 005).
 class UrlValidator < ActiveModel::EachValidator
   SCHEMES = %w[http https].freeze
-  PRIVATE_SUFFIXES = %w[.localhost .local .internal].freeze
 
   def self.error_for(value)
     uri = URI.parse(value.to_s)
@@ -19,10 +18,9 @@ class UrlValidator < ActiveModel::EachValidator
   end
 
   def self.private_host?(host)
-    host = host.downcase.chomp(".")
-    return true if host == "localhost" || PRIVATE_SUFFIXES.any? { |suffix| host.end_with?(suffix) }
+    return true if Monitoring::BlockedNetworks.local_name?(host)
 
-    Monitoring::BlockedNetworks.blocked?(IPAddr.new(host))
+    Monitoring::BlockedNetworks.blocked?(IPAddr.new(host.downcase.chomp(".")))
   rescue IPAddr::InvalidAddressError
     false # A host name, not an IP literal
   end

@@ -30,9 +30,13 @@
 
 <div class="space-y-6" data-controller="ui--auto-refresh" data-ui--auto-refresh-interval-value="60">
   <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-muted">
-    <%= link_to @check.target, @check.target, target: "_blank", rel: "noopener noreferrer nofollow",
-                class: "max-w-full truncate text-fg hover:underline" %>
-    <%= render Ui::BadgeComponent.new(label: t("checks.kinds.#{@check.kind}")) %>
+    <% if @check.target_kind == :url %>
+      <%= link_to @check.target, @check.target, target: "_blank", rel: "noopener noreferrer nofollow",
+                  class: "max-w-full truncate text-fg hover:underline" %>
+    <% else %>
+      <span class="max-w-full truncate text-fg"><%= @check.display_target %></span>
+    <% end %>
+    <%= render Ui::BadgeComponent.new(label: t(@check.check_type.label_key)) %>
     <span><%= Checks::IntervalLabel.call(@check.interval_seconds) %></span>
     <span>
       <% if @check.last_checked_at %>

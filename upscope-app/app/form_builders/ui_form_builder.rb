@@ -52,6 +52,18 @@ class UiFormBuilder < ActionView::Helpers::FormBuilder
     choice_row(attribute, @template.safe_join([ box, @template.tag.span(class: SWITCH_TRACK) ]), text, hint, tag: :label)
   end
 
+  # Radio buttons in a fieldset. choices is [[label, value], ...].
+  def radio_group(attribute, choices, label:, hint: nil)
+    radios = choices.map do |text, value|
+      button = @template.radio_button(@object_name, attribute, value,
+                                      objectify_options(choice_options(attribute, {}, hint, CHECK_BOX)))
+      @template.tag.label(@template.safe_join([ button, @template.tag.span(text) ]), class: "flex items-center gap-3 text-sm text-fg")
+    end
+    legend = @template.tag.legend(label, class: LABEL)
+    @template.tag.fieldset(@template.safe_join([ legend, *radios, hint_tag(attribute, hint), error_tag(attribute) ].compact),
+                           class: "space-y-2")
+  end
+
   def submit(value = nil, variant: :primary, **options)
     classes = [ Ui::ButtonComponent.classes(variant:, size: :md), options.delete(:class) ].compact.join(" ")
     super(value, options.merge(class: classes))
@@ -97,7 +109,16 @@ class UiFormBuilder < ActionView::Helpers::FormBuilder
     @template.tag.p(message, id: field_id(attribute, :error), class: ERROR) if message
   end
 
+  # Fields for a check's settings (f.fields_for :settings) read their errors from the parent as
+  # "settings.<attribute>" (spec 011).
   def error_for(attribute)
+    parent = options[:parent_builder]&.object
+    return parent.errors[:"settings.#{attribute}"].first if settings_fields? && parent.respond_to?(:errors)
+
     @object.errors[attribute].first if @object.respond_to?(:errors)
+  end
+
+  def settings_fields?
+    @object_name.to_s.end_with?("[settings]")
   end
 end

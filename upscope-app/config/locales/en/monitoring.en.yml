@@ -11,5 +11,8 @@ en:
       blocked_target: Address not allowed
       invalid_url: Invalid URL
       unexpected_status: HTTP %{code}
+      keyword_missing: Keyword not found
+      keyword_found: Keyword found
+      no_ping_reply: No ping reply
     uptime:
       no_data: No data
