@@ -11,6 +11,18 @@
   </span>
 <% end %>
 <% content_for :page_actions do %>
+  <%# Pause or resume (spec 009) %>
+  <% if @check.paused? %>
+    <%= button_to check_pause_path(@check), method: :delete, params: { return_to: check_path(@check) },
+                  class: Ui::ButtonComponent.classes(variant: :primary), form: { class: "contents" } do %>
+      <%= render Ui::IconComponent.new(name: "play", size: 16) %><%= t(".resume") %>
+    <% end %>
+  <% else %>
+    <%= button_to check_pause_path(@check), method: :post, params: { return_to: check_path(@check) },
+                  class: Ui::ButtonComponent.classes(variant: :secondary), form: { class: "contents" } do %>
+      <%= render Ui::IconComponent.new(name: "pause", size: 16) %><%= t(".pause") %>
+    <% end %>
+  <% end %>
   <%= render Ui::ButtonComponent.new(label: t(".edit"), variant: :secondary, href: edit_check_path(@check)) %>
 <% end %>
 <%# Live: the page morphs on each refresh, so scroll stays (spec 008). %>

@@ -1,6 +1,13 @@
 require "rails_helper"
 
 RSpec.describe "Monitors", type: :request do
+  def count_queries(&block)
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:name] == "SCHEMA" || payload[:sql].start_with?("SAVEPOINT", "RELEASE") }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
+    count
+  end
+
   let(:user) { create(:user, :with_account) }
   let(:account) { user.accounts.sole }
   let(:other_check) { create(:check) }
@@ -66,6 +73,58 @@ RSpec.describe "Monitors", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("New monitor", "HTTP(S)", "Create monitor", "5 minutes")
         expect(response.body).not_to include("Danger zone")
+      end
+    end
+
+    describe "GET /monitors with filters (spec 009)" do
+      it "filters, sorts and shows uptime and response time" do
+        down = create(:check, account: account, name: "API down", status: "down", last_response_time_ms: 1200)
+        create(:check, account: account, name: "API up", status: "up", last_response_time_ms: 182)
+        create(:check, account: account, name: "Blog", status: "down")
+
+        get "/monitors", params: { q: "api", status: "down", sort: "status" }
+
+        page = Capybara.string(response.body)
+        expect(page).to have_css("turbo-frame#checks_list[data-turbo-action='advance']")
+        expect(page).to have_css("tr#check_#{down.id}")
+        expect(page).to have_css("tbody tr", count: 1)
+        expect(page).to have_text("1.2 s")
+        expect(page).to have_css("td.text-up", text: "100%")
+        expect(page).to have_field("q", with: "api")
+        expect(page).to have_select("status", selected: "Down")
+        expect(page).to have_select("sort", selected: "Status (down first)")
+        expect(page).to have_link("Clear filters")
+      end
+
+      it "shows No monitors match when filters find nothing" do
+        create(:check, account: account, name: "Shop")
+
+        get "/monitors", params: { q: "zzz" }
+
+        expect(response.body).to include("No monitors match")
+        expect(response.body).not_to include("No monitors yet")
+      end
+
+      it "shows the row menu with pause and the delete modal" do
+        check = create(:check, account: account, status: "up")
+
+        get "/monitors"
+
+        page = Capybara.string(response.body)
+        expect(page).to have_css("form[action='/monitors/#{check.id}/pause'] input[name='return_to'][value='/monitors']", visible: :all)
+        expect(page).to have_css("dialog#delete-check-#{check.id}", visible: :all)
+        expect(page).to have_css("[data-controller='checks--bulk-select']")
+      end
+
+      it "runs the same number of queries for 3 and 30 monitors" do
+        create_list(:check, 3, account: account)
+        get "/monitors"
+        few = count_queries { get "/monitors" }
+
+        create_list(:check, 27, account: account) { |check, i| create(:incident, :resolved, check: check) if i.even? }
+        many = count_queries { get "/monitors" }
+
+        expect(many).to eq(few)
       end
     end
 

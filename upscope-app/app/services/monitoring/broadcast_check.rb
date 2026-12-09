@@ -8,6 +8,8 @@ module Monitoring
     end
 
     def call
+      # The dashboard refreshes too (spec 010). Turbo debounces refreshes, so a burst causes one.
+      Turbo::StreamsChannel.broadcast_refresh_later_to(@check.account, :dashboard)
       Turbo::StreamsChannel.broadcast_replace_later_to(
         [ @check.account, :checks ],
         target: dom_id(@check), partial: "dashboard/checks/check", locals: { check: @check }

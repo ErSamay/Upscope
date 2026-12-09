@@ -8,6 +8,28 @@ en:
         title: Dashboard
         empty_title: Welcome to Upscope, %{name}
         empty_body: Your monitors and their status will show here.
+        new_monitor: New monitor
+        latest_incidents: Latest incidents
+        view_all: View all
+        no_incidents: No incidents yet.
+        tiles:
+          up: Up
+          down: Down
+          paused: Paused
+          pending: Pending
+    down_now:
+      title: Down right now
+      all_up: All monitors are up.
+      no_active: No active monitors.
+      for: for %{duration}
+      more: and %{count} more
+    last_24_hours:
+      title: Last 24 hours
+      uptime: Overall uptime
+      incidents: Incidents
+      affected: Monitors affected
+      downtime: Total downtime
+      none: None
     account_menu:
       open: Open account menu
       log_out: Log out

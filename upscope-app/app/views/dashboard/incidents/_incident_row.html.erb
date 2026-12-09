@@ -1,0 +1,12 @@
+<%# Cells of one incident row, shared by the incidents list (spec 006) and the dashboard (spec 010). Locals: incident %>
+<td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap">
+  <%= render Incidents::StatusBadgeComponent.new(incident: incident) %>
+</td>
+<td class="<%= Ui::TableComponent::CELL %> max-w-xs">
+  <%= link_to incident.check.name, incident_path(incident), class: "block truncate font-medium text-fg hover:underline" %>
+</td>
+<td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= incident_cause_label(incident) %></td>
+<td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted">
+  <time datetime="<%= incident.started_at.iso8601 %>"><%= l(incident.started_at, format: :incident) %></time>
+</td>
+<td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted"><%= incident_duration_label(incident) %></td>

@@ -5,6 +5,8 @@ class CheckPolicy < ApplicationPolicy
   def create? = can_manage? && in_account?
   def update? = can_manage? && in_account?
   def destroy? = can_manage? && in_account?
+  def pause? = can_manage? && in_account?
+  def resume? = can_manage? && in_account?
 
   private
 

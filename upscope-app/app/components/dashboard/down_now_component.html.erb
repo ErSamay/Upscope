@@ -1,0 +1,23 @@
+<%= render Ui::CardComponent.new(title: t("dashboard.down_now.title")) do %>
+  <% if checks.empty? %>
+    <p class="flex items-center gap-2 text-sm text-fg-muted">
+      <%= render Ui::IconComponent.new(name: "check-circle", size: 20, class_name: "text-up") %>
+      <%= empty_text %>
+    </p>
+  <% else %>
+    <ul class="divide-y divide-line">
+      <% checks.each do |check| %>
+        <li class="flex items-center gap-3 py-2.5 text-sm">
+          <%= render Ui::StatusDotComponent.new(status: check.status) %>
+          <%= link_to check.name, helpers.check_path(check), class: "min-w-0 flex-1 truncate font-medium text-fg hover:underline" %>
+          <span class="whitespace-nowrap text-fg-muted"><%= duration(check) %></span>
+          <span class="whitespace-nowrap text-fg-muted"><%= cause(check) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <% if more_count.positive? %>
+      <%= link_to t("dashboard.down_now.more", count: more_count), helpers.checks_path(status: "down"),
+                  class: "mt-3 inline-block text-sm font-medium text-primary hover:underline" %>
+    <% end %>
+  <% end %>
+<% end %>

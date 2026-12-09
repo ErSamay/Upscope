@@ -28,6 +28,7 @@
 #  index_checks_on_account_id_and_name    (account_id, lower((name)::text))
 #  index_checks_on_account_id_and_status  (account_id,status)
 #  index_checks_on_next_check_at_active   (next_check_at) WHERE ((status)::text <> ALL ((ARRAY['paused'::character varying, 'maintenance'::character varying])::text[]))
+#  index_checks_on_search                 ((((lower((name)::text) || ' '::text) || lower((target)::text))) gin_trgm_ops) USING gin
 #
 # Foreign Keys
 #
@@ -45,6 +46,8 @@ class Check < ApplicationRecord
   # The database cascades incidents and their events (spec 006).
   has_many :incidents # rubocop:disable Rails/HasManyOrHasOneDependent
   has_one :open_incident, -> { ongoing }, class_name: "Incident", inverse_of: :check # rubocop:disable Rails/HasManyOrHasOneDependent
+  # Paused periods, excluded from uptime (spec 009). The database cascades them.
+  has_many :pauses, class_name: "CheckPause" # rubocop:disable Rails/HasManyOrHasOneDependent
   # Set through Alerting::SyncCheckChannels only (spec 007).
   has_many :check_alert_channels, dependent: :delete_all
   has_many :alert_channels, through: :check_alert_channels

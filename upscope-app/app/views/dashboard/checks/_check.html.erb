@@ -1,5 +1,13 @@
-<%# One row of the monitors list. Replaced live by Monitoring::BroadcastCheck when the status changes (spec 005). %>
+<%# One row of the monitors list. Replaced live by Monitoring::BroadcastCheck when the status changes (spec 005).
+    Locals: check, and from the list page uptimes ({ id => percent }) and return_to. A broadcast passes neither. %>
+<% uptime = check_row_uptime(check, local_assigns[:uptimes]) %>
+<% return_to = local_assigns[:return_to] || checks_path %>
 <tr id="<%= dom_id(check) %>" class="hover:bg-surface-raised/50">
+  <td class="<%= Ui::TableComponent::CELL %> w-10">
+    <input type="checkbox" value="<%= check.id %>" class="<%= UiFormBuilder::CHECK_BOX %>"
+           aria-label="<%= t("dashboard.checks.check.select", name: check.name) %>"
+           data-checks--bulk-select-target="item" data-action="checks--bulk-select#update">
+  </td>
   <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap">
     <span class="flex items-center gap-2">
       <%= render Ui::StatusDotComponent.new(status: check.status) %>
@@ -7,12 +15,16 @@
     </span>
   </td>
   <td class="<%= Ui::TableComponent::CELL %> max-w-md">
-    <%= link_to check.name, check_path(check), class: "block truncate font-medium text-fg hover:underline" %>
+    <%= link_to check.name, check_path(check), class: "block truncate font-medium text-fg hover:underline", data: { turbo_frame: "_top" } %>
     <span class="block truncate text-xs text-fg-muted" title="<%= check.target %>"><%= check.target %></span>
   </td>
   <td class="<%= Ui::TableComponent::CELL %>">
     <%= render Ui::BadgeComponent.new(label: t("checks.kinds.#{check.kind}")) %>
   </td>
+  <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap font-medium <%= Monitoring::UptimeFormat.text_color(uptime) %>">
+    <%= Monitoring::UptimeFormat.call(uptime) %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted"><%= check_response_time(check) %></td>
   <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted">
     <%= Checks::IntervalLabel.call(check.interval_seconds) %>
   </td>
@@ -23,6 +35,35 @@
       </time>
     <% else %>
       <%= t("dashboard.checks.check.never") %>
+    <% end %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> w-12 text-right">
+    <%= render Ui::DropdownComponent.new(align: :right) do |menu| %>
+      <% menu.with_trigger do %>
+        <%= render Ui::IconComponent.new(name: "ellipsis-horizontal", size: 16) %>
+        <span class="sr-only"><%= t("dashboard.checks.check.menu", name: check.name) %></span>
+      <% end %>
+      <% menu.with_item(label: t("dashboard.checks.check.open"), href: check_path(check), data: { turbo_frame: "_top" }) %>
+      <% menu.with_item(label: t("dashboard.checks.check.edit"), href: edit_check_path(check), data: { turbo_frame: "_top" }) %>
+      <% if check.paused? %>
+        <% menu.with_item(label: t("dashboard.checks.check.resume"), href: check_pause_path(check), method: :delete,
+                          params: { return_to: return_to }, data: { turbo_frame: "_top" }) %>
+      <% else %>
+        <% menu.with_item(label: t("dashboard.checks.check.pause"), href: check_pause_path(check), method: :post,
+                          params: { return_to: return_to }, data: { turbo_frame: "_top" }) %>
+      <% end %>
+      <% menu.with_item(label: t("dashboard.checks.check.delete"), tone: :danger,
+                        data: { action: "ui--modal#open", "ui--modal-id-param": "delete-check-#{check.id}" }) %>
+    <% end %>
+    <%= render Ui::ModalComponent.new(id: "delete-check-#{check.id}", title: t("dashboard.checks.form.delete")) do |modal| %>
+      <% modal.with_body do %>
+        <p class="text-left"><%= t("dashboard.checks.form.delete_confirm", name: check.name) %></p>
+      <% end %>
+      <% modal.with_footer do %>
+        <%= render Ui::ButtonComponent.new(label: t("dashboard.checks.form.cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+        <%= button_to t("dashboard.checks.form.delete_button"), check_path(check), method: :delete,
+                      class: Ui::ButtonComponent.classes(variant: :danger), form: { data: { turbo_frame: "_top" } } %>
+      <% end %>
     <% end %>
   </td>
 </tr>

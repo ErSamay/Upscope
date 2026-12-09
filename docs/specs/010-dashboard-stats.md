@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 1 |
 | **Depends on** | 009 |
 | **Domain** | Monitoring, Incidents |
@@ -189,13 +189,13 @@ Views render components from `@overview` only.
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] `/` shows the overview with real data in development and updates live.
-- [ ] The page uses a fixed number of queries, proven by a test.
-- [ ] Server time under 300 ms with 500 seeded monitors on a development machine (measure once with a seed script, write the number in **Implementation notes**; the seed script is not committed).
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
-- [ ] Phase 1 is complete: the user can sign up, add monitors, receive down and up emails, and see status, incidents and history.
+- [x] Every task below is complete.
+- [x] `/` shows the overview with real data in development and updates live.
+- [x] The page uses a fixed number of queries, proven by a test.
+- [x] Server time under 300 ms with 500 seeded monitors on a development machine (measure once with a seed script, write the number in **Implementation notes**; the seed script is not committed).
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Phase 1 is complete: the user can sign up, add monitors, receive down and up emails, and see status, incidents and history.
 
 ## Tasks
 
@@ -212,4 +212,18 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Measured with 500 monitors** (440 up, 20 down, 5 verifying, 25 paused for 2 days, 10 pending; 100 incidents, 20 open),
+  seeded inside a rolled-back transaction on a development machine, logged in through the real login form:
+  median **73 ms** over 7 requests (48 to 136 ms), **12 queries**. No cache needed. The seed script was not committed.
+- **Development, demo account:** `/` returned 200 in 75 ms with 10 queries and showed real tiles, Down right now,
+  the 24 hour card and latest incidents.
+- **Weighted uptime:** `Dashboard::Overview#last_24_hours` sums monitored seconds and downtime over all monitors
+  (`UptimeCalculator#monitored_seconds` is new). A monitor paused for the whole window adds nothing.
+- **Down tile** counts `down` plus `verifying`. Down right now lists the 10 longest outages (oldest `status_changed_at`)
+  and an "and N more" link to `/monitors?status=down`. A verifying monitor has no open incident yet, so its cause reads Verifying.
+- **Namespace:** `Dashboard::Overview` calls `::Checks::StatusCountsQuery`, because `Dashboard::Checks` exists (spec 009).
+- **Live:** `BroadcastCheck` and `BroadcastIncident` also send `broadcast_refresh_later_to(account, :dashboard)`. The page
+  morphs on refresh and also reloads every 60 seconds through `ui--auto-refresh`, so durations stay current.
+  A system spec runs a check to down and sees the dashboard change without a full reload.
+- **Shared incident row:** `dashboard/incidents/_incident_row` is used by the incidents list and the dashboard.
+- **Query count:** a request spec shows the same number of queries for 3 and 30 monitors.

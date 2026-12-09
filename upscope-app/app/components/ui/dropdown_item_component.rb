@@ -9,8 +9,11 @@ module Ui
       danger: "text-down"
     }.freeze
 
-    def initialize(label:, href: nil, method: nil, tone: :default, icon: nil)
+    # params: extra form params for a button_to item. data: data attributes, for example to open a modal.
+    def initialize(label:, href: nil, method: nil, tone: :default, icon: nil, params: {}, data: {})
       @label = label
+      @params = params
+      @data = data
       @href = href
       @method = method&.to_sym
       @tone = TONES.fetch(tone.to_sym) { raise ArgumentError, "Unknown dropdown item tone: #{tone}" }
@@ -19,11 +22,12 @@ module Ui
 
     def call
       if @method && @method != :get
-        button_to(@href, method: @method, class: classes, role: "menuitem", tabindex: "-1", form: { class: "contents" }) { inner }
+        button_to(@href, method: @method, params: @params, class: classes, role: "menuitem", tabindex: "-1",
+                         data: @data, form: { class: "contents" }) { inner }
       elsif @href
-        link_to(inner, @href, class: classes, role: "menuitem", tabindex: "-1")
+        link_to(inner, @href, class: classes, role: "menuitem", tabindex: "-1", data: @data)
       else
-        tag.button(inner, type: "button", class: classes, role: "menuitem", tabindex: "-1")
+        tag.button(inner, type: "button", class: classes, role: "menuitem", tabindex: "-1", data: @data)
       end
     end
 

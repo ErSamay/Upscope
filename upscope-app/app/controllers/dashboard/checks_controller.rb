@@ -6,13 +6,19 @@ module Dashboard
     before_action :set_check, only: %i[show edit update destroy]
     before_action :set_alert_channels, only: %i[new create edit update]
 
+    # ::Checks, because Dashboard::Checks (pause and bulk controllers) would be found first.
     def index
-      @pagy, @checks = pagy(:offset, policy_scope(Check).ordered, limit: 25)
+      scope = policy_scope(Check)
+      @filter = ::Checks::FilterQuery.new(scope, params)
+      @pagy, @checks = pagy(:offset, @filter.call, limit: 25)
+      @checks = @checks.to_a
+      @any_checks = @checks.any? || @filter.filtered? && scope.exists?
+      @uptimes = Monitoring::BulkUptime.new.call(@checks, (Time.current - 1.day)...Time.current)
     end
 
     # Monitor page (spec 008). Every number is computed here; components and views run no queries.
     def show
-      @series = Checks::ResponseTimeSeriesQuery.new(@check, params[:range].presence_in(Checks::ResponseTimeSeriesQuery::RANGES) || "24h")
+      @series = ::Checks::ResponseTimeSeriesQuery.new(@check, params[:range].presence_in(::Checks::ResponseTimeSeriesQuery::RANGES) || "24h")
       return render(partial: "response_time", locals: { check: @check, series: @series }) if turbo_frame_request_id == "response_time"
 
       now = Time.current
@@ -21,7 +27,7 @@ module Dashboard
       @periods = PERIODS.keys.zip(ranges, calculator.percents(ranges)).map do |key, range, percent|
         { label: t(".periods.#{key}"), percent: percent, incidents: calculator.incidents_count(range) }
       end
-      @days = Checks::DailyUptimeQuery.new.call(@check, now: now, calculator: calculator)
+      @days = ::Checks::DailyUptimeQuery.new.call(@check, now: now, calculator: calculator)
       @incidents = @check.incidents.recent_first.limit(5).to_a
     end
 

@@ -13,7 +13,14 @@ end
 # Outside the `authenticated` block, so a logged-out visitor gets a redirect to /login
 # (from Dashboard::BaseController), not a 404.
 scope module: :dashboard do
-  resources :checks, path: "monitors"
+  # Before resources :checks, so /monitors/bulk_pause is not read as a monitor id (spec 009)
+  namespace :checks, path: "monitors" do
+    resource :bulk_pause, only: %i[create destroy]
+    resource :bulk_deletion, only: :create
+  end
+  resources :checks, path: "monitors" do
+    resource :pause, only: %i[create destroy], module: :checks
+  end
   resources :incidents, only: %i[index show]
 end
 

@@ -21,17 +21,7 @@
                                                t(".columns.started"), t(".columns.duration") ]) do |table| %>
     <% @incidents.each do |incident| %>
       <% table.with_row do %>
-        <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap">
-          <%= render Incidents::StatusBadgeComponent.new(incident: incident) %>
-        </td>
-        <td class="<%= Ui::TableComponent::CELL %> max-w-xs">
-          <%= link_to incident.check.name, incident_path(incident), class: "block truncate font-medium text-fg hover:underline" %>
-        </td>
-        <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= incident_cause_label(incident) %></td>
-        <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted">
-          <time datetime="<%= incident.started_at.iso8601 %>"><%= l(incident.started_at, format: :incident) %></time>
-        </td>
-        <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted"><%= incident_duration_label(incident) %></td>
+        <%= render "dashboard/incidents/incident_row", incident: incident %>
       <% end %>
     <% end %>
   <% end %>
