@@ -2,4 +2,4 @@
 <% content_for :page_title, t(".title") %>
 <% content_for :nav_key, :monitors %>
 
-<%= render "form", check: @check %>
+<%= render "form", check: @check, alert_channels: @alert_channels, selected_channel_ids: @selected_channel_ids %>

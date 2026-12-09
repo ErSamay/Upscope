@@ -1,0 +1,8 @@
+<p><%= t(".intro", name: @check.name) %></p>
+<%= render "alert_mailer/details", check: @check %>
+<p><%= t(".down_for", duration: Incidents::DurationLabel.call(@incident.duration_seconds)) %></p>
+<p>
+  <%= t("alert_mailer.started") %>: <%= l(@incident.started_at.in_time_zone, format: :alert) %><br>
+  <%= t("alert_mailer.resolved") %>: <%= l(@incident.resolved_at.in_time_zone, format: :alert) %>
+</p>
+<%= render "users/mailer/button", text: t("alert_mailer.view_incident"), url: incident_url(@incident) %>

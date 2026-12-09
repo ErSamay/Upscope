@@ -19,6 +19,17 @@ RSpec.describe Accounts::BuildOwnerAccount do
     expect(membership.account).to eq(account)
   end
 
+  it "builds the owner's email alert channel, saved with the user" do
+    user.assign_attributes(email: "jane@example.com", password: "password123")
+    user.skip_confirmation!
+    account = described_class.new(user).call
+    channel = user.memberships.first.email_alert_channel
+
+    expect(channel).to have_attributes(kind: "email", name: "jane@example.com", account: account)
+    expect { user.save! }.to change(AlertChannel, :count).by(1)
+    expect(channel.reload.membership).to eq(user.memberships.first)
+  end
+
   it "uses a fallback name when the user has no name" do
     user.name = ""
     expect(described_class.new(user).call.name).to eq("My workspace")

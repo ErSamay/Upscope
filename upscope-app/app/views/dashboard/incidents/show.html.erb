@@ -1,0 +1,82 @@
+<% check = @incident.check %>
+<% content_for :title, t(".title", name: check.name) %>
+<% content_for :page_title, t(".title", name: check.name) %>
+<% content_for :nav_key, :incidents %>
+<% content_for :page_badge do %>
+  <%= render Incidents::StatusBadgeComponent.new(incident: @incident) %>
+<% end %>
+<% content_for :page_actions do %>
+  <%= render Ui::ButtonComponent.new(label: t(".open_monitor"), variant: :secondary, href: edit_check_path(check)) %>
+<% end %>
+<%# Live refresh (spec 006): Incidents::BroadcastIncident refreshes this page, which morphs in place. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from @incident %>
+
+<% details = @incident.details %>
+<% detail_rows = {
+     t(".details.resolved_ip") => details["resolved_ip"],
+     t(".details.final_url") => details["final_url"],
+     t(".details.status_code") => @incident.status_code
+   }.compact_blank %>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <%= render Ui::CardComponent.new(title: t(".summary.title")) do %>
+      <dl class="divide-y divide-line text-sm">
+        <div class="grid grid-cols-3 gap-4 py-2.5">
+          <dt class="text-fg-muted"><%= t(".summary.monitor") %></dt>
+          <dd class="col-span-2 min-w-0">
+            <span class="block font-medium text-fg"><%= check.name %></span>
+            <span class="block truncate text-fg-muted" title="<%= check.target %>"><%= check.target %></span>
+          </dd>
+        </div>
+        <div class="grid grid-cols-3 gap-4 py-2.5">
+          <dt class="text-fg-muted"><%= t(".summary.cause") %></dt>
+          <dd class="col-span-2 min-w-0">
+            <span class="block text-fg"><%= incident_cause_label(@incident) %></span>
+            <% if @incident.cause_message.present? %>
+              <span class="block break-words text-fg-muted"><%= @incident.cause_message %></span>
+            <% end %>
+          </dd>
+        </div>
+        <div class="grid grid-cols-3 gap-4 py-2.5">
+          <dt class="text-fg-muted"><%= t(".summary.started") %></dt>
+          <dd class="col-span-2 text-fg"><%= l(@incident.started_at, format: :incident) %></dd>
+        </div>
+        <div class="grid grid-cols-3 gap-4 py-2.5">
+          <dt class="text-fg-muted"><%= t(".summary.resolved") %></dt>
+          <dd class="col-span-2 text-fg">
+            <%= @incident.resolved_at ? l(@incident.resolved_at, format: :incident) : t(".summary.not_yet") %>
+          </dd>
+        </div>
+        <div class="grid grid-cols-3 gap-4 py-2.5">
+          <dt class="text-fg-muted"><%= t(".summary.duration") %></dt>
+          <dd class="col-span-2 text-fg"><%= incident_duration_label(@incident) %></dd>
+        </div>
+        <% unless @incident.ongoing? %>
+          <div class="grid grid-cols-3 gap-4 py-2.5">
+            <dt class="text-fg-muted"><%= t(".summary.resolution") %></dt>
+            <dd class="col-span-2 text-fg"><%= t("incidents.resolution.#{@incident.resolution}") %></dd>
+          </div>
+        <% end %>
+      </dl>
+    <% end %>
+
+    <% if detail_rows.any? %>
+      <%= render Ui::CardComponent.new(title: t(".details.title")) do %>
+        <dl class="divide-y divide-line text-sm">
+          <% detail_rows.each do |label, value| %>
+            <div class="grid grid-cols-3 gap-4 py-2.5">
+              <dt class="text-fg-muted"><%= label %></dt>
+              <dd class="col-span-2 min-w-0 break-all text-fg"><%= value %></dd>
+            </div>
+          <% end %>
+        </dl>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%= render Ui::CardComponent.new(title: t(".timeline")) do %>
+    <%= render Incidents::TimelineComponent.new(incident: @incident) %>
+  <% end %>
+</div>

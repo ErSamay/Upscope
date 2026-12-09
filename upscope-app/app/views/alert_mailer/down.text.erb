@@ -1,0 +1,11 @@
+<%= t(".intro", name: @check.name) %>
+
+<%= @check.name %>
+<%= @check.target %>
+
+<%= t("alert_mailer.cause") %>: <%= incident_cause_label(@incident) %>
+<% if @incident.cause_message.present? %><%= @incident.cause_message %>
+<% end %>
+<%= t("alert_mailer.started") %>: <%= l(@incident.started_at.in_time_zone, format: :alert) %>
+
+<%= t("alert_mailer.view_incident") %>: <%= incident_url(@incident) %>

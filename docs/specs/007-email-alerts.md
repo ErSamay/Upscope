@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 1 |
 | **Depends on** | 006 |
 | **Domain** | Alerting |
@@ -259,13 +259,13 @@ Unknown or foreign ids are ignored silently.
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] In development, a monitor going down and up produces one down and one up email in `/letter_opener`.
-- [ ] Incident timeline shows the alert events.
-- [ ] Monitor form shows and saves the Notify checkboxes.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
-- [ ] `.env.example` has `APP_HOST` and the `SMTP_*` keys.
+- [x] Every task below is complete.
+- [x] In development, a monitor going down and up produces one down and one up email in `/letter_opener`.
+- [x] Incident timeline shows the alert events.
+- [x] Monitor form shows and saves the Notify checkboxes.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] `.env.example` has `APP_HOST` and the `SMTP_*` keys.
 
 ## Tasks
 
@@ -285,4 +285,27 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Owner channel on sign up:** `BuildOwnerAccount` builds the channel through the membership
+  (`membership.build_email_alert_channel(account:, ...)`). Built through `account.alert_channels`, autosave saved the
+  membership before its account and failed on `memberships.account_id`.
+- **Enums:** `AlertDelivery` uses `prefix: true` for `event` (`event_down?`), so `AlertDelivery.down` does not read like a
+  check status.
+- **`Dispatch`** uses `insert_all(..., unique_by: :index_alert_deliveries_uniqueness, returning: :id)`, so a repeat inserts
+  nothing and returns no ids, and only new rows get a job. Jobs are enqueued with `ActiveRecord.after_all_transactions_commit`.
+- **`Deliver`:** the row lock covers the pending check, the skip and the attempt count. The email is sent after that
+  transaction, so a slow SMTP server does not hold a database lock. Only one job exists per row, so this is enough here.
+- **Recipient label:** `Channels::Base#recipient_label` gives the timeline text (the email address for email). Spec 017 can
+  override it per kind. `alert_failed` events also store `error`.
+- **Live timeline:** `Deliver` and `mark_failed` call `Incidents::BroadcastIncident`, so the timeline updates without reload.
+- **Monitor form:** channel ids are read with `params.dig(:check, :alert_channel_ids)`, never assigned through
+  `alert_channel_ids=` (which would load channels of other accounts). Absent field: create attaches the user's own channel,
+  update leaves channels alone. The update saves the check and the channels in one transaction.
+- **`CreateCheck`** takes `user:` and `alert_channel_ids:`. Dev seeds pass `user:`.
+- **Production `APP_HOST`:** required at runtime (`KeyError` "APP_HOST is not set"). The Docker build runs
+  `assets:precompile` with `SECRET_KEY_BASE_DUMMY` and no `APP_HOST`, so only then a `localhost` placeholder is used.
+  `raise_delivery_errors = true` is set in production and test.
+- **Times in emails:** `time.formats.alert` (`%b %-d, %Y %H:%M %Z`), inside `Time.use_zone(user.timezone)`.
+- **Backfill:** `bin/rails alerting:backfill_email_channels` prints how many channels it created. It was run on the local
+  development database only (created 2, then 0 on the second run). The user runs it in other environments.
+- **Manual run:** a local target went down and up. One down and one up email reached `/letter_opener`, each linking to
+  the incident, and the timeline showed both "alert sent" events.

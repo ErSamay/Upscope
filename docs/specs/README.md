@@ -76,8 +76,8 @@ A spec is finished before the next one starts.
 |---|---|---|---|
 | 004 | [HTTP check: create, edit, list, delete (no checking yet)](004-http-check-crud.md) | 003 | Done |
 | 005 | [Check engine: scheduler, HTTP checker, results, state machine, live status](005-check-engine.md) | 004 | Done |
-| 006 | [Incidents: open, resolve, list, detail](006-incidents.md) | 005 | Ready |
-| 007 | [Email alerts on down and up](007-email-alerts.md) | 006 | Ready |
+| 006 | [Incidents: open, resolve, list, detail](006-incidents.md) | 005 | Done |
+| 007 | [Email alerts on down and up](007-email-alerts.md) | 006 | Done |
 | 008 | [Check detail page: uptime, response time chart, incidents](008-check-detail.md) | 007 | Ready |
 | 009 | [Checks list: search, filters, pause and resume, bulk actions](009-checks-list.md) | 008 | Ready |
 | 010 | [Dashboard overview stats](010-dashboard-stats.md) | 009 | Ready |

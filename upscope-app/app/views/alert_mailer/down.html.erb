@@ -1,0 +1,10 @@
+<p><%= t(".intro", name: @check.name) %></p>
+<%= render "alert_mailer/details", check: @check %>
+<p>
+  <%= t("alert_mailer.cause") %>: <%= incident_cause_label(@incident) %>
+  <% if @incident.cause_message.present? %>
+    <br><span style="color: #6b7280;"><%= @incident.cause_message %></span>
+  <% end %>
+</p>
+<p><%= t("alert_mailer.started") %>: <%= l(@incident.started_at.in_time_zone, format: :alert) %></p>
+<%= render "users/mailer/button", text: t("alert_mailer.view_incident"), url: incident_url(@incident) %>

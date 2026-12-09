@@ -1,0 +1,36 @@
+# Copy for email alerts (spec 007).
+en:
+  time:
+    formats:
+      alert: "%b %-d, %Y %H:%M %Z"
+  alerting:
+    channel_label:
+      email: "Email: %{address}"
+    events:
+      down: down
+      up: up
+    skip:
+      unconfirmed: Email not confirmed
+      membership_gone: Member is no longer in the workspace
+  alert_mailer:
+    cause: Cause
+    started: Started
+    resolved: Resolved
+    view_incident: View incident
+    down:
+      subject: "[Down] %{name} is down"
+      intro: "%{name} is down."
+    up:
+      subject: "[Up] %{name} is back up"
+      intro: "%{name} is back up."
+      down_for: It was down for %{duration}.
+  incidents:
+    events:
+      alert_sent: Email alert sent to %{address} (%{event})
+      alert_failed: "Email alert to %{address} failed: %{error}"
+  dashboard:
+    checks:
+      form:
+        notify_card: Notify
+        notify_hint: Alerts are sent when the monitor goes down and when it is back up.
+        notify_empty: No alert contacts yet.

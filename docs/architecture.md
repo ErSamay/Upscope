@@ -80,7 +80,11 @@ See `docs/decisions/0001-name-checks-not-monitors.md`.
 5. `Monitoring::ApplyResult` saves a `CheckResult`, updates stats with `Monitoring::RecordStats` and moves the status with
    `Monitoring::StatusMachine`, in one transaction. It returns a `Monitoring::Transition`.
 6. After commit, `Monitoring::BroadcastCheck` updates the monitors list live, and `Monitoring::Hooks` runs.
-7. Later (spec 006): the hooks open or resolve incidents, and incident changes enqueue alerts on the `alerts` queue.
+7. The hooks call `Incidents::OpenIncident` when the check went down and `Incidents::ResolveIncident` when it recovered.
+   Both refresh the incident pages with `Incidents::BroadcastIncident`.
+8. After each, `Alerting::Dispatch` creates one `AlertDelivery` per chosen channel and enqueues `Alerting::DeliverAlertJob`
+   on the `alerts` queue. The job runs `Alerting::Deliver`, which sends through the channel class
+   (`Alerting::Channels::EmailChannel` sends `AlertMailer`) and writes the timeline event.
 
 ## Later
 

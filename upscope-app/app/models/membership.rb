@@ -24,6 +24,8 @@
 class Membership < ApplicationRecord
   belongs_to :account
   belongs_to :user
+  # The database cascades it when the membership goes (spec 007).
+  has_one :email_alert_channel, -> { email }, class_name: "AlertChannel", inverse_of: :membership # rubocop:disable Rails/HasManyOrHasOneDependent
 
   enum :role, { owner: "owner", admin: "admin", member: "member", notify_only: "notify_only" }, validate: true
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 1 |
 | **Depends on** | 005 |
 | **Domain** | Incidents |
@@ -266,12 +266,12 @@ Factories: `incidents.rb` (trait `:resolved`), `incident_events.rb`.
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] In development, a down monitor creates an incident that resolves itself when the monitor is up again.
-- [ ] Incidents list and detail work, with tabs, pagination and live refresh.
-- [ ] The database rejects a second open incident for the same check.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] In development, a down monitor creates an incident that resolves itself when the monitor is up again.
+- [x] Incidents list and detail work, with tabs, pagination and live refresh.
+- [x] The database rejects a second open incident for the same check.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -289,4 +289,22 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Resolution enum:** `Incident` uses `prefix: true` (`resolution_recovered?`, `resolution_paused?`), so `Incident.paused`
+  does not read like a check status.
+- **After commit:** `OpenIncident` and `ResolveIncident` broadcast through `ActiveRecord.after_all_transactions_commit`.
+  It runs at once outside a transaction and waits for the commit inside one.
+- **`OpenIncident` repeat:** the `RecordNotUnique` rescue sits outside the transaction, then returns the existing open incident.
+- **`ResolveIncident`** raises `ArgumentError` for a resolution other than `recovered` or `paused`.
+- **`Incidents::TimelineComponent`** takes `incident:`, not only the events, so the "opened" line can show "HTTP 503"
+  from the incident's `status_code`. Each kind has a public `<kind>_line(data)` method.
+- **Page badge:** `Ui::PageHeaderComponent` has a `badge` slot. The dashboard layout fills it from `content_for(:page_badge)`.
+- **`IncidentsHelper`** holds `incident_cause_label` and `incident_duration_label`, shared by list and detail.
+- **Time format:** `time.formats.incident` (`%b %-d, %Y %H:%M`) in `incidents.en.yml`. Pages use the user's timezone
+  from `Dashboard::BaseController`.
+- **Live refresh:** `turbo_refreshes_with` is called in each view, and it fills `content_for :head` itself.
+  In tests Turbo debounces refreshes with `ImmediateDebouncer`.
+- **Icons:** `shield-exclamation` (24 outline, like the other icons).
+- **Specs:** model specs need `type: :model` for shoulda one-liners. The sidebar spec now uses `:status_pages` as the key
+  that matches no item.
+- **Manual run:** a local target went down, an incident opened with the "opened" event, and it resolved as `recovered`
+  when the target came back. List and detail were checked on a dev server as the demo user.
