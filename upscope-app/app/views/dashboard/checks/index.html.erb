@@ -37,7 +37,7 @@
     <div>
       <%= label_tag :kind, t(".toolbar.kind_label"), class: "sr-only" %>
       <%= select_tag :kind, options_for_select([ [ t(".toolbar.all_kinds"), "" ] ] +
-                     Check.kinds.keys.map { |kind| [ t("checks.kinds.#{kind}"), kind ] }, filters[:kind]),
+                     Monitoring::CheckTypes::ALL.map { |type| [ t(type.label_key), type.key ] }, filters[:kind]),
                      class: select_class, data: { action: "ui--auto-submit#submit" } %>
     </div>
     <div>

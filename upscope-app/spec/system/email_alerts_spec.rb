@@ -12,7 +12,7 @@ RSpec.describe "Email alerts", type: :system do
   end
 
   it "emails once when the monitor goes down and once when it is back up" do
-    visit "/monitors/new"
+    visit "/monitors/new?kind=http"
     expect(page).to have_checked_field("Email: owner@example.com")
     fill_in "URL", with: "https://shop.example.com/"
     click_button "Create monitor"

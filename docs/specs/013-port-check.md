@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 2 |
 | **Depends on** | 012 |
 | **Domain** | Monitoring |
@@ -89,10 +89,10 @@ Check which exception `Socket.tcp` raises on `connect_timeout` in Ruby 3.4 (`Err
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] A port monitor on `example.com:443` is up and on a closed port is down in development.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] A port monitor on `example.com:443` is up and on a closed port is down in development.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -106,4 +106,10 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Timeout exception checked:** on Ruby 3.4.13, `Socket.tcp(..., connect_timeout:)` raises `Errno::ETIMEDOUT`
+  ("user specified timeout"). `IO::TimeoutError` is mapped too. `Errno::ECONNRESET` maps to `connection_reset`.
+- **Preset wins:** `Check::Settings::Port#port` returns the preset's port when a preset is chosen, so a tampered port is ignored.
+  `to_h` stores that port.
+- **Default name** for a host type is `display_target`, so a port monitor is named `host:port` by default.
+- **The port field** is visible when the preset is Custom, also after a 422, through the `checks--port-preset` controller and server markup.
+- **Manual run in development:** `example.com:443` went up (21 ms); `example.com:81` went down with Timeout.

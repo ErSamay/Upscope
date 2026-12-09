@@ -86,6 +86,12 @@ See `docs/decisions/0001-name-checks-not-monitors.md`.
    on the `alerts` queue. The job runs `Alerting::Deliver`, which sends through the channel class
    (`Alerting::Channels::EmailChannel` sends `AlertMailer`) and writes the timeline event.
 
+## Deploy notes
+
+- **Ping checks (spec 012):** the production image installs `iputils-ping`. Debian gives `ping` the `cap_net_raw`
+  file capability, so it runs as the non-root `rails` user. The jobs container must keep the `NET_RAW` capability.
+  Docker keeps it by default; do not drop it with `cap_drop`.
+
 ## Later
 
 - `view_component` was added in spec 001 and `pundit` in spec 003.

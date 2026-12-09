@@ -15,6 +15,8 @@ en:
           attributes:
             timeout_seconds:
               shorter_than_interval: must be shorter than the check interval
+            kind:
+              immutable: cannot be changed
 
   errors:
     messages:
@@ -22,10 +24,52 @@ en:
       url_invalid: is not a valid URL
       url_private: points to a private or local address, which Upscope cannot check
       url_credentials: must not contain a username or password. Authentication comes in a later update
+      host_invalid: must be a host name or IP, without http://
+      host_port: must not include a port
 
   checks:
-    kinds:
-      http: HTTP
+    types:
+      http:
+        label: HTTP(S)
+        description: Check that a website or API answers.
+      keyword:
+        label: Keyword
+        description: Check that a page contains, or does not contain, some text.
+      ping:
+        label: Ping
+        description: Check that a server answers ping (ICMP). Some servers block ping. Use HTTP for websites.
+      port:
+        label: Port
+        description: Check that a TCP port accepts connections. It checks the port only, not the service behind it.
+    settings:
+      keyword:
+        keyword: Keyword
+        keyword_hint: A word or phrase to look for in the page. Only the first 1 MB of the page is searched.
+        keyword_mode: Alert when
+        keyword_mode_hint: Choose 'found' to watch for error text, like 'Service unavailable'.
+        modes:
+          present: Keyword is missing
+          absent: Keyword is found
+        case_sensitive: Case sensitive
+      port:
+        preset: Port
+        port: Port number
+        port_hint: From 1 to 65535.
+        presets:
+          http: HTTP (80)
+          https: HTTPS (443)
+          ftp: FTP (21)
+          ssh: SSH (22)
+          smtp: SMTP (25)
+          smtps: SMTP SSL (465)
+          submission: SMTP submission (587)
+          pop3: POP3 (110)
+          imap: IMAP (143)
+          imaps: IMAPS (993)
+          mysql: MySQL (3306)
+          postgresql: PostgreSQL (5432)
+          redis: Redis (6379)
+          custom: Custom
     durations:
       seconds:
         one: "%{count} second"
@@ -144,6 +188,8 @@ en:
           grouped_by_day: Grouped by day (UTC)
       new:
         title: New monitor
+      picker:
+        intro: What do you want to watch?
       edit:
         title: Edit monitor
       form:
@@ -151,9 +197,12 @@ en:
         settings_card: Check settings
         danger_card: Danger zone
         type: Type
-        type_value: HTTP(S)
-        type_hint: More types are coming.
+        change_type: Change type
+        type_fixed: The type cannot be changed after the monitor is created.
         target_hint: The full address, starting with http:// or https://
+        host: Host
+        host_hint: A domain name or IP address, without http://
+        timeout_hint_ping: How long to wait for a reply. 5 seconds is enough for most servers.
         name_hint: Shown in lists and alerts. Leave empty to use the domain.
         interval_hint: How often Upscope checks it.
         timeout_hint: How long to wait for a response before calling it a failure.

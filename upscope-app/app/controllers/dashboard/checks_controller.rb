@@ -31,13 +31,21 @@ module Dashboard
       @incidents = @check.incidents.recent_first.limit(5).to_a
     end
 
+    # Without a known kind: the type picker (spec 011).
     def new
-      @check = authorize Current.account.checks.new
+      authorize Current.account.checks.new
+      type = Monitoring::CheckTypes.find(params[:kind])
+      return render(:picker) unless type
+
+      @check = Current.account.checks.new(kind: type.key)
       @selected_channel_ids = [ Current.membership.email_alert_channel&.id ].compact
     end
 
+    # A missing kind means http, as before spec 011. An unknown kind shows the picker.
     def create
       authorize Current.account.checks.new
+      return render(:picker, status: :unprocessable_content) unless Monitoring::CheckTypes.find(check_params[:kind] || "http")
+
       @check = Monitoring::CreateCheck.new(account: Current.account, params: check_params, user: Current.user,
                                            alert_channel_ids: alert_channel_ids).call
       @selected_channel_ids = submitted_channel_ids
@@ -54,7 +62,7 @@ module Dashboard
     end
 
     def update
-      @check.assign_attributes(check_params)
+      @check.assign_attributes(check_params.except(:kind))
       @check.reschedule_for_new_interval if @check.interval_seconds_changed?
       @selected_channel_ids = submitted_channel_ids || @check.alert_channel_ids
 
@@ -88,9 +96,10 @@ module Dashboard
       end
     end
 
-    # kind, status and scheduling columns are never user input.
+    # Status and scheduling columns are never user input. kind is read on create only.
+    # The model keeps only the settings keys of the check's type.
     def check_params
-      params.expect(check: %i[target name interval_seconds timeout_seconds])
+      params.expect(check: [ :kind, :target, :name, :interval_seconds, :timeout_seconds, { settings: {} } ])
     end
 
     # nil when the form did not send the field at all. Foreign ids are dropped by Alerting::SyncCheckChannels.

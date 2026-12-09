@@ -1,7 +1,7 @@
 <%= t(".intro", name: @check.name) %>
 
 <%= @check.name %>
-<%= @check.target %>
+<%= @check.display_target %>
 
 <%= t(".down_for", duration: Incidents::DurationLabel.call(@incident.duration_seconds)) %>
 <%= t("alert_mailer.started") %>: <%= l(@incident.started_at.in_time_zone, format: :alert) %>

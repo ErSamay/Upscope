@@ -1,0 +1,10 @@
+<%# Keyword check fields (spec 011). Locals: f, check %>
+<%= f.fields_for :settings, check.typed_settings do |s| %>
+  <div class="space-y-5">
+    <%= s.text_field :keyword, label: t("checks.settings.keyword.keyword"), maxlength: 200,
+                     hint: t("checks.settings.keyword.keyword_hint") %>
+    <%= s.radio_group :keyword_mode, Check::Settings::Keyword::MODES.map { |mode| [ t("checks.settings.keyword.modes.#{mode}"), mode ] },
+                      label: t("checks.settings.keyword.keyword_mode"), hint: t("checks.settings.keyword.keyword_mode_hint") %>
+    <%= s.toggle :case_sensitive, label: t("checks.settings.keyword.case_sensitive") %>
+  </div>
+<% end %>

@@ -69,4 +69,33 @@ RSpec.describe UiFormBuilder, type: :helper do
 
     expect(html).to have_css("input[type='submit'][value='Save'].bg-down")
   end
+
+  describe "check settings fields (spec 011)" do
+    let(:check) { Check.new(kind: "keyword", target: "https://example.com", settings: { keyword_mode: "maybe" }) }
+
+    def settings_form(&block)
+      Capybara.string(helper.form_with(model: check, url: "/monitors") { |form| form.fields_for(:settings, check.typed_settings, &block) })
+    end
+
+    it "shows the parent's settings errors next to the nested field" do
+      check.validate
+
+      html = settings_form { |s| s.text_field(:keyword, label: "Keyword") }
+
+      expect(html).to have_css("input[name='check[settings][keyword]'][aria-invalid='true']")
+      expect(html).to have_css("p#check_settings_keyword_error", text: "can't be blank")
+    end
+
+    it "renders a radio group with a legend, the checked value and the error" do
+      check.validate
+
+      html = settings_form { |s| s.radio_group(:keyword_mode, [ %w[Missing present], %w[Found absent] ], label: "Alert when", hint: "Pick one") }
+
+      expect(html).to have_css("fieldset legend", text: "Alert when")
+      expect(html).to have_field("Missing", type: "radio")
+      expect(html).to have_field("Found", type: "radio")
+      expect(html).to have_css("p#check_settings_keyword_mode_hint", text: "Pick one")
+      expect(html).to have_css("p#check_settings_keyword_mode_error")
+    end
+  end
 end

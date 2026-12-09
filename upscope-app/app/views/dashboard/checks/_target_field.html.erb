@@ -1,0 +1,9 @@
+<%# The target field, by the type's target_kind (spec 011). Locals: f, check %>
+<% case check.target_kind %>
+<% when :url %>
+  <%= f.url_field :target, autofocus: check.new_record?, placeholder: "https://example.com",
+                  hint: t("dashboard.checks.form.target_hint") %>
+<% when :host %>
+  <%= f.text_field :target, label: t("dashboard.checks.form.host"), autofocus: check.new_record?, placeholder: "example.com",
+                   autocapitalize: "none", spellcheck: false, hint: t("dashboard.checks.form.host_hint") %>
+<% end %>

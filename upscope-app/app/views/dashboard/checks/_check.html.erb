@@ -16,10 +16,10 @@
   </td>
   <td class="<%= Ui::TableComponent::CELL %> max-w-md">
     <%= link_to check.name, check_path(check), class: "block truncate font-medium text-fg hover:underline", data: { turbo_frame: "_top" } %>
-    <span class="block truncate text-xs text-fg-muted" title="<%= check.target %>"><%= check.target %></span>
+    <span class="block truncate text-xs text-fg-muted" title="<%= check.display_target %>"><%= check.display_target %></span>
   </td>
   <td class="<%= Ui::TableComponent::CELL %>">
-    <%= render Ui::BadgeComponent.new(label: t("checks.kinds.#{check.kind}")) %>
+    <%= render Ui::BadgeComponent.new(label: t(check.check_type.label_key)) %>
   </td>
   <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap font-medium <%= Monitoring::UptimeFormat.text_color(uptime) %>">
     <%= Monitoring::UptimeFormat.call(uptime) %>

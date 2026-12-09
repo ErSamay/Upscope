@@ -12,6 +12,7 @@ RSpec.describe "Monitors CRUD", type: :system do
     within("[data-testid='sidebar']") { expect(page).to have_css("a[aria-current='page']", text: "Monitors") }
 
     click_link "New monitor", match: :first
+    click_link "HTTP(S)"
     fill_in "URL", with: "https://example.com"
     select "1 minute", from: "Check interval"
     select "10 seconds", from: "Timeout"

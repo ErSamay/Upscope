@@ -1,13 +1,10 @@
 module Monitoring
-  # One checker class per check kind. Each takes a check and returns a Monitoring::Outcome.
+  # One checker class per check type, from Monitoring::CheckTypes (spec 011).
+  # Each takes a check and returns a Monitoring::Outcome.
   module Checkers
-    REGISTRY = {
-      "http" => "Monitoring::Checkers::HttpChecker"
-    }.freeze
-
     # Raises KeyError for an unknown kind.
     def self.for(kind)
-      REGISTRY.fetch(kind.to_s).constantize
+      CheckTypes.find!(kind).checker_class.constantize
     end
   end
 end

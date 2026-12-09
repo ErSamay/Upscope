@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 2 |
 | **Depends on** | 011 |
 | **Domain** | Monitoring |
@@ -146,11 +146,11 @@ Add a note to `docs/architecture.md` "Deploy notes" (create the section) that th
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] In development, a ping monitor for a public host goes up, and one for an unreachable IP (for example `203.0.113.1`, TEST-NET) goes down.
-- [ ] The Dockerfile installs `iputils-ping`.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] In development, a ping monitor for a public host goes up, and one for an unreachable IP (for example `203.0.113.1`, TEST-NET) goes down.
+- [x] The Dockerfile installs `iputils-ping`.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -165,4 +165,14 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **`203.0.113.1` cannot be saved by default:** it is in `Monitoring::BlockedNetworks`, so `HostValidator` refuses it.
+  With `ALLOW_PRIVATE_TARGETS=true` it saved and went down with `no_ping_reply` (checked in development).
+  `8.8.8.8` and `one.one.one.one` went up (23 and 27 ms). On macOS, `ping` is `/sbin/ping` with `-W` in milliseconds, and exits 2 without a reply.
+- **Type card hint:** "Some servers block ping. Use HTTP for websites." is the second sentence of the ping description.
+- **Ping timeout hint** is a separate copy key (`timeout_hint_ping`), chosen in the form for ping checks.
+- **`Check#display_target`** is the target as people read it. Lists, the detail page, incidents and alert emails use it.
+  The detail page links the target only for URL types.
+- **Host error messages:** `host_invalid` and `host_port` are new. A private host reuses `url_private`. A full message would start
+  with the attribute name "URL", but check forms show only the message, so this is not visible. Revisit with the API (spec 030).
+- **Runner:** `GRACE_SECONDS` is a constant (2), so the kill test stubs it to 0 and finishes in about 1 second.
+- **Dockerfile:** `iputils-ping` is added. The image was not built in this spec.

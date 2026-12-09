@@ -1,0 +1,8 @@
+<% content_for :title, t("dashboard.checks.new.title") %>
+<% content_for :page_title, t("dashboard.checks.new.title") %>
+<% content_for :nav_key, :monitors %>
+
+<div class="max-w-3xl space-y-4">
+  <p class="text-sm text-fg-muted"><%= t(".intro") %></p>
+  <%= render Checks::TypePickerComponent.new %>
+</div>

@@ -1,7 +1,7 @@
 <%= t(".intro", name: @check.name) %>
 
 <%= @check.name %>
-<%= @check.target %>
+<%= @check.display_target %>
 
 <%= t("alert_mailer.cause") %>: <%= incident_cause_label(@incident) %>
 <% if @incident.cause_message.present? %><%= @incident.cause_message %>

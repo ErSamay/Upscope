@@ -1,0 +1,12 @@
+<%# Port check fields (spec 013). The port field shows only for Custom. Locals: f, check %>
+<%= f.fields_for :settings, check.typed_settings do |s| %>
+  <div class="grid gap-5 sm:grid-cols-2" data-controller="checks--port-preset">
+    <%= s.select :preset, [ *Check::Settings::Port::PRESETS.keys, Check::Settings::Port::CUSTOM ].map { |key| [ t("checks.settings.port.presets.#{key}"), key ] },
+                 { label: t("checks.settings.port.preset") },
+                 data: { checks__port_preset_target: "select", action: "checks--port-preset#toggle" } %>
+    <div data-checks--port-preset-target="custom" class="<%= "hidden" unless check.typed_settings.preset == Check::Settings::Port::CUSTOM %>">
+      <%= s.number_field :port, label: t("checks.settings.port.port"), min: 1, max: 65_535, step: 1,
+                         hint: t("checks.settings.port.port_hint") %>
+    </div>
+  </div>
+<% end %>
