@@ -1,0 +1,25 @@
+<%# Tags of the monitor form (spec 025). checks--tag-input turns typing into chips (comma or Enter) and keeps the
+    hidden check[tag_names] in step. Suggestions come from the account's tags. Locals: f, check, tags %>
+<div class="space-y-1.5" data-controller="checks--tag-input" data-checks--tag-input-max-value="<%= Check::GroupsAndTags::MAX_TAGS %>"
+     data-checks--tag-input-remove-label-value="<%= t("dashboard.checks.form.remove_tag") %>">
+  <label for="tag-input" class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.checks.form.tags") %></label>
+  <%= f.hidden_field :tag_names, value: check.tag_names, data: { "checks--tag-input-target": "field" } %>
+  <div class="flex min-h-10 flex-wrap items-center gap-1.5 rounded-lg border bg-surface-raised px-2 py-1.5 <%= check.errors[:tag_names].any? ? UiFormBuilder::INPUT_INVALID : UiFormBuilder::INPUT_VALID %>">
+    <span class="contents" data-checks--tag-input-target="chips"></span>
+    <input id="tag-input" type="text" list="tag-suggestions" autocomplete="off" maxlength="<%= Tag::NAME_MAX %>"
+           placeholder="<%= t("dashboard.checks.form.tags_placeholder") %>" aria-describedby="tag-hint"
+           class="min-w-32 flex-1 bg-transparent px-1 py-0.5 text-sm text-fg placeholder:text-fg-muted focus:outline-none"
+           data-checks--tag-input-target="input" data-action="keydown->checks--tag-input#key blur->checks--tag-input#commit">
+  </div>
+  <datalist id="tag-suggestions">
+    <% tags.each do |tag| %><option value="<%= tag.name %>"></option><% end %>
+  </datalist>
+  <template data-checks--tag-input-target="chip">
+    <span class="inline-flex items-center gap-1 rounded-md bg-primary/15 px-2 py-0.5 text-xs font-medium text-fg ring-1 ring-inset ring-primary/40">
+      <span data-name></span>
+      <button type="button" class="text-fg-muted hover:text-fg" data-action="checks--tag-input#remove" aria-label="">&times;</button>
+    </span>
+  </template>
+  <p id="tag-hint" class="<%= UiFormBuilder::HINT %>"><%= t("dashboard.checks.form.tags_hint", count: Check::GroupsAndTags::MAX_TAGS) %></p>
+  <% if check.errors[:tag_names].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= check.errors.full_messages_for(:tag_names).first %></p><% end %>
+</div>

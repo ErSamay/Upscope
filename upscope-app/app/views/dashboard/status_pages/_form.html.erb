@@ -1,0 +1,64 @@
+<%# Status page builder (spec 021). Locals: page %>
+<% rows = page.status_page_checks.to_a %>
+<% kept = rows.reject(&:marked_for_destruction?) %>
+<%= form_with model: page, class: "max-w-3xl space-y-6" do |f| %>
+  <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.form.details")) do %>
+    <div class="space-y-4" data-controller="status-pages--slug" data-status-pages--slug-edited-value="<%= page.persisted? || page.slug.present? %>">
+      <%= f.text_field :name, label: t("dashboard.status_pages.form.name"), maxlength: 100,
+                              data: { action: "input->status-pages--slug#fill", "status-pages--slug-target": "name" } %>
+      <div class="space-y-1.5">
+        <%= f.label :slug, t("dashboard.status_pages.form.slug"), class: UiFormBuilder::LABEL %>
+        <div class="flex items-stretch">
+          <span class="flex items-center rounded-l-lg border border-r-0 border-line bg-surface px-3 text-sm text-fg-muted"><%= "#{request.host_with_port}/status/" %></span>
+          <%= f.text_field :slug, wrapper: false, maxlength: 50, autocomplete: "off", spellcheck: false,
+                                  class: "#{UiFormBuilder::INPUT} #{page.errors[:slug].any? ? UiFormBuilder::INPUT_INVALID : UiFormBuilder::INPUT_VALID} rounded-l-none",
+                                  aria: { describedby: "slug-hint" },
+                                  data: { action: "input->status-pages--slug#edit", "status-pages--slug-target": "slug" } %>
+        </div>
+        <p id="slug-hint" class="<%= UiFormBuilder::HINT %>"><%= t("dashboard.status_pages.form.slug_hint") %></p>
+        <% if page.errors[:slug].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= page.errors[:slug].first %></p><% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.form.monitors")) do %>
+    <div class="space-y-4" data-controller="status-pages--monitor-picker"
+         data-status-pages--monitor-picker-url-value="<%= status_pages_monitor_search_path %>"
+         data-status-pages--monitor-picker-max-value="<%= StatusPage::MAX_CHECKS %>">
+      <% if page.errors[:status_page_checks].any? %>
+        <p class="<%= UiFormBuilder::ERROR %>" data-testid="monitors-error"><%= page.errors.full_messages_for(:status_page_checks).first %></p>
+      <% end %>
+      <ol class="divide-y divide-line rounded-lg border border-line empty:hidden" data-status-pages--monitor-picker-target="list" data-testid="selected-monitors">
+        <% rows.each_with_index do |row, index| %>
+          <%= render "dashboard/status_pages/row", f: f, row: row, index: index %>
+        <% end %>
+      </ol>
+      <p class="text-sm text-fg-muted <%= "hidden" if kept.any? %>" data-status-pages--monitor-picker-target="empty"><%= t("dashboard.status_pages.form.no_monitors") %></p>
+
+      <div class="space-y-2">
+        <label for="monitor-search" class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.status_pages.form.add_monitors") %></label>
+        <input id="monitor-search" type="search" autocomplete="off" placeholder="<%= t("dashboard.status_pages.form.search_placeholder") %>"
+               class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %>"
+               data-status-pages--monitor-picker-target="query" data-action="input->status-pages--monitor-picker#search keydown.enter->status-pages--monitor-picker#ignoreEnter">
+        <%= turbo_frame_tag "monitor-search-results", src: status_pages_monitor_search_path(exclude: kept.map(&:check_id).join(",")),
+                                                      loading: :lazy, data: { "status-pages--monitor-picker-target": "frame" } %>
+      </div>
+
+      <template data-status-pages--monitor-picker-target="template">
+        <%= render "dashboard/status_pages/row", f: f, row: StatusPageCheck.new, index: "NEW_INDEX" %>
+      </template>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.form.display")) do %>
+    <div class="space-y-4">
+      <%= f.toggle :show_uptime, label: t("dashboard.status_pages.form.show_uptime") %>
+      <%= f.toggle :show_incidents, label: t("dashboard.status_pages.form.show_incidents") %>
+    </div>
+  <% end %>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit page.persisted? ? t("dashboard.status_pages.form.save") : t("dashboard.status_pages.form.create") %>
+    <%= render Ui::ButtonComponent.new(label: t("dashboard.status_pages.form.cancel"), variant: :ghost, href: status_pages_path) %>
+  </div>
+<% end %>

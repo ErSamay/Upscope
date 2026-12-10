@@ -1,0 +1,20 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :status_pages %>
+<% if @pages.any? %>
+  <% content_for :page_actions do %>
+    <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_status_page_path, icon: "plus") %>
+  <% end %>
+<% end %>
+
+<% if @pages.empty? %>
+  <%= render Ui::EmptyStateComponent.new(title: t(".empty.title"), body: t(".empty.body"), icon: "rectangle-stack") do |empty| %>
+    <% empty.with_actions do %>
+      <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_status_page_path, icon: "plus") %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render Ui::TableComponent.new(columns: [ t(".columns.name"), t(".columns.link"), t(".columns.monitors"), t(".columns.created"), "" ]) do %>
+    <%= render partial: "dashboard/status_pages/page", collection: @pages, locals: { counts: @counts } %>
+  <% end %>
+<% end %>

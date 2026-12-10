@@ -1,0 +1,8 @@
+<%# Page logo or name at the top of subscriber emails (spec 023). Locals: page %>
+<p style="margin: 0 0 24px;">
+  <% if page.logo.attached? %>
+    <%= image_tag url_for(page.logo), alt: page.name, style: "max-height: 48px; max-width: 200px;" %>
+  <% else %>
+    <strong style="font-size: 18px;"><%= page.name %></strong>
+  <% end %>
+</p>

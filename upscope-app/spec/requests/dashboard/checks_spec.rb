@@ -639,4 +639,55 @@ RSpec.describe "Monitors", type: :request do
       end
     end
   end
+
+  describe "groups and tags (spec 025)" do
+    let(:user) { create(:user, :with_account) }
+    let(:account) { user.accounts.sole }
+
+    before { sign_in user }
+
+    it "saves a group and tags from the form" do
+      group = create(:check_group, account: account)
+      check = create(:check, account: account)
+
+      patch "/monitors/#{check.id}", params: { check: { check_group_id: group.id, tag_names: "eu, critical" } }
+
+      expect(check.reload.check_group).to eq(group)
+      expect(check.tags.map(&:name)).to contain_exactly("eu", "critical")
+    end
+
+    it "rejects another account's group" do
+      check = create(:check, account: account)
+
+      patch "/monitors/#{check.id}", params: { check: { check_group_id: create(:check_group).id } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(check.reload.check_group_id).to be_nil
+    end
+
+    it "shows groups and tags on rows, filters by them, and groups the list without extra queries per monitor" do
+      group = create(:check_group, account: account, name: "Payments")
+      create(:check, account: account, name: "api", check_group: group, tag_names: "eu")
+      create(:check, account: account, name: "web")
+
+      get "/monitors", params: { group_by: "group" }
+      expect(response.body).to include("Payments").and include("No group").and include("data-testid=\"group-header\"")
+
+      get "/monitors", params: { tag_id: account.tags.sole.id }
+      expect(response.body).to include("api").and not_include(">web<")
+
+      few = count_queries { get "/monitors", params: { group_by: "group" } }
+      3.times { |n| create(:check, account: account, name: "m#{n}", check_group: group, tag_names: "t#{n}") }
+      expect(count_queries { get "/monitors", params: { group_by: "group" } }).to eq(few)
+    end
+
+    it "turns grouping off over 500 monitors" do
+      stub_const("Dashboard::ChecksController::GROUPED_LIMIT", 1)
+      create_list(:check, 2, account: account)
+
+      get "/monitors", params: { group_by: "group" }
+
+      expect(response.body).to include("Too many monitors to group. Use filters.")
+    end
+  end
 end

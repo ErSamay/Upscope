@@ -1,0 +1,9 @@
+<%# Locals: group %>
+<%= form_with model: group, url: checks_groups_path, id: "new-group-form", class: "space-y-4 text-left",
+              data: { controller: "checks--group-modal", action: "turbo:submit-end->checks--group-modal#done" } do |f| %>
+  <%= f.text_field :name, label: t("dashboard.checks.form.new_group_name"), maxlength: 100, required: true %>
+  <div class="flex justify-end gap-2">
+    <%= render Ui::ButtonComponent.new(label: t("dashboard.checks.form.cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+    <%= f.submit t("dashboard.checks.form.create_group") %>
+  </div>
+<% end %>

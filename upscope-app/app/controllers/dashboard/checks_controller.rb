@@ -2,17 +2,21 @@ module Dashboard
   # Monitors: list, create, edit, delete (spec 004). Nothing runs them until spec 005.
   class ChecksController < BaseController
     PERIODS = { "24h" => 1.day, "7d" => 7.days, "30d" => 30.days, "365d" => 365.days }.freeze
+    GROUPED_LIMIT = 500
 
     before_action :set_check, only: %i[show edit update destroy]
 
     # ::Checks, because Dashboard::Checks (pause and bulk controllers) would be found first.
+    # Spec 025: rows show their group and tags (preloaded), and group_by=group shows sections without pagination,
+    # up to GROUPED_LIMIT monitors.
     def index
       scope = policy_scope(Check)
       @filter = ::Checks::FilterQuery.new(scope, params)
-      @pagy, @checks = pagy(:offset, @filter.call, limit: 25)
-      @checks = @checks.to_a
+      load_list(@filter.call.includes(:check_group, :tags))
       @any_checks = @checks.any? || @filter.filtered? && scope.exists?
       @uptimes = Monitoring::BulkUptime.new.call(@checks, (Time.current - 1.day)...Time.current)
+      @groups = Current.account.check_groups.ordered.to_a
+      @tags = Current.account.tags.ordered.to_a
     end
 
     # Monitor page (spec 008). Every number is computed here; components and views run no queries.
@@ -79,6 +83,19 @@ module Dashboard
 
     private
 
+    # Grouped: every match on one page, unless there are more than GROUPED_LIMIT. Otherwise 25 per page.
+    def load_list(listed)
+      @grouped = params[:group_by] == "group"
+      @too_many_to_group = @grouped && listed.count > GROUPED_LIMIT
+      @grouped = false if @too_many_to_group
+      if @grouped
+        @checks = listed.to_a
+      else
+        @pagy, @checks = pagy(:offset, listed, limit: 25)
+        @checks = @checks.to_a
+      end
+    end
+
     def set_check
       @check = authorize Current.account.checks.find(params[:id])
     end
@@ -120,7 +137,7 @@ module Dashboard
     # The model keeps only the settings and secret keys of the check's type.
     def check_params
       params.expect(check: [ :kind, :target, :name, :interval_seconds, :timeout_seconds, :ssl_expiry_reminders,
-                             :domain_expiry_reminders, { settings: {} },
+                             :domain_expiry_reminders, :check_group_id, :tag_names, { settings: {} },
                              { secret: [ :body, :auth_username, :auth_password, { headers: [ [ :name, :value ] ] } ] } ])
     end
 

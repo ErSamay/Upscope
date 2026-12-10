@@ -1,0 +1,101 @@
+<%# Maintenance window form (spec 024). Locals: window
+    maintenance--kind-fields shows only the fields of the chosen repeat kind. The monitor picker is spec 021's. %>
+<% rows = window.maintenance_window_checks.to_a %>
+<% kept = rows.reject(&:marked_for_destruction?) %>
+<%= form_with model: window, class: "max-w-3xl space-y-6", data: { controller: "maintenance--kind-fields" } do |f| %>
+  <%= render Ui::CardComponent.new(title: t("dashboard.maintenance_windows.form.details")) do %>
+    <div class="space-y-4">
+      <%= f.text_field :name, label: t("dashboard.maintenance_windows.form.name"), maxlength: 100,
+                              placeholder: t("dashboard.maintenance_windows.form.name_placeholder") %>
+      <%= f.select :kind, MaintenanceWindow.kinds.keys.map { [ t("dashboard.maintenance_windows.form.kinds.#{it}"), it ] },
+                   { label: t("dashboard.maintenance_windows.form.kind") },
+                   { data: { "maintenance--kind-fields-target": "kind", action: "maintenance--kind-fields#toggle" } } %>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="space-y-1.5">
+          <%= f.label :starts_on, t("dashboard.maintenance_windows.form.starts_on"), class: UiFormBuilder::LABEL %>
+          <%= f.date_field :starts_on, class: "#{UiFormBuilder::INPUT} #{window.errors[:starts_on].any? ? UiFormBuilder::INPUT_INVALID : UiFormBuilder::INPUT_VALID}" %>
+          <% if window.errors[:starts_on].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= window.errors[:starts_on].first %></p><% end %>
+        </div>
+        <div class="space-y-1.5">
+          <%= f.label :start_time, t("dashboard.maintenance_windows.form.start_time"), class: UiFormBuilder::LABEL %>
+          <%= f.time_field :start_time, value: window.start_time&.strftime("%H:%M"),
+                                        class: "#{UiFormBuilder::INPUT} #{window.errors[:start_time].any? ? UiFormBuilder::INPUT_INVALID : UiFormBuilder::INPUT_VALID}" %>
+          <% if window.errors[:start_time].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= window.errors[:start_time].first %></p><% end %>
+        </div>
+        <%= f.number_field :duration_minutes, label: t("dashboard.maintenance_windows.form.duration"), min: MaintenanceWindow::DURATION_MIN,
+                                              max: MaintenanceWindow::ONCE_DURATION_MAX, step: 5, hint: t("dashboard.maintenance_windows.form.duration_hint") %>
+      </div>
+
+      <fieldset class="space-y-2" data-maintenance--kind-fields-target="field" data-kinds="weekly">
+        <legend class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.maintenance_windows.form.weekdays") %></legend>
+        <input type="hidden" name="maintenance_window[weekdays][]" value="">
+        <div class="flex flex-wrap gap-2">
+          <% t("date.abbr_day_names").each_with_index do |day, index| %>
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm text-fg has-checked:border-primary has-checked:bg-primary/10">
+              <input type="checkbox" name="maintenance_window[weekdays][]" value="<%= index %>" class="<%= UiFormBuilder::CHECK_BOX %>"
+                     <%= "checked" if window.weekdays.include?(index) %>>
+              <%= day %>
+            </label>
+          <% end %>
+        </div>
+        <% if window.errors[:weekdays].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= window.errors.full_messages_for(:weekdays).first %></p><% end %>
+      </fieldset>
+
+      <div data-maintenance--kind-fields-target="field" data-kinds="monthly">
+        <%= f.number_field :day_of_month, label: t("dashboard.maintenance_windows.form.day_of_month"), min: 1, max: 31,
+                                          hint: t("dashboard.maintenance_windows.form.day_of_month_hint") %>
+      </div>
+
+      <div class="space-y-1.5" data-maintenance--kind-fields-target="field" data-kinds="daily weekly monthly">
+        <%= f.label :ends_on, t("dashboard.maintenance_windows.form.ends_on"), class: UiFormBuilder::LABEL %>
+        <%= f.date_field :ends_on, class: "#{UiFormBuilder::INPUT} #{window.errors[:ends_on].any? ? UiFormBuilder::INPUT_INVALID : UiFormBuilder::INPUT_VALID}" %>
+        <p class="<%= UiFormBuilder::HINT %>"><%= t("dashboard.maintenance_windows.form.ends_on_hint") %></p>
+        <% if window.errors[:ends_on].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= window.errors[:ends_on].first %></p><% end %>
+      </div>
+
+      <%= f.select :time_zone, maintenance_time_zone_choices(window.time_zone), label: t("dashboard.maintenance_windows.form.time_zone") %>
+      <%= f.toggle :enabled, label: t("dashboard.maintenance_windows.form.enabled") %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t("dashboard.maintenance_windows.form.monitors")) do %>
+    <div class="space-y-4">
+      <label class="flex items-start gap-3">
+        <%= f.check_box :applies_to_all, { wrapper: false, role: "switch", class: "peer sr-only",
+                                           data: { "maintenance--kind-fields-target": "all", action: "maintenance--kind-fields#toggle" } } %>
+        <span class="<%= UiFormBuilder::SWITCH_TRACK %>"></span>
+        <span class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.maintenance_windows.form.applies_to_all") %></span>
+      </label>
+      <% if window.errors[:maintenance_window_checks].any? %>
+        <p class="<%= UiFormBuilder::ERROR %>" data-testid="monitors-error"><%= window.errors.full_messages_for(:maintenance_window_checks).first %></p>
+      <% end %>
+
+      <div class="space-y-4" data-maintenance--kind-fields-target="picker" data-controller="status-pages--monitor-picker"
+           data-status-pages--monitor-picker-url-value="<%= status_pages_monitor_search_path %>"
+           data-status-pages--monitor-picker-max-value="1000">
+        <ol class="divide-y divide-line rounded-lg border border-line empty:hidden" data-status-pages--monitor-picker-target="list" data-testid="selected-monitors">
+          <% rows.each_with_index do |row, index| %>
+            <%= render "dashboard/maintenance_windows/row", row: row, index: index %>
+          <% end %>
+        </ol>
+        <p class="text-sm text-fg-muted <%= "hidden" if kept.any? %>" data-status-pages--monitor-picker-target="empty"><%= t("dashboard.maintenance_windows.form.no_monitors") %></p>
+        <div class="space-y-2">
+          <label for="monitor-search" class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.maintenance_windows.form.add_monitors") %></label>
+          <input id="monitor-search" type="search" autocomplete="off" placeholder="<%= t("dashboard.status_pages.form.search_placeholder") %>"
+                 class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %>"
+                 data-status-pages--monitor-picker-target="query" data-action="input->status-pages--monitor-picker#search keydown.enter->status-pages--monitor-picker#ignoreEnter">
+          <%= turbo_frame_tag "monitor-search-results", src: status_pages_monitor_search_path(exclude: kept.map(&:check_id).join(",")),
+                                                        loading: :lazy, data: { "status-pages--monitor-picker-target": "frame" } %>
+        </div>
+        <template data-status-pages--monitor-picker-target="template">
+          <%= render "dashboard/maintenance_windows/row", row: MaintenanceWindowCheck.new, index: "NEW_INDEX" %>
+        </template>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit t("dashboard.maintenance_windows.form.save") %>
+    <%= render Ui::ButtonComponent.new(label: t("dashboard.maintenance_windows.form.cancel"), variant: :ghost, href: maintenance_windows_path) %>
+  </div>
+<% end %>

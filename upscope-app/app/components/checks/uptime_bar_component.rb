@@ -1,12 +1,14 @@
 module Checks
   # One bar per day, oldest first (spec 008). days: [{ date:, uptime:, downtime_seconds: }] from Checks::DailyUptimeQuery.
   class UptimeBarComponent < ViewComponent::Base
-    def initialize(days:)
+    # compact: 20px bars (spec 022, compact status pages).
+    def initialize(days:, compact: false)
       @days = days
+      @compact = compact
     end
 
     def call
-      tag.div(class: "flex h-8 gap-0.5", role: "img", "aria-label": t("checks.uptime_bar.label", count: @days.size)) do
+      tag.div(class: "flex #{@compact ? "h-5" : "h-8"} gap-0.5", role: "img", "aria-label": t("checks.uptime_bar.label", count: @days.size)) do
         safe_join(@days.map { |day| bar(day) })
       end
     end

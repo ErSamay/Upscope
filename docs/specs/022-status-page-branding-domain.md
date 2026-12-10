@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 4 |
 | **Depends on** | 021 |
 | **Domain** | StatusPages |
@@ -209,13 +209,13 @@ Production `config.hosts`: if host authorization is turned on later, it must all
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] Branding and layout options change the public page in development.
-- [ ] Password gate works. Noindex works.
-- [ ] A custom domain can be verified with a stubbed DNS in tests, and served by host in request specs.
-- [ ] ADR 0004 and `docs/deploy/custom-domains.md` exist.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] Branding and layout options change the public page in development.
+- [x] Password gate works. Noindex works.
+- [x] A custom domain can be verified with a stubbed DNS in tests, and served by host in request specs.
+- [x] ADR 0004 and `docs/deploy/custom-domains.md` exist.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -234,4 +234,22 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Storage choice:** production stays on `local` with a persistent volume (`ACTIVE_STORAGE_SERVICE=local`). The `s3`
+  service is configured in `config/storage.yml` but the `aws-sdk-s3` gem is not added until S3 is chosen at deploy time.
+- **Logos are not resized.** The `resize_to_limit` variant needs `image_processing`, which has two critical advisories
+  in the locked version (1.14.0). Logos are limited to 300 KB and fitted to 400 by 100 with CSS (`object-contain`).
+  When `image_processing` is upgraded to 2.x, a variant can be added back.
+- Migrations `20261210200603` (Active Storage), `200604` (columns), `200605` (concurrent unique index on
+  `lower(custom_domain)`), plus two columns the spec did not list: `200606` `domain_dns_answer` (what DNS returned, shown
+  on the card) and `200607` `domain_failed_checks` (counts failed daily re-checks; 3 in a row demote to pending).
+- The TLS ask token is `TLS_ASK_TOKEN`, as in the routes table.
+- `config.x.app_hosts` lists our own hosts per environment. `StatusPage.for_host` skips them and IP addresses without a
+  query, so the custom domain constraint costs nothing on normal requests.
+- `draw :public` now comes right after `draw :system`. On a custom domain, a catch-all returns 404 for every path except
+  Active Storage files. It has its own `CustomDomainConstraint` instance: a `constraints:` option inside a
+  `constraints(...)` block replaces the block's constraint instead of adding to it.
+- The password form posts without a forgery token: a token needs a session, and public pages use none. A forged post
+  can only open a page whose password the forger already knows. The cookie is `Secure` in production (and on HTTPS).
+- `StatusPages::DnsLookup` wraps `Resolv::DNS` so specs use `FakeDnsLookup`.
+- System specs must give the browser an absolute fixture path (`file_fixture(...).expand_path`); a relative path makes
+  Chrome send an empty file and the submit hangs.

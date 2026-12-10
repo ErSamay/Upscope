@@ -1,0 +1,128 @@
+<%# Settings tab of the builder (spec 022): branding, layout, custom domain, password, search engines.
+    Locals: page. "Check now" posts its own form, linked by the form attribute, because forms cannot nest. %>
+<% target = StatusPages::VerifyDomain.target %>
+<% saved_domain = page.custom_domain_was %>
+<%= form_with model: page, class: "max-w-3xl space-y-6", data: { testid: "status-page-settings" } do |f| %>
+  <input type="hidden" name="tab" value="settings">
+
+  <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.settings.branding")) do %>
+    <div class="space-y-5">
+      <div class="space-y-1.5">
+        <%= f.label :logo, t("dashboard.status_pages.settings.logo"), class: UiFormBuilder::LABEL %>
+        <% if page.logo.attached? && page.logo.persisted? %>
+          <div class="flex items-center gap-4 rounded-lg border border-line bg-surface p-3">
+            <%= image_tag url_for(page.logo), alt: "", class: "max-h-12 max-w-48 object-contain", data: { testid: "logo-preview" } %>
+            <label class="flex items-center gap-2 text-sm text-fg-muted">
+              <%= f.check_box :remove_logo, { wrapper: false, class: UiFormBuilder::CHECK_BOX } %>
+              <%= t("dashboard.status_pages.settings.remove_logo") %>
+            </label>
+          </div>
+        <% end %>
+        <%= f.file_field :logo, accept: StatusPage::LOGO_TYPES.join(","), aria: { describedby: "logo-hint" },
+                                class: "block w-full rounded-lg border border-dashed border-line bg-surface-raised px-3 py-6 text-sm text-fg-muted file:mr-4 file:rounded-md file:border-0 file:bg-surface file:px-3 file:py-1.5 file:text-sm file:text-fg" %>
+        <p id="logo-hint" class="<%= UiFormBuilder::HINT %>"><%= t("dashboard.status_pages.settings.logo_hint") %></p>
+        <% if page.errors[:logo].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= page.errors[:logo].first %></p><% end %>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <%= f.label :accent_color, t("dashboard.status_pages.settings.accent_color"), class: UiFormBuilder::LABEL %>
+          <div class="flex items-center gap-3">
+            <%= f.color_field :accent_color, class: "h-10 w-14 cursor-pointer rounded-lg border border-line bg-surface-raised p-1" %>
+            <span class="font-mono text-sm text-fg-muted"><%= page.accent_color %></span>
+          </div>
+          <% if page.errors[:accent_color].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= page.errors[:accent_color].first %></p><% end %>
+        </div>
+        <%= f.select :theme, StatusPage.themes.keys.map { [ t("dashboard.status_pages.settings.themes.#{it}"), it ] },
+                     label: t("dashboard.status_pages.settings.theme") %>
+      </div>
+      <%= f.url_field :homepage_url, label: t("dashboard.status_pages.settings.homepage_url"), placeholder: "https://acme.com",
+                                     hint: t("dashboard.status_pages.settings.homepage_url_hint") %>
+      <%= f.text_field :footer_text, label: t("dashboard.status_pages.settings.footer_text"), maxlength: 200 %>
+      <%= f.toggle :show_branding, label: t("dashboard.status_pages.settings.show_branding") %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.settings.layout")) do %>
+    <div class="space-y-5">
+      <%= render "dashboard/status_pages/picture_cards", f: f, attribute: :density, values: StatusPage.densities.keys %>
+      <%= render "dashboard/status_pages/picture_cards", f: f, attribute: :alignment, values: StatusPage.alignments.keys %>
+      <%# Spec 025. %>
+      <%= f.toggle :show_groups, label: t("dashboard.status_pages.settings.show_groups"),
+                                 hint: t("dashboard.status_pages.settings.show_groups_hint") %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.settings.custom_domain")) do %>
+    <div class="space-y-4">
+      <%= f.text_field :custom_domain, label: t("dashboard.status_pages.settings.domain"), placeholder: "status.acme.com",
+                                       autocomplete: "off", spellcheck: false, hint: t("dashboard.status_pages.settings.domain_hint") %>
+      <% if saved_domain.present? %>
+        <div class="space-y-3 rounded-lg border border-line bg-surface p-4" data-testid="domain-status">
+          <div class="flex items-center justify-between gap-3">
+            <%= render Ui::BadgeComponent.new(label: t("dashboard.status_pages.settings.domain_states.#{page.domain_status_was}"),
+                                              tone: { "pending" => :warn, "verified" => :up, "failed" => :down }.fetch(page.domain_status_was, :neutral)) %>
+            <button type="submit" form="domain-check-form" class="<%= Ui::ButtonComponent.classes(variant: :secondary, size: :sm) %>">
+              <%= t("dashboard.status_pages.settings.check_now") %>
+            </button>
+          </div>
+          <% if page.domain_status_was == "verified" %>
+            <p class="text-sm text-fg"><%= t("dashboard.status_pages.settings.verified_help") %></p>
+          <% else %>
+            <p class="text-sm text-fg"><%= t("dashboard.status_pages.settings.dns_help") %></p>
+            <div class="flex items-center gap-2" data-controller="ui--clipboard" data-ui--clipboard-copied-value="<%= t("dashboard.status_pages.settings.copied") %>">
+              <code class="flex-1 truncate rounded-md bg-surface-raised px-3 py-2 font-mono text-sm text-fg" data-ui--clipboard-target="source">CNAME <%= saved_domain %> <%= target || t("dashboard.status_pages.settings.target_missing") %></code>
+              <button type="button" class="<%= Ui::ButtonComponent.classes(variant: :ghost, size: :sm) %>" data-action="ui--clipboard#copy">
+                <span data-ui--clipboard-target="label"><%= t("dashboard.status_pages.settings.copy") %></span>
+              </button>
+            </div>
+            <% if page.domain_status_was == "failed" %>
+              <p class="text-sm text-down"><%= t("dashboard.status_pages.settings.failed_help") %></p>
+            <% end %>
+          <% end %>
+          <% if page.domain_checked_at %>
+            <p class="text-xs text-fg-muted" data-testid="dns-answer">
+              <%= t("dashboard.status_pages.settings.last_check", time: l(page.domain_checked_at.in_time_zone, format: :alert), answer: page.domain_dns_answer) %>
+            </p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.settings.access")) do %>
+    <div class="space-y-4">
+      <%= f.toggle :password_enabled, label: t("dashboard.status_pages.settings.password_enabled") %>
+      <%= f.password_field :password, label: t("dashboard.status_pages.settings.password"), autocomplete: "new-password",
+                                      minlength: StatusPage::PASSWORD_MIN,
+                                      hint: page.password_digest_was.present? ? t("dashboard.status_pages.settings.password_keep") : t("dashboard.status_pages.settings.password_hint") %>
+      <%= f.toggle :search_indexing, label: t("dashboard.status_pages.settings.search_indexing"),
+                                     hint: t("dashboard.status_pages.settings.search_indexing_hint") %>
+    </div>
+  <% end %>
+
+  <%# Spec 023. %>
+  <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.settings.subscribers")) do %>
+    <div class="space-y-4" data-testid="subscribers-card">
+      <%= f.toggle :subscriptions_enabled, label: t("dashboard.status_pages.settings.subscriptions_enabled") %>
+      <%= f.select :subscriber_delay_minutes,
+                   StatusPage::SUBSCRIBER_DELAYS.map { [ t("dashboard.status_pages.settings.delays", count: it), it ] },
+                   label: t("dashboard.status_pages.settings.subscriber_delay"), hint: t("dashboard.status_pages.settings.subscriber_delay_hint") %>
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <span class="text-fg-muted" data-testid="subscriber-count">
+          <%= t("dashboard.status_pages.settings.subscriber_count", count: page.subscribers.confirmed.count) %>
+        </span>
+        <% if local_assigns[:can_see_subscribers] %>
+          <%= link_to t("dashboard.status_pages.settings.view_subscribers"), status_page_subscribers_path(page), class: "text-primary hover:underline" %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="flex items-center gap-3">
+    <%= f.submit t("dashboard.status_pages.form.save") %>
+    <%= render Ui::ButtonComponent.new(label: t("dashboard.status_pages.form.cancel"), variant: :ghost, href: status_pages_path) %>
+  </div>
+<% end %>
+<% if saved_domain.present? %>
+  <%= form_with url: status_page_domain_verification_path(page), method: :post, id: "domain-check-form", class: "hidden" do %><% end %>
+<% end %>

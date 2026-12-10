@@ -35,11 +35,13 @@
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  account_id              :bigint           not null
+#  check_group_id          :bigint
 #
 # Indexes
 #
 #  index_checks_on_account_id_and_name    (account_id, lower((name)::text))
 #  index_checks_on_account_id_and_status  (account_id,status)
+#  index_checks_on_check_group_id         (check_group_id)
 #  index_checks_on_heartbeat_token        (heartbeat_token) UNIQUE WHERE (heartbeat_token IS NOT NULL)
 #  index_checks_on_next_check_at_active   (next_check_at) WHERE ((status)::text <> ALL ((ARRAY['paused'::character varying, 'maintenance'::character varying])::text[]))
 #  index_checks_on_search                 ((((lower((name)::text) || ' '::text) || lower((target)::text))) gin_trgm_ops) USING gin
@@ -48,12 +50,14 @@
 # Foreign Keys
 #
 #  fk_rails_...  (account_id => accounts.id)
+#  fk_rails_...  (check_group_id => check_groups.id) ON DELETE => nullify
 #
 class Check < ApplicationRecord
   INTERVALS = [ 30, 60, 120, 300, 600, 900, 1800, 3600 ].freeze
   TIMEOUTS = [ 5, 10, 15, 30, 45, 60 ].freeze
 
   include TypedSettings
+  include GroupsAndTags
 
   belongs_to :account
   # No dependent: results have no foreign key and age out with their partition. The database cascades stats.
@@ -65,11 +69,14 @@ class Check < ApplicationRecord
   has_one :open_incident, -> { ongoing }, class_name: "Incident", inverse_of: :check # rubocop:disable Rails/HasManyOrHasOneDependent
   # Paused periods, excluded from uptime (spec 009). The database cascades them.
   has_many :pauses, class_name: "CheckPause" # rubocop:disable Rails/HasManyOrHasOneDependent
+  # Spec 024. The database cascades them.
+  has_many :maintenances, class_name: "CheckMaintenance" # rubocop:disable Rails/HasManyOrHasOneDependent
   # Expiry reminders sent or skipped (spec 015). The database cascades them.
   has_many :expiry_reminders # rubocop:disable Rails/HasManyOrHasOneDependent
   # Set through Alerting::SyncCheckChannels only (spec 007).
   has_many :check_alert_channels, dependent: :delete_all
   has_many :alert_channels, through: :check_alert_channels
+  has_many :status_page_checks # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
 
   enum :kind, Monitoring::CheckTypes::ALL.to_h { [ it.key.to_sym, it.key ] }, validate: true
   enum :status, {

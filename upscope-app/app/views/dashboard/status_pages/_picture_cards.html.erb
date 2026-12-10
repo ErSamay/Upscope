@@ -1,0 +1,21 @@
+<%# Two radio choices drawn as small pictures of the page (spec 022). Locals: f, attribute, values %>
+<fieldset>
+  <legend class="<%= UiFormBuilder::LABEL %> mb-2"><%= t("dashboard.status_pages.settings.#{attribute}") %></legend>
+  <div class="grid grid-cols-2 gap-3">
+    <% values.each do |value| %>
+      <label class="cursor-pointer">
+        <%= f.radio_button attribute, value, class: "peer sr-only" %>
+        <span class="block rounded-lg border border-line bg-surface p-3 peer-checked:border-primary peer-checked:ring-1 peer-checked:ring-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary">
+          <span class="mb-3 flex h-16 flex-col gap-1.5 rounded-md bg-surface-raised p-2 <%= "items-center" if value == "center" %>" aria-hidden="true">
+            <span class="h-2 w-8 rounded-sm bg-fg-muted/60"></span>
+            <% rows = attribute == :density && value == "compact" ? 4 : 2 %>
+            <% rows.times do %>
+              <span class="<%= value == "compact" ? "h-1.5" : "h-3" %> <%= attribute == :density && value == "compact" ? "w-3/4 self-center" : "w-full" %> rounded-sm bg-line"></span>
+            <% end %>
+          </span>
+          <span class="block text-sm font-medium text-fg"><%= t("dashboard.status_pages.settings.#{attribute}_options.#{value}") %></span>
+        </span>
+      </label>
+    <% end %>
+  </div>
+</fieldset>

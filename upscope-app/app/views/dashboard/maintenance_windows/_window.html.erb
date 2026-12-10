@@ -1,0 +1,32 @@
+<%# One row of the maintenance list (spec 024). Locals: window, counts %>
+<% state = window.state %>
+<tr id="<%= dom_id(window) %>" class="border-t border-line" data-testid="maintenance-window">
+  <td class="<%= Ui::TableComponent::CELL %> font-medium"><%= link_to window.name, edit_maintenance_window_path(window), class: "hover:underline" %></td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= maintenance_schedule_summary(window) %></td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted">
+    <%= window.applies_to_all ? t(".all") : counts.fetch(window.id, 0) %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted" data-testid="next-occurrence"><%= maintenance_next_text(window, state) %></td>
+  <td class="<%= Ui::TableComponent::CELL %>">
+    <%= render Ui::BadgeComponent.new(label: t(".states.#{state}"), tone: maintenance_state_tone(state)) %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> w-12 text-right">
+    <%= render Ui::DropdownComponent.new(align: :right) do |menu| %>
+      <% menu.with_trigger do %>
+        <%= render Ui::IconComponent.new(name: "ellipsis-horizontal", size: 16) %>
+        <span class="sr-only"><%= t(".menu", name: window.name) %></span>
+      <% end %>
+      <% menu.with_item(label: t(".edit"), href: edit_maintenance_window_path(window)) %>
+      <% menu.with_item(label: t(".delete"), tone: :danger, data: { action: "ui--modal#open", "ui--modal-id-param": "delete-maintenance-#{window.id}" }) %>
+    <% end %>
+    <%= render Ui::ModalComponent.new(id: "delete-maintenance-#{window.id}", title: t(".delete")) do |modal| %>
+      <% modal.with_body do %>
+        <p class="text-left"><%= t(".delete_confirm", name: window.name) %></p>
+      <% end %>
+      <% modal.with_footer do %>
+        <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+        <%= button_to t(".delete_button"), maintenance_window_path(window), method: :delete, class: Ui::ButtonComponent.classes(variant: :danger) %>
+      <% end %>
+    <% end %>
+  </td>
+</tr>

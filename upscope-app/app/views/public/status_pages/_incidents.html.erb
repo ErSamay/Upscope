@@ -1,0 +1,19 @@
+<%# Past incidents grouped by day in the account timezone (spec 021). Locals: incidents (PublicView::PastIncident) %>
+<div class="space-y-6">
+  <% incidents.group_by { it.started_at.in_time_zone.to_date }.each do |date, day| %>
+    <div>
+      <h3 class="mb-2 border-b border-line pb-2 text-sm font-medium text-fg"><%= l(date, format: :long) %></h3>
+      <ul class="space-y-1.5 text-sm" data-testid="past-incidents">
+        <% day.each do |incident| %>
+          <li class="text-fg-muted">
+            <% if incident.resolved_at %>
+              <%= t("public.status_pages.show.incident_resolved", name: incident.name, duration: Incidents::DurationLabel.call(incident.duration_seconds)) %>
+            <% else %>
+              <%= t("public.status_pages.show.incident_ongoing", name: incident.name, time: l(incident.started_at.in_time_zone, format: :incident)) %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

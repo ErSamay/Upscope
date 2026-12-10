@@ -1,0 +1,6 @@
+<%# The monitor form's "New group" modal (spec 025). Outside the monitor form, because forms cannot nest. %>
+<%= render Ui::ModalComponent.new(id: "new-group-modal", title: t("dashboard.checks.form.new_group_title")) do |modal| %>
+  <% modal.with_body do %>
+    <%= render "dashboard/checks/groups/modal_form", group: CheckGroup.new %>
+  <% end %>
+<% end %>

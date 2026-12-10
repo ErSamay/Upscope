@@ -1,0 +1,101 @@
+<%# Public status page (specs 021 to 024). Privacy rule: only display names, statuses, uptime and incident times.
+    Rebuilt at most every 30 seconds, or sooner when the page, a row or a monitor's status changes.
+    Branding (logo, alignment, density, footer) is part of the page, so it is in the same cache entry. %>
+<% compact = @page.density_compact? %>
+<% content_for :title, t(".title", name: @page.name) %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<div data-controller="ui--auto-refresh" data-ui--auto-refresh-interval-value="60">
+  <%= render "public/status_pages/subscribe", page: @page %>
+  <% cache [ @page, @page.cache_version_for_public, Time.current.to_i / 30 ] do %>
+    <% view = StatusPages::PublicView.new(@page) %>
+    <% overall = view.overall %>
+    <%= render "public/status_pages/header", page: @page %>
+
+    <% banner = { none: "border-line bg-surface text-fg-muted", operational: "border-up/30 bg-up/10 text-up",
+                  major: "border-down/30 bg-down/10 text-down", partial: "border-warn/30 bg-warn/10 text-warn",
+                  maintenance: "border-info/30 bg-info/10 text-info" }.fetch(overall) %>
+    <% icon = { none: "information-circle", operational: "check-circle", major: "x-circle", partial: "exclamation-triangle",
+                maintenance: "wrench-screwdriver" }.fetch(overall) %>
+    <div class="flex items-center gap-3 rounded-lg border <%= compact ? "mb-6 px-4 py-3" : "mb-8 px-5 py-4" %> <%= banner %>" data-testid="overall-status" role="status">
+      <%= render Ui::IconComponent.new(name: icon, size: 24) %>
+      <p class="text-lg font-semibold"><%= t(".overall.#{overall}") %></p>
+    </div>
+
+    <section aria-labelledby="services-heading" class="mb-10">
+      <h2 id="services-heading" class="sr-only"><%= t(".services") %></h2>
+      <%# Sections by monitor group when the page shows groups (spec 025). %>
+      <% view.sections.each_with_index do |section, index| %>
+        <% if section.name %>
+          <h3 class="mb-2 <%= "mt-6" unless index.zero? %> text-sm font-semibold uppercase tracking-wide text-fg-muted" data-testid="service-group"><%= section.name %></h3>
+        <% end %>
+        <ul class="divide-y divide-line rounded-lg border border-line bg-surface <%= "mt-6" if section.name.nil? && !index.zero? %>">
+          <% section.services.each do |service| %>
+            <li class="<%= compact ? "space-y-2 px-4 py-3" : "space-y-3 px-5 py-4" %>" data-testid="service">
+              <div class="flex items-center justify-between gap-4">
+                <span class="font-medium text-fg" data-testid="service-name"><%= service.name %></span>
+                <span class="flex items-center gap-3 text-sm">
+                  <% if @page.show_uptime && service.uptime %>
+                    <span class="text-fg-muted" data-testid="service-uptime"><%= Monitoring::UptimeFormat.call(service.uptime) %></span>
+                  <% end %>
+                  <%= render Ui::BadgeComponent.new(label: t(".statuses.#{service.status}"), tone: StatusPages::ServiceStatus.tone(service.status)) %>
+                </span>
+              </div>
+              <%= render Checks::UptimeBarComponent.new(days: service.days, compact: compact) %>
+              <div class="flex justify-between text-xs text-fg-muted" aria-hidden="true">
+                <span><%= t(".days_ago", count: StatusPages::PublicView::DAYS) %></span><span><%= t(".today") %></span>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+
+    <%# Spec 024. Hidden when nothing is planned. %>
+    <% upcoming = view.upcoming_maintenance %>
+    <% if upcoming.any? %>
+      <section aria-labelledby="maintenance-heading" class="mb-10" data-testid="scheduled-maintenance">
+        <h2 id="maintenance-heading" class="mb-4 text-lg font-semibold text-fg"><%= t(".scheduled_maintenance") %></h2>
+        <ul class="divide-y divide-line rounded-lg border border-line bg-surface">
+          <% upcoming.each do |item| %>
+            <li class="flex flex-wrap items-center justify-between gap-2 <%= compact ? "px-4 py-3" : "px-5 py-4" %>">
+              <span class="font-medium text-fg"><%= item.name %></span>
+              <span class="text-sm text-fg-muted">
+                <%= l(item.starts_at.in_time_zone, format: :alert) %> <%= t(".maintenance_to") %> <%= l(item.ends_at.in_time_zone, format: :alert) %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <% if @page.show_incidents %>
+      <section aria-labelledby="incidents-heading" class="mb-10">
+        <h2 id="incidents-heading" class="mb-4 text-lg font-semibold text-fg"><%= t(".past_incidents") %></h2>
+        <% incidents = view.incidents %>
+        <% if incidents.empty? %>
+          <p class="text-sm text-fg-muted"><%= t(".no_incidents", count: StatusPages::PublicView::INCIDENT_DAYS) %></p>
+        <% else %>
+          <%# Compact pages show 5 and fold the rest away (spec 022). %>
+          <% shown = compact ? incidents.first(5) : incidents %>
+          <%= render "public/status_pages/incidents", incidents: shown %>
+          <% if compact && incidents.size > 5 %>
+            <details class="mt-4">
+              <summary class="cursor-pointer text-sm text-primary"><%= t(".more_incidents", count: incidents.size - 5) %></summary>
+              <div class="mt-4"><%= render "public/status_pages/incidents", incidents: incidents.drop(5) %></div>
+            </details>
+          <% end %>
+        <% end %>
+      </section>
+    <% end %>
+
+    <footer class="space-y-2 border-t border-line pt-6 text-center text-xs text-fg-muted">
+      <% if @page.footer_text %><p class="text-sm text-fg" data-testid="footer-text"><%= @page.footer_text %></p><% end %>
+      <p>
+        <%= t(".last_updated", time: l(view.updated_at.in_time_zone, format: :alert)) %>
+        <% if @page.show_branding %>
+          · <%= link_to t(".powered_by"), ENV["PRODUCT_URL"].presence || root_url, class: "hover:text-fg hover:underline" %>
+        <% end %>
+      </p>
+    </footer>
+  <% end %>
+</div>

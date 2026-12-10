@@ -35,11 +35,13 @@ require "rails_helper"
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  account_id              :bigint           not null
+#  check_group_id          :bigint
 #
 # Indexes
 #
 #  index_checks_on_account_id_and_name    (account_id, lower((name)::text))
 #  index_checks_on_account_id_and_status  (account_id,status)
+#  index_checks_on_check_group_id         (check_group_id)
 #  index_checks_on_heartbeat_token        (heartbeat_token) UNIQUE WHERE (heartbeat_token IS NOT NULL)
 #  index_checks_on_next_check_at_active   (next_check_at) WHERE ((status)::text <> ALL ((ARRAY['paused'::character varying, 'maintenance'::character varying])::text[]))
 #  index_checks_on_search                 ((((lower((name)::text) || ' '::text) || lower((target)::text))) gin_trgm_ops) USING gin
@@ -48,6 +50,7 @@ require "rails_helper"
 # Foreign Keys
 #
 #  fk_rails_...  (account_id => accounts.id)
+#  fk_rails_...  (check_group_id => check_groups.id) ON DELETE => nullify
 #
 RSpec.describe Check, type: :model do
   subject(:check) { build(:check) }
@@ -275,6 +278,35 @@ RSpec.describe Check, type: :model do
       expect(keyword.errors[:"settings.http_method"]).to eq([ "Keyword monitors need a method that returns a body." ])
       expect(slow).not_to be_valid
       expect(slow.errors[:"settings.slow_threshold_ms"]).to eq([ "must be below the timeout" ])
+    end
+  end
+
+  describe "groups and tags (spec 025)" do
+    let(:account) { create(:account) }
+
+    it "sets tags from a comma-separated string, creating them in the account" do
+      create(:tag, account: account, name: "eu")
+      check = create(:check, account: account, tag_names: "EU, Critical ,eu, ")
+
+      expect(check.reload.tags.map(&:name)).to contain_exactly("eu", "critical")
+      expect(account.tags.count).to eq(2)
+      expect(check.tag_names).to eq("critical, eu")
+
+      check.update!(tag_names: "critical")
+      expect(check.reload.tags.map(&:name)).to eq([ "critical" ])
+      check.update!(tag_names: "")
+      expect(check.reload.tags).to be_empty
+    end
+
+    it "allows at most 10 tags with safe names" do
+      expect(build(:check, account: account, tag_names: (1..11).map { "t#{it}" }.join(",")).tap(&:valid?).errors[:tag_names])
+        .to eq([ "can have at most 10 tags" ])
+      expect(build(:check, account: account, tag_names: "ok, <b>")).not_to be_valid
+    end
+
+    it "takes a group of its own account only" do
+      expect(build(:check, account: account, check_group: create(:check_group))).not_to be_valid
+      expect(build(:check, account: account, check_group: create(:check_group, account: account))).to be_valid
     end
   end
 end

@@ -57,6 +57,7 @@ en:
     resolution:
       recovered: Monitor is up again
       paused: Monitor was paused
+      maintenance: Maintenance window started
     events:
       opened: "Monitor went down. Cause: %{cause}"
       resolved: Monitor is up again. Down for %{duration}

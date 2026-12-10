@@ -1,0 +1,43 @@
+<% content_for :title, t(".title", name: @page.name) %>
+<% content_for :page_title, t(".title", name: @page.name) %>
+<% content_for :nav_key, :status_pages %>
+
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <p class="text-sm text-fg-muted" data-testid="confirmed-count"><%= t(".confirmed", count: @confirmed_count) %></p>
+  <%= link_to t(".back"), edit_status_page_path(@page, tab: "settings"), class: "text-sm text-primary hover:underline" %>
+</div>
+
+<%= form_with url: status_page_subscribers_path(@page), method: :get, class: "mb-4 flex max-w-md gap-2" do %>
+  <%= label_tag :q, t(".search_label"), class: "sr-only" %>
+  <%= search_field_tag :q, @q, placeholder: t(".search_placeholder"), autocomplete: "off",
+                       class: "block w-full rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm text-fg placeholder:text-fg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+  <%= render Ui::ButtonComponent.new(label: t(".search"), type: :submit, variant: :secondary) %>
+<% end %>
+
+<% if @pagy.count.zero? %>
+  <%= render Ui::EmptyStateComponent.new(title: t(@q.present? ? ".empty.search" : ".empty.title"), body: t(".empty.body"), icon: "envelope") %>
+<% else %>
+  <%= render Ui::TableComponent.new(columns: [ t(".columns.email"), t(".columns.status"), t(".columns.subscribed"), "" ]) do |table| %>
+    <% @subscribers.each do |subscriber| %>
+      <% table.with_row do %>
+        <td class="<%= Ui::TableComponent::CELL %> font-medium text-fg" data-testid="subscriber-email"><%= subscriber.email %></td>
+        <td class="<%= Ui::TableComponent::CELL %>">
+          <%= render Ui::BadgeComponent.new(label: t(".states.#{subscriber.state}"),
+                                            tone: { confirmed: :up, pending: :warn, unsubscribed: :neutral }.fetch(subscriber.state)) %>
+        </td>
+        <td class="<%= Ui::TableComponent::CELL %> whitespace-nowrap text-fg-muted">
+          <time datetime="<%= subscriber.created_at.iso8601 %>"><%= l(subscriber.created_at, format: :incident) %></time>
+        </td>
+        <td class="<%= Ui::TableComponent::CELL %> text-right">
+          <% unless subscriber.unsubscribed? %>
+            <%= button_to t(".remove"), status_page_subscriber_path(@page, subscriber, q: @q.presence), method: :delete,
+                          class: Ui::ButtonComponent.classes(variant: :ghost, size: :sm),
+                          form: { data: { turbo_confirm: t(".remove_confirm", email: subscriber.email) } },
+                          aria: { label: t(".remove_named", email: subscriber.email) } %>
+          <% end %>
+        </td>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= render Ui::PaginationComponent.new(pagy: @pagy) %>
+<% end %>

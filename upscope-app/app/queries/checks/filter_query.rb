@@ -1,5 +1,6 @@
 module Checks
   # Search, filters and sort for the monitors list (spec 009). Unknown values are ignored.
+  # Spec 025 adds group_id ("none" for ungrouped) and tag_id. Ids only narrow the account's own scope.
   class FilterQuery
     SORTS = %w[name status last_checked created].freeze
     Q_LIMIT = 100
@@ -15,6 +16,8 @@ module Checks
         q: params[:q].to_s.strip.first(Q_LIMIT).presence,
         status: params[:status].presence_in(Check.statuses.keys),
         kind: params[:kind].presence_in(Check.kinds.keys),
+        group_id: params[:group_id] == "none" ? "none" : Integer(params[:group_id].to_s, exception: false),
+        tag_id: Integer(params[:tag_id].to_s, exception: false),
         sort: params[:sort].presence_in(SORTS) || "name"
       }
     end
@@ -27,7 +30,7 @@ module Checks
     attr_reader :filters
 
     def filtered?
-      @filters.slice(:q, :status, :kind).values.any?
+      @filters.slice(:q, :status, :kind, :group_id, :tag_id).values.any?
     end
 
     def call
@@ -35,6 +38,8 @@ module Checks
       scope = scope.where(SEARCH, "%#{ActiveRecord::Base.sanitize_sql_like(@filters[:q].downcase)}%") if @filters[:q]
       scope = scope.where(status: @filters[:status]) if @filters[:status]
       scope = scope.where(kind: @filters[:kind]) if @filters[:kind]
+      scope = scope.where(check_group_id: @filters[:group_id] == "none" ? nil : @filters[:group_id]) if @filters[:group_id]
+      scope = scope.where(id: Tagging.where(tag_id: @filters[:tag_id]).select(:check_id)) if @filters[:tag_id]
       sorted(scope)
     end
 

@@ -1,0 +1,4 @@
+<% content_for :title, t(".title", name: @window.name_was) %>
+<% content_for :page_title, t(".title", name: @window.name_was) %>
+<% content_for :nav_key, :maintenance %>
+<%= render "dashboard/maintenance_windows/form", window: @window %>

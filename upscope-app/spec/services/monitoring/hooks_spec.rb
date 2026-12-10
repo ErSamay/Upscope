@@ -9,6 +9,21 @@ RSpec.describe Monitoring::Hooks do
 
   let(:incident) { instance_double(Incident) }
   let(:dispatch) { instance_double(Alerting::Dispatch, call: []) }
+  let(:subscriber_schedule) { instance_double(StatusPages::ScheduleSubscriberNotifications, call: nil) }
+
+  before { allow(StatusPages::ScheduleSubscriberNotifications).to receive(:new).and_return(subscriber_schedule) }
+
+  it "schedules status page subscriber emails for down, also during a storm, and for up (spec 023)" do
+    allow(Incidents::OpenIncident).to receive(:new).and_return(instance_double(Incidents::OpenIncident, call: incident))
+    allow(Alerting::StormGuard).to receive(:new).and_return(instance_double(Alerting::StormGuard, call: :suppressed))
+    expect(StatusPages::ScheduleSubscriberNotifications).to receive(:new).with(incident, :down).and_return(subscriber_schedule)
+    described_class.after_transition(transition("verifying", "down"), outcome)
+
+    allow(Incidents::ResolveIncident).to receive(:new).and_return(instance_double(Incidents::ResolveIncident, call: incident))
+    allow(Alerting::Dispatch).to receive(:new).and_return(dispatch)
+    expect(StatusPages::ScheduleSubscriberNotifications).to receive(:new).with(incident, :up).and_return(subscriber_schedule)
+    described_class.after_transition(transition("down", "up"), outcome)
+  end
 
   it "opens an incident and sends down alerts when the check went down" do
     down = transition("verifying", "down")

@@ -1,0 +1,8 @@
+<%= render "subscriber_mailer/header", page: @page %>
+<p><%= t(".intro", service: @service) %></p>
+<p>
+  <%= t("subscriber_mailer.started") %>: <%= l(@incident.started_at.in_time_zone, format: :alert) %><br>
+  <%= t("subscriber_mailer.resolved") %>: <%= l(@incident.resolved_at.in_time_zone, format: :alert) %>
+</p>
+<%= render "users/mailer/button", text: t("subscriber_mailer.view_page"), url: @page_url %>
+<%= render "subscriber_mailer/footer", page: @page, unsubscribe_url: @unsubscribe_url %>

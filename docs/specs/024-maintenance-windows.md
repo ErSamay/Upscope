@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 5 |
 | **Depends on** | 023 |
 | **Domain** | Maintenance |
@@ -186,11 +186,11 @@ In a transaction: set `status = pending`, `next_check_at = now`. Close the `Chec
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] A window starting in 2 minutes moves monitors into maintenance and back, in development.
-- [ ] Uptime excludes maintenance. Status pages show the banner and upcoming windows.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] A window starting in 2 minutes moves monitors into maintenance and back, in development.
+- [x] Uptime excludes maintenance. Status pages show the banner and upcoming windows.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -208,4 +208,20 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200611` (windows), `200612` (window checks), `200613` (check maintenances, one open row per check).
+- Uptime: `Checks::ExcludedPeriodsQuery` loads paused and maintenance periods in **one** `UNION ALL` query, so
+  `UptimeCalculator` and `BulkUptime` keep their query counts. The calculator keyword is now `excluded:` (was `pauses:`).
+- `Maintenance::Schedule#next_occurrences` takes an extra `starting_before:` limit (used for the 7 day list), and looks
+  at most 800 days ahead.
+- Saving or deleting a window enqueues `Maintenance::ApplyWindowsJob` at once, so the change shows without waiting
+  for the next minute.
+- Ending maintenance makes a heartbeat wait for its next ping (as resume does in spec 014); other kinds are due now.
+- Starting maintenance on a down monitor resolves its incident as `maintenance`. Status page subscribers who got the
+  down email get the up email, the same "any resolution" rule as pause (spec 023).
+- The monitor picker of spec 021 is reused as is (`status-pages--monitor-picker`); its JS now skips the display name
+  and position fields when a row has none.
+- Maintenance windows are managed by owners, admins and members, like monitors.
+- The `wrench-screwdriver` icon is the Heroicons outline icon (MIT), like the other icons.
+- Verified in development: a running window put "Local test" into maintenance (incident resolved as maintenance,
+  banner on the monitor, "Maintenance" badge and "Scheduled maintenance" on the status page), and disabling it brought
+  the monitor back to pending and due.

@@ -51,6 +51,8 @@ Rails.application.configure do
 
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
+  # Rack::Test and Capybara hosts (spec 022).
+  config.x.app_hosts += %w[example.com www.example.com]
 
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr

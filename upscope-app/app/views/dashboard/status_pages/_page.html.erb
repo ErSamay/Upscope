@@ -1,0 +1,33 @@
+<%# One row of the status pages list (spec 021). Locals: page, counts %>
+<% url = public_status_page_url(slug: page.slug) %>
+<tr id="<%= dom_id(page) %>" class="border-t border-line">
+  <td class="<%= Ui::TableComponent::CELL %> font-medium"><%= link_to page.name, edit_status_page_path(page), class: "hover:underline" %></td>
+  <td class="<%= Ui::TableComponent::CELL %>">
+    <%= link_to url, target: "_blank", rel: "noopener", class: "inline-flex items-center gap-1 text-primary hover:underline" do %>
+      <span><%= url.delete_prefix("#{request.protocol}") %></span>
+      <%= render Ui::IconComponent.new(name: "arrow-top-right-on-square", size: 14) %>
+    <% end %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= counts.fetch(page.id, 0) %></td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= l(page.created_at.to_date, format: :expiry) %></td>
+  <td class="<%= Ui::TableComponent::CELL %> w-12 text-right">
+    <%= render Ui::DropdownComponent.new(align: :right) do |menu| %>
+      <% menu.with_trigger do %>
+        <%= render Ui::IconComponent.new(name: "ellipsis-horizontal", size: 16) %>
+        <span class="sr-only"><%= t(".menu", name: page.name) %></span>
+      <% end %>
+      <% menu.with_item(label: t(".view"), href: url, new_tab: true) %>
+      <% menu.with_item(label: t(".edit"), href: edit_status_page_path(page)) %>
+      <% menu.with_item(label: t(".delete"), tone: :danger, data: { action: "ui--modal#open", "ui--modal-id-param": "delete-status-page-#{page.id}" }) %>
+    <% end %>
+    <%= render Ui::ModalComponent.new(id: "delete-status-page-#{page.id}", title: t(".delete")) do |modal| %>
+      <% modal.with_body do %>
+        <p class="text-left"><%= t(".delete_confirm", name: page.name) %></p>
+      <% end %>
+      <% modal.with_footer do %>
+        <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+        <%= button_to t(".delete_button"), status_page_path(page), method: :delete, class: Ui::ButtonComponent.classes(variant: :danger) %>
+      <% end %>
+    <% end %>
+  </td>
+</tr>

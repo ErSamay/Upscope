@@ -33,11 +33,13 @@
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  account_id              :bigint           not null
+#  check_group_id          :bigint
 #
 # Indexes
 #
 #  index_checks_on_account_id_and_name    (account_id, lower((name)::text))
 #  index_checks_on_account_id_and_status  (account_id,status)
+#  index_checks_on_check_group_id         (check_group_id)
 #  index_checks_on_heartbeat_token        (heartbeat_token) UNIQUE WHERE (heartbeat_token IS NOT NULL)
 #  index_checks_on_next_check_at_active   (next_check_at) WHERE ((status)::text <> ALL ((ARRAY['paused'::character varying, 'maintenance'::character varying])::text[]))
 #  index_checks_on_search                 ((((lower((name)::text) || ' '::text) || lower((target)::text))) gin_trgm_ops) USING gin
@@ -46,6 +48,7 @@
 # Foreign Keys
 #
 #  fk_rails_...  (account_id => accounts.id)
+#  fk_rails_...  (check_group_id => check_groups.id) ON DELETE => nullify
 #
 FactoryBot.define do
   factory :check do

@@ -1,0 +1,4 @@
+<%= render "subscriber_mailer/header", page: @page %>
+<p><%= t(".intro", page: @page.name) %></p>
+<%= render "users/mailer/button", text: t(".confirm"), url: @confirm_url %>
+<p style="font-size: 12px; color: #6b7280;"><%= t(".ignore") %></p>

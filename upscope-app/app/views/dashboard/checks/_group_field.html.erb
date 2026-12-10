@@ -1,0 +1,13 @@
+<%# Group select of the monitor form (spec 025). "New group..." opens the modal (checks--group-select); the modal's
+    Turbo Stream replaces this field with the new group selected. Locals: groups, selected_id %>
+<div id="check-group-field" class="space-y-1.5" data-controller="checks--group-select" data-checks--group-select-modal-value="new-group-modal">
+  <label for="check_check_group_id" class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.checks.form.group") %></label>
+  <select name="check[check_group_id]" id="check_check_group_id" class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %>"
+          data-checks--group-select-target="select" data-action="checks--group-select#change">
+    <option value=""><%= t("dashboard.checks.groups.none") %></option>
+    <% groups.each do |group| %>
+      <option value="<%= group.id %>" <%= "selected" if group.id == selected_id %>><%= group.name %></option>
+    <% end %>
+    <option value="new"><%= t("dashboard.checks.form.new_group") %></option>
+  </select>
+</div>

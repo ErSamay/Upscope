@@ -1,0 +1,36 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :monitors %>
+<%= render "dashboard/checks/management_tabs", active: :tags %>
+<% field = "#{UiFormBuilder::INPUT} #{UiFormBuilder::INPUT_VALID}" %>
+
+<div class="max-w-3xl space-y-6">
+  <% if @tags.empty? %>
+    <%= render Ui::EmptyStateComponent.new(title: t(".empty.title"), body: t(".empty.body"), icon: "puzzle-piece") %>
+  <% else %>
+    <%= render Ui::TableComponent.new(columns: [ t(".columns.tag"), t(".columns.edit"), t(".columns.monitors"), "" ]) do |table| %>
+      <% @tags.each do |tag| %>
+        <% table.with_row do %>
+          <td class="<%= Ui::TableComponent::CELL %>"><%= render Ui::BadgeComponent.new(label: tag.name, tone: tag.color) %></td>
+          <td class="<%= Ui::TableComponent::CELL %>">
+            <%= form_with model: tag, url: checks_tag_path(tag), method: :patch, class: "flex items-center gap-2" do |f| %>
+              <%= f.text_field :name, wrapper: false, maxlength: Tag::NAME_MAX, required: true, class: field, id: "tag_name_#{tag.id}",
+                                      aria: { label: t(".rename_label", name: tag.name) } %>
+              <%= f.select :color, Tag::COLORS.map { [ t(".colors.#{it}"), it ] }, { wrapper: false },
+                           { class: "#{field} w-32", id: "tag_color_#{tag.id}", aria: { label: t(".color_label", name: tag.name) } } %>
+              <%= f.submit t(".save"), variant: :secondary %>
+            <% end %>
+          </td>
+          <td class="<%= Ui::TableComponent::CELL %> text-fg-muted">
+            <%= link_to @counts.fetch(tag.id, 0), checks_path(tag_id: tag.id), class: "hover:underline" %>
+          </td>
+          <td class="<%= Ui::TableComponent::CELL %> text-right">
+            <%= button_to t(".delete"), checks_tag_path(tag), method: :delete, class: Ui::ButtonComponent.classes(variant: :ghost, size: :sm),
+                          form: { data: { turbo_confirm: t(".delete_confirm", name: tag.name) } },
+                          aria: { label: t(".delete_named", name: tag.name) } %>
+          </td>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 5 |
 | **Depends on** | 024 |
 | **Domain** | Monitoring |
@@ -137,11 +137,11 @@ Migrations on existing tables:
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] Monitors can be grouped and tagged, listed by group, filtered and bulk edited.
-- [ ] Status pages can show groups.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] Monitors can be grouped and tagged, listed by group, filtered and bulk edited.
+- [x] Status pages can show groups.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -158,4 +158,14 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200614` to `200619`. The `checks.check_group_id` foreign key is added unvalidated with a
+  concurrent index (`200617`), then validated (`200618`).
+- Tag colors are tokens in `@theme` (`--color-tag-*`), used by the new `Ui::BadgeComponent` tones.
+- Tag handling lives in the `Check::GroupsAndTags` concern; `Checks::AssignTags` writes taggings with one `insert_all`.
+  Bulk tagging skips monitors that would go over 10 tags, and the notice says how many got the tag.
+- The grouped list is one table with a header row per group (`Checks::GroupedListComponent`), so row selection and
+  live row updates work as before. `checks--group-toggle` folds a section.
+- The Group filter, Tag filter and the "Grouped" switch show only when the account has groups or tags.
+- The monitors list, groups and tags pages share tabs (`dashboard/checks/_management_tabs`).
+- "New group..." in the monitor form opens a modal; its Turbo Stream replaces the select with the new group chosen.
+- Status page groups: `StatusPages::PublicView#sections` (one extra query, only with `show_groups`).

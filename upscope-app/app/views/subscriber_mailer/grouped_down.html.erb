@@ -1,0 +1,9 @@
+<%= render "subscriber_mailer/header", page: @page %>
+<p><%= t(".intro", count: @services.size) %></p>
+<ul>
+  <% @services.each do |name, incident| %>
+    <li><%= name %>: <%= t("subscriber_mailer.started").downcase %> <%= l(incident.started_at.in_time_zone, format: :alert) %></li>
+  <% end %>
+</ul>
+<%= render "users/mailer/button", text: t("subscriber_mailer.view_page"), url: @page_url %>
+<%= render "subscriber_mailer/footer", page: @page, unsubscribe_url: @unsubscribe_url %>

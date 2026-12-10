@@ -106,16 +106,16 @@ A spec is finished before the next one starts.
 
 | # | Spec | Depends on | Status |
 |---|---|---|---|
-| 021 | [Status page builder and public page](021-status-pages.md) | 020 | Ready |
-| 022 | [Branding, custom domain (Caddy on-demand TLS), password, search engine opt-out](022-status-page-branding-domain.md) | 021 | Ready |
-| 023 | [Status page subscribers (double opt-in)](023-status-page-subscribers.md) | 022 | Ready |
+| 021 | [Status page builder and public page](021-status-pages.md) | 020 | Done |
+| 022 | [Branding, custom domain (Caddy on-demand TLS), password, search engine opt-out](022-status-page-branding-domain.md) | 021 | Done |
+| 023 | [Status page subscribers (double opt-in)](023-status-page-subscribers.md) | 022 | Done |
 
 ### Phase 5: Account and team
 
 | # | Spec | Depends on | Status |
 |---|---|---|---|
-| 024 | [Maintenance windows](024-maintenance-windows.md) | 023 | Ready |
-| 025 | [Monitor groups and tags](025-groups-and-tags.md) | 024 | Ready |
+| 024 | [Maintenance windows](024-maintenance-windows.md) | 023 | Done |
+| 025 | [Monitor groups and tags](025-groups-and-tags.md) | 024 | Done |
 | 026 | [Team members, roles, invitations, workspace switching](026-team-and-roles.md) | 025 | Ready |
 | 027 | [Settings: profile, workspace, password, 2FA, delete](027-settings.md) | 026 | Ready |
 | 028 | [Monthly email reports](028-monthly-reports.md) | 027 | Ready |

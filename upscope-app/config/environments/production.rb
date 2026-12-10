@@ -22,7 +22,8 @@ Rails.application.configure do
   # config.asset_host = "http://assets.example.com"
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = :local
+  # Spec 022: `local` (persistent volume) until S3 is chosen at deploy time. See config/storage.yml.
+  config.active_storage.service = ENV.fetch("ACTIVE_STORAGE_SERVICE", "local").to_sym
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
@@ -60,6 +61,7 @@ Rails.application.configure do
   # with SECRET_KEY_BASE_DUMMY and no APP_HOST, so only that build step gets a placeholder.
   app_host = ENV.fetch("APP_HOST") { ENV["SECRET_KEY_BASE_DUMMY"] ? "localhost" : raise(KeyError, "APP_HOST is not set") }
   config.action_mailer.default_url_options = { host: app_host, protocol: "https" }
+  config.x.app_hosts = [ app_host ]
 
   # SMTP server from ENV (spec 007). The provider is chosen later.
   config.action_mailer.delivery_method = :smtp
