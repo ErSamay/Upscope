@@ -1,0 +1,54 @@
+<% content_for :title, @policy.name %>
+<% content_for :settings_key, "sla" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3">
+    <h2 class="text-base font-semibold text-fg"><%= @policy.name %></h2>
+    <%= render "dashboard/settings/sla_policies/verdict", verdict: @evaluation.verdict %>
+  </div>
+  <% if policy(@policy).update? %>
+    <div class="flex gap-2">
+      <%= render Ui::ButtonComponent.new(label: t(".edit"), variant: :secondary, href: edit_settings_sla_policy_path(@policy)) %>
+      <%= button_to t(".delete"), settings_sla_policy_path(@policy), method: :delete,
+                    form: { data: { turbo_confirm: t(".delete_confirm", name: @policy.name) } },
+                    class: Ui::ButtonComponent.classes(variant: :danger) %>
+    </div>
+  <% end %>
+</div>
+<p class="text-sm text-fg-muted">
+  <%= t(".summary", target: format("%.3f%%", @policy.target_percent), warning: format("%.3f%%", @policy.warning_percent),
+                    period: t("sla.periods.#{@policy.period}").downcase) %>
+  <% if @evaluation.just_started? %> · <%= t("sla.just_started") %><% end %>
+</p>
+
+<% if @evaluation.rows.empty? %>
+  <%= render Ui::CardComponent.new do %><p class="text-sm text-fg-muted"><%= t("sla.no_monitors") %></p><% end %>
+<% else %>
+  <%= render Ui::TableComponent.new(columns: [ t(".columns.monitor"), t(".columns.uptime"), t(".columns.budget"), t(".columns.remaining"), t(".columns.state") ]) do %>
+    <% @evaluation.rows.each do |row| %>
+      <tr class="border-t border-line" data-testid="sla-row">
+        <td class="<%= Ui::TableComponent::CELL %> font-medium"><%= link_to row.check.name, check_path(row.check), class: "hover:underline" %></td>
+        <td class="<%= Ui::TableComponent::CELL %> <%= Monitoring::UptimeFormat.text_color(row.uptime) %>"><%= Monitoring::UptimeFormat.call(row.uptime) %></td>
+        <td class="<%= Ui::TableComponent::CELL %> w-56"><%= render "dashboard/settings/sla_policies/budget", budget: row.budget %></td>
+        <td class="<%= Ui::TableComponent::CELL %> <%= row.budget.over? ? 'text-down' : 'text-fg-muted' %>">
+          <%= row.budget.over? ? "-#{Incidents::DurationLabel.call(-row.budget.remaining_seconds)}" : Incidents::DurationLabel.call(row.budget.remaining_seconds) %>
+        </td>
+        <td class="<%= Ui::TableComponent::CELL %>"><%= render "dashboard/settings/sla_policies/verdict", verdict: row.verdict %></td>
+      </tr>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= render Ui::CardComponent.new(title: t(".past")) do %>
+  <ul class="divide-y divide-line text-sm" data-testid="sla-past">
+    <% @past.each do |evaluation| %>
+      <li class="flex items-center justify-between gap-3 py-2">
+        <span class="text-fg"><%= sla_period_label(@policy, evaluation.period) %></span>
+        <span class="flex items-center gap-3">
+          <span class="text-fg-muted"><%= Monitoring::UptimeFormat.call(evaluation.lowest_uptime) %></span>
+          <%= render "dashboard/settings/sla_policies/verdict", verdict: evaluation.verdict %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

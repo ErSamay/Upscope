@@ -281,6 +281,10 @@ Devise.setup do |config|
   # If you want to use other strategies, that are not supported by Devise, or
   # change the failure app, you can configure them inside the config.warden block.
   #
+  # Backup codes as a second factor (devise-two-factor README, spec 027). Users only, not AdminUser.
+  config.warden do |manager|
+    manager.default_strategies(scope: :user).unshift :two_factor_backupable
+  end
   # config.warden do |warden_config|
   #   warden_config.intercept_401 = false
   #   warden_config.default_strategies(scope: :user).unshift :some_external_strategy

@@ -1,0 +1,20 @@
+<%# Settings pages (spec 027): a sub-menu on the left, the page on the right, inside the dashboard layout. %>
+<% content_for :title, t("dashboard.settings.title") unless content_for?(:title) %>
+<% content_for :page_title, t("dashboard.settings.title") %>
+<% content_for :layout_body do %>
+  <div class="flex flex-col gap-8 md:flex-row">
+    <nav class="w-full shrink-0 md:w-48" aria-label="<%= t("dashboard.settings.menu.label") %>">
+      <ul class="space-y-1">
+        <% settings_menu_items.each do |key, label, path| %>
+          <% active = content_for(:settings_key) == key.to_s %>
+          <li>
+            <%= link_to label, path, aria: { current: (active ? "page" : nil) },
+                        class: "block rounded-md px-3 py-2 text-sm #{active ? 'bg-surface-raised font-medium text-fg' : 'text-fg-muted hover:bg-surface-raised hover:text-fg'}" %>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+    <div class="min-w-0 max-w-2xl flex-1 space-y-6"><%= yield %></div>
+  </div>
+<% end %>
+<%= render template: "layouts/dashboard" %>

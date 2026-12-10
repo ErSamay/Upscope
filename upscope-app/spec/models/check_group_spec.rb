@@ -1,5 +1,25 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: check_groups
+# Database name: primary
+#
+#  id         :bigint           not null, primary key
+#  name       :string(100)      not null
+#  position   :integer          default(0), not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  account_id :bigint           not null
+#
+# Indexes
+#
+#  index_check_groups_on_account_and_lower_name  (account_id, lower((name)::text)) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (account_id => accounts.id) ON DELETE => cascade
+#
 RSpec.describe CheckGroup do
   it "needs a name unique per account, ignoring case" do
     group = create(:check_group, name: "  Production   API ")

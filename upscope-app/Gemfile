@@ -48,6 +48,10 @@ gem "activeadmin", "4.0.0.beta23"
 
 # Authentication for admin users
 gem "devise"
+# Two-factor login with TOTP and backup codes (spec 027).
+gem "devise-two-factor", "~> 6.4"
+# QR code for the 2FA setup, SVG output only (spec 027).
+gem "rqrcode", "~> 3.2"
 
 # Catch unsafe migrations (dropping columns or tables) before they run
 gem "strong_migrations"

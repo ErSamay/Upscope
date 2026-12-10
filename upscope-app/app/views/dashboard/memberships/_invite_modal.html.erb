@@ -1,0 +1,27 @@
+<%# "Invite people" (spec 026). Up to 20 emails, one role. %>
+<%= render Ui::ModalComponent.new(id: "invite-modal", title: t(".title")) do |modal| %>
+  <% modal.with_body do %>
+    <%= form_with scope: :invitation, url: invitations_path, id: "invite-form", class: "space-y-4 text-left" do |f| %>
+      <%= f.text_area :emails, label: t(".emails"), rows: 3, required: true, placeholder: t(".emails_placeholder"),
+                               hint: t(".emails_hint", max: Accounts::InviteMembers::MAX_EMAILS) %>
+      <fieldset>
+        <legend class="mb-2 text-sm font-medium text-fg"><%= t(".role") %></legend>
+        <div class="space-y-2">
+          <% Invitation::ROLES.each do |role| %>
+            <label class="flex items-start gap-3 rounded-md border border-line p-3 text-sm has-checked:border-primary">
+              <%= f.radio_button :role, role, checked: role == "member", class: "mt-0.5" %>
+              <span>
+                <span class="block font-medium text-fg"><%= t("team.roles.#{role}.name") %></span>
+                <span class="block text-fg-muted"><%= t("team.roles.#{role}.description") %></span>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+  <% end %>
+  <% modal.with_footer do %>
+    <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+    <%= render Ui::ButtonComponent.new(label: t(".submit"), type: :submit, form: "invite-form") %>
+  <% end %>
+<% end %>

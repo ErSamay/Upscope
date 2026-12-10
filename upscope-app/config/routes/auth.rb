@@ -15,4 +15,7 @@ devise_for :users,
 devise_scope :user do
   get  "signup", to: "users/registrations#new",    as: :new_user_registration
   post "signup", to: "users/registrations#create", as: :user_registration
+  # Step two of the login with 2FA (spec 027).
+  get  "login/two_factor", to: "users/two_factor_logins#new",    as: :new_user_two_factor_login
+  post "login/two_factor", to: "users/two_factor_logins#create", as: :user_two_factor_login
 end

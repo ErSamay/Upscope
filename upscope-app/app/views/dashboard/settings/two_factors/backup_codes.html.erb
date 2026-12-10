@@ -1,0 +1,16 @@
+<% content_for :title, t(".title") %>
+<% content_for :settings_key, "security" %>
+
+<%= render Ui::CardComponent.new(title: t(".title")) do %>
+  <p class="text-sm text-fg-muted"><%= t(".intro") %></p>
+  <ul class="mt-4 grid grid-cols-2 gap-2 font-mono text-sm text-fg" data-testid="backup-codes">
+    <% @codes.each do |code| %>
+      <li class="rounded-md bg-surface-raised px-3 py-2"><%= code %></li>
+    <% end %>
+  </ul>
+  <div class="mt-5 flex flex-wrap gap-3">
+    <%= link_to t(".download"), "data:text/plain;charset=utf-8,#{ERB::Util.url_encode(@codes.join("\n") + "\n")}",
+                download: "upscope-backup-codes.txt", class: Ui::ButtonComponent.classes(variant: :secondary) %>
+    <%= render Ui::ButtonComponent.new(label: t(".saved"), href: settings_security_path) %>
+  </div>
+<% end %>

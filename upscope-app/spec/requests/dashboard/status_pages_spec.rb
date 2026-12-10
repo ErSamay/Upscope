@@ -72,7 +72,7 @@ RSpec.describe "Status pages", type: :request do
   end
 
   it "refuses notify-only members" do
-    account.memberships.sole.update!(role: "notify_only")
+    account.memberships.sole.update_column(:role, "notify_only") # skips the last owner rule (spec 026)
 
     post "/status_pages", params: { status_page: { name: "Acme", slug: "acme" } }
 

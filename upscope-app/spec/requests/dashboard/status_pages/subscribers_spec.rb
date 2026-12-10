@@ -38,7 +38,7 @@ RSpec.describe "Status page subscribers", type: :request do
   end
 
   it "is for owners and admins only" do
-    account.memberships.sole.update!(role: "member")
+    account.memberships.sole.update_column(:role, "member") # skips the last owner rule (spec 026)
 
     get "/status_pages/#{page.id}/subscribers"
     expect(response).to have_http_status(:see_other)

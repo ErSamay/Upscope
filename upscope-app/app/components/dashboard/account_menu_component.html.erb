@@ -7,6 +7,17 @@
       <span class="sr-only"><%= t("dashboard.account_menu.open") %></span>
     <% end %>
     <% menu.with_header { @user.email } %>
+    <% if workspaces.size > 1 %>
+      <% workspaces.each do |membership| %>
+        <% menu.with_item(label: workspace_label(membership), href: helpers.current_account_path, method: :patch,
+                          params: { account_id: membership.account_id }, data: { testid: "workspace-switch" }) %>
+      <% end %>
+    <% end %>
+    <% if can_leave? %>
+      <% menu.with_item(label: t("dashboard.account_menu.leave"), href: helpers.leave_path, method: :post, tone: :danger,
+                        data: { turbo_confirm: t("dashboard.account_menu.leave_confirm", account: @current_membership.account.name) }) %>
+    <% end %>
+    <% menu.with_item(label: t("dashboard.account_menu.settings"), href: helpers.settings_profile_path, icon: "cog-6-tooth") %>
     <% menu.with_item(label: t("dashboard.account_menu.log_out"), href: helpers.destroy_user_session_path,
                       method: :delete, tone: :danger) %>
   <% end %>

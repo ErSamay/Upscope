@@ -1,0 +1,50 @@
+<%# One member row (spec 026). %>
+<% membership_policy = policy(membership) %>
+<% roles = membership_policy.assignable_roles %>
+<tr id="<%= dom_id(membership) %>" class="border-t border-line" data-testid="member">
+  <td class="<%= Ui::TableComponent::CELL %> font-medium">
+    <%= membership.user.name %>
+    <% if membership.user_id == Current.user.id %><span class="text-fg-muted"><%= t(".you") %></span><% end %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= membership.user.email %></td>
+  <td class="<%= Ui::TableComponent::CELL %>">
+    <% if roles.any? %>
+      <%= form_with url: membership_path(membership), method: :patch, data: { controller: "ui--auto-submit" } do %>
+        <%= label_tag "role-#{membership.id}", t(".role_for", name: membership.user.name), class: "sr-only" %>
+        <%= select_tag "membership[role]", options_for_select(roles.map { [ t("team.roles.#{it}.name"), it ] }, membership.role),
+                       id: "role-#{membership.id}", class: "rounded-md border border-line bg-surface px-2 py-1 text-sm text-fg",
+                       data: { action: "ui--auto-submit#submit" } %>
+      <% end %>
+    <% else %>
+      <%= render Ui::BadgeComponent.new(label: t("team.roles.#{membership.role}.name"), tone: membership.owner? ? :info : :neutral) %>
+    <% end %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= l(membership.created_at.to_date, format: :long) %></td>
+  <td class="<%= Ui::TableComponent::CELL %> w-12 text-right">
+    <% if membership_policy.make_owner? || membership_policy.destroy? %>
+      <%= render Ui::DropdownComponent.new(align: :right) do |menu| %>
+        <% menu.with_trigger do %>
+          <%= render Ui::IconComponent.new(name: "ellipsis-horizontal", size: 16) %>
+          <span class="sr-only"><%= t(".menu", name: membership.user.name) %></span>
+        <% end %>
+        <% if membership_policy.make_owner? %>
+          <% menu.with_item(label: t(".make_owner"), href: membership_path(membership), method: :patch, params: { "membership[role]": "owner" }) %>
+        <% end %>
+        <% if membership_policy.destroy? %>
+          <% menu.with_item(label: t(".remove"), tone: :danger, data: { action: "ui--modal#open", "ui--modal-id-param": "remove-member-#{membership.id}" }) %>
+        <% end %>
+      <% end %>
+      <% if membership_policy.destroy? %>
+        <%= render Ui::ModalComponent.new(id: "remove-member-#{membership.id}", title: t(".remove")) do |modal| %>
+          <% modal.with_body do %>
+            <p class="text-left"><%= t(".remove_confirm", name: membership.user.name, account: Current.account.name) %></p>
+          <% end %>
+          <% modal.with_footer do %>
+            <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+            <%= button_to t(".remove_button"), membership_path(membership), method: :delete, class: Ui::ButtonComponent.classes(variant: :danger) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </td>
+</tr>

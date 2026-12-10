@@ -1,0 +1,35 @@
+<% content_for :title, t(".title") %>
+<% content_for :settings_key, "workspace" %>
+
+<%= render Ui::CardComponent.new(title: t(".workspace")) do %>
+  <%= form_with model: @account, url: settings_workspace_path, method: :patch, class: "space-y-4" do |f| %>
+    <%= f.text_field :name, label: t(".name"), maxlength: 100, required: true %>
+    <%= f.select :timezone, grouped_options_for_select(grouped_time_zone_choices(@account.timezone_was), @account.timezone),
+                 label: t(".timezone"), hint: t(".timezone_hint") %>
+    <%= f.submit t(".save") %>
+  <% end %>
+<% end %>
+
+<% if policy(@account).destroy? %>
+  <%= render Ui::CardComponent.new(title: t(".delete_title")) do %>
+    <p class="text-sm text-fg-muted"><%= t(".delete_body") %></p>
+    <div class="mt-4">
+      <%= render Ui::ButtonComponent.new(label: t(".delete_button"), variant: :danger,
+                                         data: { action: "ui--modal#open", "ui--modal-id-param": "delete-workspace-modal" }) %>
+    </div>
+  <% end %>
+
+  <%= render Ui::ModalComponent.new(id: "delete-workspace-modal", title: t(".delete_title")) do |modal| %>
+    <% modal.with_body do %>
+      <%= form_with url: settings_workspace_path, method: :delete, id: "delete-workspace-form", class: "space-y-4 text-left" do |f| %>
+        <p class="text-sm text-fg-muted"><%= t(".delete_confirm", name: @account.name_was) %></p>
+        <%= f.text_field :confirm_name, label: t(".type_name"), autocomplete: "off", required: true %>
+        <%= f.password_field :password, label: t(".current_password"), autocomplete: "current-password", required: true %>
+      <% end %>
+    <% end %>
+    <% modal.with_footer do %>
+      <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+      <%= render Ui::ButtonComponent.new(label: t(".send_link"), variant: :danger, type: :submit, form: "delete-workspace-form") %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -40,6 +40,32 @@ scope module: :dashboard do
     resources :subscribers, only: %i[index destroy], module: :status_pages
   end
 
+  # Team (spec 026).
+  resources :memberships, path: "team", only: %i[index update destroy]
+  resources :invitations, only: %i[create destroy] do
+    resource :resend, only: :create, module: :invitations
+  end
+  resource :current_account, only: :update
+  resource :leave, only: :create, controller: "leaves"
+
+  # Settings (spec 027).
+  namespace :settings do
+    resource :profile, only: %i[show update]
+    resource :workspace, only: %i[show update destroy]
+    resource :security, only: :show
+    resource :password, only: :update
+    resource :two_factor, only: %i[new create destroy]
+    resource :backup_codes, only: :create
+    resource :user_deletion, only: :create
+    # Spec 028.
+    resource :notifications, only: %i[show update]
+    # Spec 029.
+    resources :sla_policies, path: "sla"
+  end
+  # Monthly reports (spec 028).
+  resources :reports, only: %i[index show], param: :month, constraints: { month: /\d{4}-\d{2}/ }
+  get "/settings", to: redirect("/settings/profile", status: 302)
+
   # Integrations & API (spec 017). Storm protection (spec 020) first, so it is not read as a channel id.
   resource :storm_protection, only: :update, path: "integrations/storm_protection"
   resources :alert_channels, path: "integrations", except: :show do

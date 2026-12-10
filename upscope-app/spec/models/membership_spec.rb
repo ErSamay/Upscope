@@ -46,4 +46,26 @@ RSpec.describe Membership, type: :model do
     expect(duplicate).not_to be_valid
     expect(duplicate.errors[:user_id]).to be_present
   end
+
+  describe "last owner rule (spec 026)" do
+    let(:owner) { create(:membership, role: "owner") }
+
+    it "keeps the last owner from stepping down or leaving" do
+      expect(owner.update(role: "admin")).to be(false)
+      expect(owner.errors[:base]).to eq([ "A workspace needs at least one owner." ])
+      expect(owner.destroy).to be(false)
+    end
+
+    it "allows it when another owner exists" do
+      create(:membership, account: owner.account, role: "owner")
+
+      expect(owner.update(role: "admin")).to be(true)
+      expect(owner.destroy).to be_truthy
+    end
+
+    it "does not stop deleting the whole account" do
+      owner
+      expect { owner.account.destroy! }.to change(Membership, :count).by(-1)
+    end
+  end
 end

@@ -1,0 +1,5 @@
+<% content_for :title, t(".title") %>
+<% content_for :settings_key, "sla" %>
+<%= render Ui::CardComponent.new(title: t(".title")) do %>
+  <%= render "dashboard/settings/sla_policies/form", sla_policy: @policy, groups: @groups, form_id: "sla-form" %>
+<% end %>

@@ -30,4 +30,25 @@ class Membership < ApplicationRecord
   enum :role, { owner: "owner", admin: "admin", member: "member", notify_only: "notify_only" }, validate: true
 
   validates :user_id, uniqueness: { scope: :account_id }
+  # There is always at least one owner (spec 026). Not checked when the account or the user is being deleted.
+  validate :keep_an_owner, on: :update, if: -> { role_changed? && role_was == "owner" }
+  before_destroy :keep_an_owner_on_destroy, unless: :destroyed_by_association
+
+  private
+
+  def other_owners?
+    account.memberships.owner.where.not(id: id).exists?
+  end
+
+  def keep_an_owner
+    errors.add(:base, :last_owner) unless other_owners?
+  end
+
+  def keep_an_owner_on_destroy
+    # The saved role: a failed role change leaves a new role in memory.
+    return unless attribute_in_database(:role) == "owner" && !other_owners?
+
+    errors.add(:base, :last_owner)
+    throw :abort
+  end
 end

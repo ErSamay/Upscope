@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 5 |
 | **Depends on** | 027 |
 | **Domain** | Monitoring |
@@ -110,10 +110,10 @@ Schedule: `recurring.yml` `send_monthly_reports` every hour at minute 5, `mainte
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] Running the job with `travel_to` the 1st at 09:05 in development sends the report to `/letter_opener`.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] Running the job with `travel_to` the 1st at 09:05 in development sends the report to `/letter_opener`.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -128,4 +128,14 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200623` (user columns), `20261210200624` (unique index on the token, added concurrently,
+  as strong_migrations asks) and `20261210200625` (`report_deliveries`).
+- New users get the token from `has_secure_token :report_unsubscribe_token`. `reports:backfill_tokens` fills old users;
+  `DeliverForAccount` also gives a missing token just before mailing, so no email goes out with a broken link.
+- The mailer runs with `deliver_now` inside the job: the report object is built once and is not serializable.
+  If a send fails after the delivery row exists, that month is not retried (the row is the double-send guard).
+- `Reports::MonthlyReport` runs 6 queries whatever the number of monitors: monitors, incidents and excluded time for the
+  month and the month before, and the longest incident. Monitors paused all month (no monitored time) sort last.
+- The recurring entry uses the cron string `5 * * * *`.
+- The report link in the email opens the report of the reader's current workspace (reports are for `Current.account` only).
+- Dev check: `SendMonthlyReportsJob.perform_now(now: 2027-01-01 09:05 local)` sent the December report to letter_opener.

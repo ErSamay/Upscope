@@ -1,0 +1,29 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :team %>
+<% can_invite = policy(Invitation).create? %>
+<% if can_invite %>
+  <% content_for :page_actions do %>
+    <%= render Ui::ButtonComponent.new(label: t(".invite"), icon: "plus",
+                                       data: { action: "ui--modal#open", "ui--modal-id-param": "invite-modal" }) %>
+  <% end %>
+  <%= render "dashboard/memberships/invite_modal" %>
+<% end %>
+
+<div class="space-y-8">
+  <section>
+    <h2 class="mb-3 text-sm font-semibold text-fg"><%= t(".members", count: @memberships.size) %></h2>
+    <%= render Ui::TableComponent.new(columns: [ t(".columns.name"), t(".columns.email"), t(".columns.role"), t(".columns.joined"), "" ]) do %>
+      <%= render partial: "dashboard/memberships/membership", collection: @memberships %>
+    <% end %>
+  </section>
+
+  <% if @invitations.any? %>
+    <section>
+      <h2 class="mb-3 text-sm font-semibold text-fg"><%= t(".invitations", count: @invitations.size) %></h2>
+      <%= render Ui::TableComponent.new(columns: [ t(".columns.email"), t(".columns.role"), t(".columns.invited_by"), t(".columns.expires"), "" ]) do %>
+        <%= render partial: "dashboard/memberships/invitation", collection: @invitations %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

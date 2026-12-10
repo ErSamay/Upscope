@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 5 |
 | **Depends on** | 025 |
 | **Domain** | Accounts |
@@ -188,11 +188,11 @@ Update every existing policy to match the roles table. Add a shared spec `spec/s
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] The roles table is enforced everywhere, proven by policy specs.
-- [ ] Invite, accept (all cases), switch, leave, remove and ownership rules work.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] The roles table is enforced everywhere, proven by policy specs.
+- [x] Invite, accept (all cases), switch, leave, remove and ownership rules work.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -210,4 +210,19 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migration `20261210200620_create_invitations`.
+- The raw token travels to the mail job sealed with `Invitation.seal` (`ActiveSupport::MessageEncryptor`), so the
+  job queue never holds it in clear. Only `token_digest` is stored.
+- The 50 per hour limit counts invitations created or refreshed in the last hour (`InviteMembers::PER_HOUR`),
+  including resends, instead of counting requests.
+- The last owner rule lives in `Membership` (validation on role change, `before_destroy` on removal). It is skipped
+  when the account or the user is deleted (`destroyed_by_association`). Services lock the account row, so two owners
+  cannot step down at once.
+- Owners change only their own role (step down to admin) and use "Make owner" on others; they cannot demote another
+  owner. Admins manage non-owners only. Members see the team list read-only, without invitations.
+- The acceptance controller is `Public::InvitationAcceptancesController` on `ApplicationController` (Devise helpers),
+  with the `auth` layout and a rate limit on accept.
+- Sign up through an invitation keeps the token in `session[:invitation_token]`. The email field is read-only and the
+  submitted email is ignored.
+- `roles_table_spec.rb` runs every policy through the shared example `role permissions`. Older request specs that
+  demoted the only owner now use `update_column`.

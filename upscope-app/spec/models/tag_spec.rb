@@ -1,5 +1,25 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: tags
+# Database name: primary
+#
+#  id         :bigint           not null, primary key
+#  color      :string           not null
+#  name       :string(30)       not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  account_id :bigint           not null
+#
+# Indexes
+#
+#  index_tags_on_account_id_and_name  (account_id,name) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (account_id => accounts.id) ON DELETE => cascade
+#
 RSpec.describe Tag do
   it "stores names lowercase, so Critical and critical are one tag" do
     tag = create(:tag, name: " Critical ")

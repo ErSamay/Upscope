@@ -1,0 +1,4 @@
+<% content_for :title, t(".title") %>
+<p class="text-sm text-fg-muted"><%= t(".body", email: @user.email) %></p>
+<%= button_to t(".submit"), report_unsubscribe_path(params[:token]), method: :post, form: { data: { turbo: false } },
+              class: "mt-5 w-full #{Ui::ButtonComponent.classes(variant: :primary)}" %>

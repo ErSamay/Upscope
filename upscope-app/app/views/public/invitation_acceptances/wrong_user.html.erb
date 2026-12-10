@@ -1,0 +1,4 @@
+<% content_for :title, t(".title") %>
+<p class="text-sm text-fg-muted"><%= t(".body", email: @invitation.email) %></p>
+<%= button_to t(".log_out"), destroy_user_session_path, method: :delete,
+              class: "mt-5 w-full #{Ui::ButtonComponent.classes(variant: :secondary)}" %>

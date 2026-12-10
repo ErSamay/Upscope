@@ -79,7 +79,7 @@ RSpec.describe "Integrations", type: :request do
   end
 
   it "refuses members" do
-    account.memberships.sole.update!(role: "member")
+    account.memberships.sole.update_column(:role, "member") # skips the last owner rule (spec 026)
 
     post "/integrations", params: { alert_channel: { kind: "slack", name: "Ops", secret: { webhook_url: slack_url } } }
 
@@ -135,7 +135,7 @@ RSpec.describe "Integrations", type: :request do
 
     it "does not let members rotate" do
       channel = create(:alert_channel, :chat, kind: "webhook", name: "Hook", account: account, secret: { webhook_url: "https://hooks.example.com/x" })
-      account.memberships.sole.update!(role: "member")
+      account.memberships.sole.update_column(:role, "member") # skips the last owner rule (spec 026)
       old = channel.signing_secret
 
       post "/integrations/#{channel.id}/signing_secret"

@@ -1,0 +1,7 @@
+<% content_for :title, t(".title") %>
+<p class="text-sm text-fg-muted">
+  <%= @deletion.workspace? ? t(".body_workspace", account: @deletion.account.name) : t(".body_user", email: @deletion.user.email) %>
+</p>
+<%# Turbo off: the result is a page (200), not a redirect. %>
+<%= button_to t(".delete"), account_deletion_path(params[:token]), method: :post, form: { data: { turbo: false } },
+              class: "mt-5 w-full #{Ui::ButtonComponent.classes(variant: :danger)}" %>

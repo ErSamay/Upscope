@@ -19,16 +19,25 @@ module Dashboard
 
     private
 
+    # The workspace in session[:account_id] when the user can log in there, else their oldest such
+    # membership (spec 026). Re-checked on every request, so a removed member moves on at once.
     def set_current_account
       Current.user = current_user
-      Current.membership = current_user.memberships.includes(:account).order(:created_at).first
+      Current.membership = current_membership
 
       if Current.membership.nil?
+        session.delete(:account_id)
         sign_out(current_user)
         redirect_to new_user_session_path, alert: t("dashboard.errors.no_account"), status: :see_other
       else
         Current.account = Current.membership.account
+        session[:account_id] = Current.account.id
       end
+    end
+
+    def current_membership
+      logins = current_user.memberships.includes(:account).where.not(role: :notify_only)
+      (session[:account_id] && logins.find_by(account_id: session[:account_id])) || logins.order(:created_at, :id).first
     end
 
     def use_user_time_zone(&)

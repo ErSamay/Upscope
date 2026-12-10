@@ -1,0 +1,13 @@
+<%# The budget of one monitor as text and bar. Locals: budget %>
+<% text = if budget.over?
+            t("sla.budget.over", amount: Incidents::DurationLabel.call(-budget.remaining_seconds))
+          else
+            t("sla.budget.used", used: Incidents::DurationLabel.call(budget.used_seconds), budget: Incidents::DurationLabel.call(budget.total_seconds))
+          end %>
+<div data-testid="budget">
+  <p class="text-xs text-fg-muted"><%= text %></p>
+  <div class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line" aria-hidden="true">
+    <div class="h-full rounded-full <%= budget.over? ? 'bg-down' : (budget.used_ratio >= 0.75 ? 'bg-warn' : 'bg-up') %>"
+         style="width: <%= (budget.used_ratio * 100).round %>%"></div>
+  </div>
+</div>

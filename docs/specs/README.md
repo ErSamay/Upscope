@@ -116,10 +116,10 @@ A spec is finished before the next one starts.
 |---|---|---|---|
 | 024 | [Maintenance windows](024-maintenance-windows.md) | 023 | Done |
 | 025 | [Monitor groups and tags](025-groups-and-tags.md) | 024 | Done |
-| 026 | [Team members, roles, invitations, workspace switching](026-team-and-roles.md) | 025 | Ready |
-| 027 | [Settings: profile, workspace, password, 2FA, delete](027-settings.md) | 026 | Ready |
-| 028 | [Monthly email reports](028-monthly-reports.md) | 027 | Ready |
-| 029 | [SLA policies](029-sla-policies.md) | 028 | Ready |
+| 026 | [Team members, roles, invitations, workspace switching](026-team-and-roles.md) | 025 | Done |
+| 027 | [Settings: profile, workspace, password, 2FA, delete](027-settings.md) | 026 | Done |
+| 028 | [Monthly email reports](028-monthly-reports.md) | 027 | Done |
+| 029 | [SLA policies](029-sla-policies.md) | 028 | Done |
 
 ### Phase 6: Platform
 

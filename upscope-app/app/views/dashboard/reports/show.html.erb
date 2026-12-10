@@ -1,0 +1,31 @@
+<% month = l(@report.month, format: :month_year) %>
+<% content_for :title, t(".title", month: month) %>
+<% content_for :page_title, t(".title", month: month) %>
+<% content_for :nav_key, :dashboard %>
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <% [ [ t("reports.uptime"), report_uptime(@report.overall_uptime), report_change(@report.change) ],
+       [ t("reports.incidents"), @report.incidents_count, nil ],
+       [ t("reports.downtime"), report_duration(@report.downtime_seconds), nil ],
+       [ t("reports.longest"), (longest = @report.longest_incident) ? report_duration(longest.duration_seconds) : t("reports.none"), longest&.check&.name ] ].each do |label, value, note| %>
+    <%= render Ui::CardComponent.new do %>
+      <p class="text-sm text-fg-muted"><%= label %></p>
+      <p class="mt-1 text-2xl font-semibold text-fg" data-testid="report-stat"><%= value %></p>
+      <% if note %><p class="mt-1 text-xs text-fg-muted"><%= note %></p><% end %>
+    <% end %>
+  <% end %>
+</div>
+
+<% if @report.rows.any? %>
+  <%= render Ui::TableComponent.new(columns: [ t("reports.columns.monitor"), t("reports.columns.uptime"),
+                                               t("reports.columns.incidents"), t("reports.columns.downtime") ]) do %>
+    <% @report.rows.each do |row| %>
+      <tr class="border-t border-line" data-testid="report-row">
+        <td class="<%= Ui::TableComponent::CELL %> font-medium"><%= link_to row.check.name, check_path(row.check), class: "hover:underline" %></td>
+        <td class="<%= Ui::TableComponent::CELL %> <%= Monitoring::UptimeFormat.text_color(row.uptime) %>"><%= report_uptime(row.uptime) %></td>
+        <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= row.incidents_count %></td>
+        <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= report_duration(row.downtime_seconds) %></td>
+      </tr>
+    <% end %>
+  <% end %>
+<% end %>

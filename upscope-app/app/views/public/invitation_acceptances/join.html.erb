@@ -1,0 +1,4 @@
+<% content_for :title, t(".title") %>
+<p class="text-sm text-fg-muted"><%= t(".body", account: @invitation.account.name, role: t("team.roles.#{@invitation.role}.name")) %></p>
+<%= button_to t(".join"), invitation_acceptance_path(params[:token]), method: :patch,
+              class: "mt-5 w-full #{Ui::ButtonComponent.classes(variant: :primary)}" %>

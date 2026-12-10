@@ -1,0 +1,21 @@
+<% content_for :title, t(".title") %>
+<% content_for :settings_key, "security" %>
+
+<%= render Ui::CardComponent.new(title: t(".title")) do %>
+  <ol class="list-decimal space-y-4 pl-5 text-sm text-fg">
+    <li>
+      <p><%= t(".scan") %></p>
+      <%# SVG built by rqrcode from our own otpauth URI, no user HTML in it. %>
+      <div class="mt-3 inline-block rounded-md bg-white p-3" data-testid="qr-code"><%= @qr_svg.html_safe %></div>
+      <p class="mt-3 text-fg-muted"><%= t(".manual") %></p>
+      <code class="mt-1 block break-all rounded-md bg-surface-raised px-3 py-2 font-mono text-fg" data-testid="otp-secret"><%= @secret %></code>
+    </li>
+    <li>
+      <%# Turbo off: the answer is the backup codes page (200, shown once), not a redirect. %>
+      <%= form_with url: settings_two_factor_path, class: "space-y-4", data: { turbo: false } do |f| %>
+        <%= f.text_field :code, label: t(".code"), autocomplete: "one-time-code", inputmode: "numeric", required: true, maxlength: 6 %>
+        <%= f.submit t(".submit") %>
+      <% end %>
+    </li>
+  </ol>
+<% end %>

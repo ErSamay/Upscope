@@ -62,7 +62,8 @@
           <%# Flashes sent later by jobs, for example a channel test result (spec 017). %>
           <%= turbo_stream_from Current.user, :notifications %>
           <div id="notifications" class="flex flex-col gap-2"></div>
-          <%= yield %>
+          <%# The settings layout (spec 027) nests here through :layout_body. %>
+          <%= content_for?(:layout_body) ? yield(:layout_body) : yield %>
         </main>
       </div>
     </div>

@@ -1,0 +1,15 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :dashboard %>
+
+<% if @months.empty? %>
+  <%= render Ui::EmptyStateComponent.new(title: t(".empty.title"), body: t(".empty.body"), icon: "document-chart-bar") %>
+<% else %>
+  <%= render Ui::CardComponent.new(padded: false) do %>
+    <ul class="divide-y divide-line">
+      <% @months.each do |month| %>
+        <li><%= link_to l(month, format: :month_year), report_path(month.strftime("%Y-%m")), class: "block px-5 py-3 text-sm text-fg hover:bg-surface-raised" %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

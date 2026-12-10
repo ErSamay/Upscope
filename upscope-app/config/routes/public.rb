@@ -26,5 +26,17 @@ scope module: :public do
   post "/subscriptions/:token/unsubscribe", to: "subscription_cancellations#create", as: :subscription_cancellation
 end
 
+# Invitation links (spec 026). No login needed: the page sends each case to the right flow.
+resources :invitation_acceptances, path: "invite", param: :token, only: %i[show update],
+                                   controller: "public/invitation_acceptances"
+
+# Deletion confirmation links (spec 027).
+get "/account_deletion/:token", to: "public/account_deletions#show", as: :account_deletion
+post "/account_deletion/:token", to: "public/account_deletions#create"
+
+# "Turn off monthly reports" (spec 028). GET shows a button, POST turns them off (RFC 8058 one-click).
+get "/reports/unsubscribe/:token", to: "public/report_unsubscribes#show", as: :report_unsubscribe
+post "/reports/unsubscribe/:token", to: "public/report_unsubscribes#create"
+
 # Caddy's on-demand TLS check (spec 022).
 get "/internal/tls/allowed", to: "internal/tls_permissions#show"

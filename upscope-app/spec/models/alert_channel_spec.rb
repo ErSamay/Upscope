@@ -70,7 +70,7 @@ RSpec.describe AlertChannel, type: :model do
   end
 
   it "goes away with its membership and with its account" do
-    channel
+    create(:membership, account: channel.account) # another owner, so this one may go (spec 026)
     expect { channel.membership.destroy! }.to change(described_class, :count).by(-1)
 
     other = create(:alert_channel)
