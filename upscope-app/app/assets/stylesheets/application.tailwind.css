@@ -18,10 +18,35 @@
   --color-warn: #f59e0b;
   --color-info: #3b82f6;
   --color-idle: #6b7280;
+
+  /* Tag colors (spec 025), readable on dark and light surfaces. */
+  --color-tag-gray: #9ca3af;
+  --color-tag-red: #f87171;
+  --color-tag-amber: #f59e0b;
+  --color-tag-green: #22c55e;
+  --color-tag-blue: #60a5fa;
+  --color-tag-indigo: #818cf8;
+  --color-tag-pink: #f472b6;
 }
 
 html {
   color-scheme: dark;
+}
+
+/* Light theme for public status pages only (spec 022). Same token names as above. */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-raised: #eef0f4;
+  --color-line: #dde1e8;
+  --color-fg: #111827;
+  --color-fg-muted: #5b6474;
+  --color-up: #16a34a;
+  --color-down: #dc2626;
+  --color-warn: #b45309;
+  --color-info: #2563eb;
+  --color-idle: #9ca3af;
 }
 
 /* Native dialog backdrop for Ui::ModalComponent */

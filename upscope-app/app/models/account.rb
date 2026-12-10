@@ -27,6 +27,11 @@ class Account < ApplicationRecord
   has_many :incidents # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
   has_many :alert_channels # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
   has_many :alert_storms # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  has_many :status_pages # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  has_many :maintenance_windows # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  # Spec 025.
+  has_many :check_groups # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  has_many :tags # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :timezone, timezone: true

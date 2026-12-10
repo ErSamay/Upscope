@@ -25,3 +25,13 @@ local:
 #   service: Mirror
 #   primary: local
 #   mirrors: [ amazon, google, microsoft ]
+
+# S3-compatible storage for production (spec 022). Used only when ACTIVE_STORAGE_SERVICE=s3, which also needs
+# the aws-sdk-s3 gem in the production group. Until then production uses `local` on a persistent volume.
+s3:
+  service: S3
+  bucket: <%= ENV["STORAGE_BUCKET"] %>
+  region: <%= ENV["STORAGE_REGION"] %>
+  endpoint: <%= ENV["STORAGE_ENDPOINT"] %>
+  access_key_id: <%= ENV["STORAGE_ACCESS_KEY_ID"] %>
+  secret_access_key: <%= ENV["STORAGE_SECRET_ACCESS_KEY"] %>

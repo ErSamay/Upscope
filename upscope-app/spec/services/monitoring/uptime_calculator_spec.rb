@@ -99,6 +99,15 @@ RSpec.describe Monitoring::UptimeCalculator do
       expect(calc.percent((now - 1.day)...now)).to be_within(1e-9).of((79_200 - 3600) / 79_200.0 * 100)
     end
 
+    it "leaves maintenance out too, with pauses in the same query (spec 024)" do
+      pause(now - 6.hours, now - 4.hours)
+      create(:check_maintenance, check: check, started_at: now - 3.hours, ended_at: now - 2.hours)
+      incident(now - 150.minutes, now - 90.minutes) # half inside the maintenance
+
+      expect(calc.percent((now - 1.day)...now)).to be_within(1e-9).of((75_600 - 1800) / 75_600.0 * 100)
+      expect(count_queries { described_class.new(check, now: now).percent((now - 1.day)...now) }).to eq(2)
+    end
+
     it "gives nil when paused for the whole range, an open pause ending now" do
       pause(now - 2.days, nil)
 

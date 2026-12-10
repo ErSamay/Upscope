@@ -22,6 +22,6 @@ RSpec.describe Ui::BadgeComponent, type: :component do
   end
 
   it "raises for an unknown tone" do
-    expect { described_class.new(label: "x", tone: :pink) }.to raise_error(ArgumentError, /pink/)
+    expect { described_class.new(label: "x", tone: :neon) }.to raise_error(ArgumentError, /neon/)
   end
 end

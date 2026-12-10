@@ -1,0 +1,21 @@
+<% content_for :title, t(".title", name: @page.name_was) %>
+<% content_for :page_title, t(".title", name: @page.name_was) %>
+<% content_for :nav_key, :status_pages %>
+<% content_for :page_actions do %>
+  <%= render Ui::ButtonComponent.new(label: t(".view"), variant: :secondary, href: public_status_page_url(slug: @page.slug_was),
+                                     icon: "arrow-top-right-on-square", target: "_blank", rel: "noopener") %>
+<% end %>
+<div class="mb-6 max-w-3xl">
+  <%= render Ui::TabsComponent.new(label: t(".tabs.label")) do |tabs| %>
+    <% tabs.with_tab(label: t(".tabs.monitors"), href: edit_status_page_path(@page), active: @tab == "monitors") %>
+    <% tabs.with_tab(label: t(".tabs.settings"), href: edit_status_page_path(@page, tab: "settings"), active: @tab == "settings") %>
+  <% end %>
+</div>
+<% if @tab == "settings" %>
+  <%= render "dashboard/status_pages/settings", page: @page,
+                                                can_see_subscribers: StatusPageSubscriberPolicy.new(
+                                                  UserContext.new(user: Current.user, account: Current.account, membership: Current.membership), @page
+                                                ).index? %>
+<% else %>
+  <%= render "dashboard/status_pages/form", page: @page %>
+<% end %>

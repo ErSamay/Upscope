@@ -1,0 +1,17 @@
+<%# Page header (spec 022): logo or name, alignment, and the homepage link. Locals: page %>
+<% center = page.alignment_center? %>
+<header class="mb-8 flex flex-col gap-3 <%= center ? "items-center text-center" : "sm:flex-row sm:items-center sm:justify-between" %>">
+  <div class="flex items-center gap-3 <%= "justify-center" if center %>" data-testid="page-header" data-alignment="<%= page.alignment %>">
+    <% if page.logo.attached? %>
+      <%= image_tag url_for(page.logo), alt: page.name, class: "max-h-[100px] max-w-[400px] object-contain", data: { testid: "page-logo" } %>
+    <% else %>
+      <h1 class="text-2xl font-semibold text-fg"><%= page.name %></h1>
+    <% end %>
+  </div>
+  <% if page.homepage_url %>
+    <%= link_to page.homepage_url, rel: "noopener", class: "text-sm text-primary hover:underline", data: { testid: "homepage-link" } do %>
+      <%= t("public.status_pages.show.back_to", host: URI.parse(page.homepage_url).host) %>
+    <% end %>
+  <% end %>
+</header>
+<% if page.logo.attached? %><h1 class="sr-only"><%= page.name %></h1><% end %>

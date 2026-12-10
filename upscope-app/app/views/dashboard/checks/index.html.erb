@@ -12,6 +12,7 @@
     <% end %>
   <% end %>
 <% else %>
+  <%= render "dashboard/checks/management_tabs", active: :monitors %>
   <%# Live status: Monitoring::BroadcastCheck replaces a row when its status changes (spec 005). %>
   <%= turbo_stream_from Current.account, :checks %>
   <% filters = @filter.filters %>
@@ -31,7 +32,7 @@
     <div>
       <%= label_tag :status, t(".toolbar.status_label"), class: "sr-only" %>
       <%= select_tag :status, options_for_select([ [ t(".toolbar.all_statuses"), "" ] ] +
-                     %w[up down verifying paused pending].map { |status| [ t("ui.status.#{status}"), status ] }, filters[:status]),
+                     %w[up down verifying paused maintenance pending].map { |status| [ t("ui.status.#{status}"), status ] }, filters[:status]),
                      class: select_class, data: { action: "ui--auto-submit#submit" } %>
     </div>
     <div>
@@ -40,6 +41,30 @@
                      Monitoring::CheckTypes::ALL.map { |type| [ t(type.label_key), type.key ] }, filters[:kind]),
                      class: select_class, data: { action: "ui--auto-submit#submit" } %>
     </div>
+    <%# Spec 025. %>
+    <% if @groups.any? %>
+      <div>
+        <%= label_tag :group_id, t(".toolbar.group_label"), class: "sr-only" %>
+        <%= select_tag :group_id, options_for_select([ [ t(".toolbar.all_groups"), "" ], [ t("dashboard.checks.groups.none"), "none" ] ] +
+                       @groups.map { [ it.name, it.id ] }, filters[:group_id]),
+                       class: select_class, data: { action: "ui--auto-submit#submit" } %>
+      </div>
+    <% end %>
+    <% if @tags.any? %>
+      <div>
+        <%= label_tag :tag_id, t(".toolbar.tag_label"), class: "sr-only" %>
+        <%= select_tag :tag_id, options_for_select([ [ t(".toolbar.all_tags"), "" ] ] + @tags.map { [ it.name, it.id ] }, filters[:tag_id]),
+                       class: select_class, data: { action: "ui--auto-submit#submit" } %>
+      </div>
+    <% end %>
+    <% if @groups.any? %>
+      <div>
+        <%= label_tag :group_by, t(".toolbar.group_by_label"), class: "sr-only" %>
+        <%= select_tag :group_by, options_for_select([ [ t(".toolbar.group_by.none"), "" ], [ t(".toolbar.group_by.group"), "group" ] ],
+                                                     params[:group_by].presence_in(%w[group])),
+                       class: select_class, data: { action: "ui--auto-submit#submit" } %>
+      </div>
+    <% end %>
     <div>
       <%= label_tag :sort, t(".toolbar.sort_label"), class: "sr-only" %>
       <%= select_tag :sort, options_for_select(Checks::FilterQuery::SORTS.map { |sort| [ t(".toolbar.sorts.#{sort}"), sort ] },
@@ -51,11 +76,14 @@
   <%= turbo_frame_tag "checks_list", data: { turbo_action: "advance" } do %>
     <% if @filter.filtered? %>
       <div class="mt-3">
-        <%= link_to t(".toolbar.clear"), checks_path(sort: (filters[:sort] unless filters[:sort] == "name")),
+        <%= link_to t(".toolbar.clear"), checks_path(sort: (filters[:sort] unless filters[:sort] == "name"), group_by: params[:group_by].presence_in(%w[group])),
                     class: Ui::ButtonComponent.classes(variant: :ghost, size: :sm), data: { turbo_frame: "_top" } %>
       </div>
     <% end %>
 
+    <% if @too_many_to_group %>
+      <p class="mt-3 text-sm text-warn" data-testid="too-many-to-group"><%= t(".too_many_to_group") %></p>
+    <% end %>
     <div class="mt-4 space-y-4" data-controller="checks--bulk-select">
       <% if @checks.empty? %>
         <%= render Ui::EmptyStateComponent.new(title: t(".no_results_title"), body: t(".no_results_body"), icon: "magnifying-glass") do |empty| %>
@@ -69,15 +97,23 @@
           <input type="checkbox" class="<%= UiFormBuilder::CHECK_BOX %>" aria-label="<%= t(".bulk.select_all") %>"
                  data-checks--bulk-select-target="all" data-action="checks--bulk-select#toggleAll">
         <% end %>
-        <%= render Ui::TableComponent.new(columns: [ select_all, t(".columns.status"), t(".columns.name"), t(".columns.type"),
-                                                     t(".columns.uptime"), t(".columns.response"), t(".columns.interval"),
-                                                     t(".columns.last_checked"), tag.span(t(".columns.actions"), class: "sr-only") ]) do %>
-          <%= render partial: "check", collection: @checks, locals: { uptimes: @uptimes, return_to: request.fullpath } %>
-        <% end %>
+        <% columns = [ select_all, t(".columns.status"), t(".columns.name"), t(".columns.type"),
+                       t(".columns.uptime"), t(".columns.response"), t(".columns.interval"),
+                       t(".columns.last_checked"), tag.span(t(".columns.actions"), class: "sr-only") ] %>
+        <div data-controller="checks--group-toggle">
+          <%= render Ui::TableComponent.new(columns: columns) do %>
+            <% if @grouped %>
+              <%= render Checks::GroupedListComponent.new(checks: @checks, groups: @groups, uptimes: @uptimes,
+                                                          return_to: request.fullpath, columns: columns.size) %>
+            <% else %>
+              <%= render partial: "check", collection: @checks, locals: { uptimes: @uptimes, return_to: request.fullpath } %>
+            <% end %>
+          <% end %>
+        </div>
 
-        <%= render Ui::PaginationComponent.new(pagy: @pagy) %>
+        <%= render Ui::PaginationComponent.new(pagy: @pagy) if @pagy %>
 
-        <%= render "bulk_bar", return_to: request.fullpath %>
+        <%= render "bulk_bar", return_to: request.fullpath, groups: @groups %>
       <% end %>
     </div>
   <% end %>

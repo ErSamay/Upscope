@@ -1,0 +1,8 @@
+<%# Answer to the monitor form's "New group" modal (spec 025). %>
+<% if @group.persisted? %>
+  <%= turbo_stream.replace "check-group-field", partial: "dashboard/checks/group_field",
+                                                locals: { groups: Current.account.check_groups.ordered.to_a, selected_id: @group.id } %>
+  <%= turbo_stream.replace "new-group-form", partial: "dashboard/checks/groups/modal_form", locals: { group: CheckGroup.new } %>
+<% else %>
+  <%= turbo_stream.replace "new-group-form", partial: "dashboard/checks/groups/modal_form", locals: { group: @group } %>
+<% end %>

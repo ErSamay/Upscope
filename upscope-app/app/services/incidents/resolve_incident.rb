@@ -2,7 +2,7 @@ module Incidents
   # Closes the open incident of a check and adds the "resolved" event (spec 006).
   # Returns nil when there is no open incident, so it is safe to repeat.
   class ResolveIncident
-    RESOLUTIONS = %w[recovered paused].freeze
+    RESOLUTIONS = %w[recovered paused maintenance].freeze
 
     def initialize(check_id:, at:, resolution:)
       raise ArgumentError, "Unknown resolution: #{resolution}" unless RESOLUTIONS.include?(resolution.to_s)

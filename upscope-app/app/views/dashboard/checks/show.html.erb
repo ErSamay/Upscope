@@ -27,6 +27,7 @@
 <% end %>
 <%# Live: the page morphs on each refresh, so scroll stays (spec 008). %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= render "dashboard/checks/maintenance_banner", check: @check if @check.maintenance? %>
 
 <div class="space-y-6" data-controller="ui--auto-refresh" data-ui--auto-refresh-interval-value="60">
   <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-fg-muted">

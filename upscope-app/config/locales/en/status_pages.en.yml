@@ -1,0 +1,276 @@
+# Copy for status pages (specs 021, 022 and 023).
+en:
+  status_pages:
+    domain:
+      no_record: No CNAME, A or AAAA record found
+  activerecord:
+    attributes:
+      status_page:
+        name: Name
+        slug: Page address
+        status_page_checks: Monitors
+        logo: Logo
+        accent_color: Accent color
+        homepage_url: Homepage link
+        footer_text: Footer text
+        custom_domain: Domain
+        password: Password
+        subscriber_delay_minutes: Notification delay
+      status_page_subscriber:
+        email: Email
+    errors:
+      models:
+        status_page:
+          attributes:
+            slug:
+              slug_format: can use only lowercase letters, numbers and dashes, and cannot start or end with a dash
+              reserved: is reserved
+            status_page_checks:
+              too_many: can have at most %{count} monitors
+              foreign_check: must belong to your account
+            accent_color:
+              hex_color: "must be a hex color like #5b5bf0"
+            homepage_url:
+              http_url: must start with http:// or https://
+            logo:
+              logo_type: must be a PNG, JPEG or WebP image
+              logo_size: must be %{size} or smaller
+            custom_domain:
+              host_format: is not a valid domain name
+              apex: Use a subdomain like status.acme.com
+              own_domain: cannot be an Upscope domain
+  dashboard:
+    errors:
+      rate_limited: Too many attempts. Please wait a minute and try again.
+    nav:
+      status_pages: Status pages
+    status_pages:
+      index:
+        title: Status pages
+        new: New status page
+        empty:
+          title: Show your users what is up
+          body: A public page with the status and uptime of the monitors you choose.
+        columns:
+          name: Name
+          link: Public link
+          monitors: Monitors
+          created: Created
+      page:
+        menu: Actions for %{name}
+        view: View page
+        edit: Edit
+        delete: Delete status page
+        delete_confirm: Delete "%{name}"? Its public link stops working at once.
+        delete_button: Delete
+        cancel: Cancel
+      new:
+        title: New status page
+      edit:
+        title: Edit %{name}
+        view: View page
+        tabs:
+          label: Status page sections
+          monitors: Monitors
+          settings: Settings
+      settings:
+        subscribers: Subscribers
+        subscriptions_enabled: Allow visitors to subscribe by email
+        subscriber_delay: Notify subscribers after
+        subscriber_delay_hint: Outages shorter than this send no email.
+        delays:
+          zero: Right away
+          one: 1 minute
+          other: "%{count} minutes"
+        subscriber_count:
+          zero: No confirmed subscribers yet
+          one: 1 confirmed subscriber
+          other: "%{count} confirmed subscribers"
+        view_subscribers: View subscribers
+        branding: Branding
+        logo: Logo
+        logo_hint: PNG, JPEG or WebP, up to 300 KB. Shown up to 400 by 100 pixels.
+        remove_logo: Remove logo
+        accent_color: Accent color
+        theme: Theme
+        themes:
+          light: Light
+          dark: Dark
+          system: Follow the visitor's system
+        homepage_url: Homepage link
+        homepage_url_hint: Shown as "Back to acme.com" at the top of the page.
+        footer_text: Footer text
+        show_branding: Show "Powered by Upscope"
+        layout: Layout
+        density: Density
+        density_options:
+          wide: Wide
+          compact: Compact
+        alignment: Alignment
+        alignment_options:
+          left: Logo on left
+          center: Logo on center
+        custom_domain: Custom domain
+        domain: Domain
+        domain_hint: A subdomain you own, like status.acme.com. Leave empty to use only the Upscope address.
+        domain_states:
+          none: Not set
+          pending: Waiting for DNS
+          verified: Verified
+          failed: Not verified
+        dns_help: "Add this DNS record at your DNS provider:"
+        verified_help: Verified. HTTPS will be ready within a minute of the first visit.
+        failed_help: We could not verify the DNS record. Fix it and click Check now.
+        target_missing: "(STATUS_CNAME_TARGET is not set on this server)"
+        copy: Copy
+        copied: Copied
+        check_now: Check now
+        last_check: "Last checked %{time}. DNS returned: %{answer}"
+        access: Access and search engines
+        password_enabled: Password protect
+        password: Password
+        password_hint: At least 8 characters.
+        password_keep: Leave blank to keep the current password. A new password signs every visitor out.
+        search_indexing: Allow search engines to index this page
+        search_indexing_hint: Password protected pages are never indexed.
+      create:
+        success: Status page created.
+      update:
+        success: Status page saved.
+      destroy:
+        success: Status page deleted.
+      domain_verifications:
+        create:
+          verified: Domain verified.
+          pending: The DNS record is not there yet. We check again every 10 minutes.
+      form:
+        details: Page
+        name: Name
+        slug: Page address
+        slug_hint: 3 to 50 lowercase letters, numbers and dashes.
+        monitors: Monitors
+        no_monitors: No monitors yet. Search below to add some.
+        add_monitors: Add monitors
+        search_placeholder: Search monitors by name or URL
+        display_name: Display name
+        move_up: Move up
+        move_down: Move down
+        remove: Remove
+        display: Display
+        show_uptime: Show uptime percentages
+        show_incidents: Show recent incidents
+        create: Create status page
+        save: Save changes
+        cancel: Cancel
+      monitor_searches:
+        show:
+          empty: No monitors found.
+          add: Add
+          add_named: Add %{name}
+      subscribers:
+        index:
+          title: Subscribers of %{name}
+          back: Back to settings
+          confirmed:
+            zero: No confirmed subscribers
+            one: 1 confirmed subscriber
+            other: "%{count} confirmed subscribers"
+          search_label: Search by email
+          search_placeholder: Search by email
+          search: Search
+          empty:
+            title: No subscribers yet
+            search: No subscriber matches this search
+            body: Visitors subscribe with the "Subscribe to updates" button on the public page.
+          columns:
+            email: Email
+            status: Status
+            subscribed: Subscribed
+          states:
+            confirmed: Confirmed
+            pending: Pending
+            unsubscribed: Unsubscribed
+          remove: Remove
+          remove_named: Remove %{email}
+          remove_confirm: Remove %{email}? They will get no more emails from this page.
+        destroy:
+          success: Subscriber removed.
+  public:
+    status_pages:
+      show:
+        title: "%{name} status"
+        services: Services
+        overall:
+          none: No services to show
+          operational: All systems operational
+          partial: Partial outage
+          major: Major outage
+          maintenance: Under maintenance
+        statuses:
+          operational: Operational
+          down: Down
+          degraded: Degraded
+          paused: Paused
+          maintenance: Maintenance
+        days_ago: "%{count} days ago"
+        today: Today
+        scheduled_maintenance: Scheduled maintenance
+        maintenance_to: to
+        past_incidents: Past incidents
+        no_incidents: No incidents in the last %{count} days.
+        incident_resolved: "%{name}: down for %{duration}"
+        incident_ongoing: "%{name}: ongoing since %{time}"
+        last_updated: Last updated %{time}
+        powered_by: Powered by Upscope
+        back_to: Back to %{host}
+        more_incidents:
+          one: Show 1 more incident
+          other: Show %{count} more incidents
+      password:
+        label: Password
+        submit: View status
+        wrong: Wrong password.
+        too_many: Too many attempts. Please wait a few minutes and try again.
+      subscribe:
+        open: Subscribe to updates
+        email: Email
+        submit: Subscribe
+        hint: We email you when a service goes down and when it is back. Unsubscribe any time.
+        notices:
+          check_inbox: Check your inbox to confirm.
+          subscribed: You are subscribed.
+          invalid_email: Please enter a valid email address.
+          too_many: Too many attempts. Please try again later.
+      not_found:
+        title: Page not found
+        body: This status page does not exist or has moved.
+    subscription_confirmations:
+      expired:
+        body: This link expired. Subscribe again.
+        subscribe_again: Go to the status page
+    subscription_cancellations:
+      new:
+        body: Stop emails about %{page} status to %{email}?
+        submit: Unsubscribe
+      done:
+        body: You are unsubscribed. You will get no more emails about %{page} status.
+  subscriber_mailer:
+    started: Started
+    resolved: Resolved
+    view_page: View status page
+    footer: You get this because you subscribed to %{page} status.
+    unsubscribe: Unsubscribe
+    confirmation:
+      subject: Confirm your subscription to %{page} status
+      intro: Confirm that you want emails when services on the %{page} status page go down and come back.
+      confirm: Confirm subscription
+      ignore: If you did not ask for this, ignore this email. You will get nothing more.
+    down:
+      subject: "%{service} is down · %{page} status"
+      intro: "%{service} is down. We are looking into it."
+    grouped_down:
+      subject: "%{count} services are down · %{page} status"
+      intro: "%{count} services are down:"
+    up:
+      subject: "%{service} is back up · %{page} status"
+      intro: "%{service} is back up."

@@ -1,0 +1,6 @@
+<%# Tabs between the monitors list and its groups and tags pages (spec 025). Locals: active %>
+<%= render Ui::TabsComponent.new(label: t("dashboard.checks.management.label")) do |tabs| %>
+  <% tabs.with_tab(label: t("dashboard.checks.management.monitors"), href: checks_path, active: active == :monitors) %>
+  <% tabs.with_tab(label: t("dashboard.checks.management.groups"), href: checks_groups_path, active: active == :groups) %>
+  <% tabs.with_tab(label: t("dashboard.checks.management.tags"), href: checks_tags_path, active: active == :tags) %>
+<% end %>

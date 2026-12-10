@@ -1,0 +1,20 @@
+<%# Picker results (spec 021). Each Add button carries the monitor's id and name for the row template. %>
+<%= turbo_frame_tag "monitor-search-results" do %>
+  <% if @checks.empty? %>
+    <p class="py-2 text-sm text-fg-muted"><%= t(".empty") %></p>
+  <% else %>
+    <ul class="divide-y divide-line rounded-lg border border-line" data-testid="monitor-results">
+      <% @checks.each do |check| %>
+        <li class="flex items-center justify-between gap-3 px-3 py-2">
+          <span class="min-w-0">
+            <span class="block truncate text-sm text-fg"><%= check.name %></span>
+            <span class="block truncate text-xs text-fg-muted"><%= check.display_target %></span>
+          </span>
+          <button type="button" class="<%= Ui::ButtonComponent.classes(variant: :secondary, size: :sm) %>"
+                  data-action="status-pages--monitor-picker#add" data-check-id="<%= check.id %>" data-check-name="<%= check.name %>"
+                  aria-label="<%= t(".add_named", name: check.name) %>"><%= t(".add") %></button>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 4 |
 | **Depends on** | 022 |
 | **Domain** | StatusPages |
@@ -220,10 +220,10 @@ The controller rate limits `create` to 5 per hour per IP and 20 per hour per pag
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] In development, subscribing and confirming works through `/letter_opener`, and an outage longer than the delay sends one down and one up email.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] In development, subscribing and confirming works through `/letter_opener`, and an outage longer than the delay sends one down and one up email.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -240,4 +240,17 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200608` (page columns), `200609` (subscribers), `200610` (notifications).
+- The subscribe form, the notice and the unsubscribe pages use no session: the form posts without a forgery token
+  (as the password form of 022), and answers with a redirect to the page plus `?notice=...` (a fixed list of keys).
+  The form and notice sit outside the page's fragment cache.
+- Subscribing on a protected page needs the access cookie; otherwise, and when subscriptions are off, it is 404.
+- Grouping: a down job also takes the page's unsent down rows whose incidents are still open and started within
+  1 minute after its own (`GROUP_WINDOW`), locked with `SKIP LOCKED`, and sends one grouped email.
+- "Up only after down" is checked per page (the up row exists only if the down went out) and per person (only people
+  confirmed before the down was sent get the up).
+- A paused check's incident also schedules the up (`Monitoring::PauseCheck`), since the rule is "any resolution".
+- A down row is not sent when the monitor has left the page meanwhile.
+- The confirmation link redirects to a path on the same host, or to the verified custom domain.
+- Mail jobs check again that the subscriber is still confirmed, so an unsubscribe between queueing and sending wins.
+- Sending limits: each email is one job on the `default` queue. Check the SMTP provider's rate limit at deploy time.

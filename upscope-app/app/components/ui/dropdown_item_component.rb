@@ -10,8 +10,10 @@ module Ui
     }.freeze
 
     # params: extra form params for a button_to item. data: data attributes, for example to open a modal.
-    def initialize(label:, href: nil, method: nil, tone: :default, icon: nil, params: {}, data: {})
+    # new_tab: opens a link in a new tab (spec 021, public status pages).
+    def initialize(label:, href: nil, method: nil, tone: :default, icon: nil, params: {}, data: {}, new_tab: false)
       @label = label
+      @new_tab = new_tab
       @params = params
       @data = data
       @href = href
@@ -25,7 +27,8 @@ module Ui
         button_to(@href, method: @method, params: @params, class: classes, role: "menuitem", tabindex: "-1",
                          data: @data, form: { class: "contents" }) { inner }
       elsif @href
-        link_to(inner, @href, class: classes, role: "menuitem", tabindex: "-1", data: @data)
+        link_to(inner, @href, class: classes, role: "menuitem", tabindex: "-1", data: @data,
+                              **(@new_tab ? { target: "_blank", rel: "noopener" } : {}))
       else
         tag.button(inner, type: "button", class: classes, role: "menuitem", tabindex: "-1", data: @data)
       end

@@ -23,6 +23,12 @@ module UpscopeApp
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # Files are served through the app (spec 022), so status page logos work on custom domains.
+    config.active_storage.resolve_model_to_route = :rails_storage_proxy
+
+    # Our own host names (spec 022). Requests to them never look up custom status page domains.
+    config.x.app_hosts = %w[localhost 127.0.0.1]
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

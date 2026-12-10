@@ -1,0 +1,109 @@
+# Copy for maintenance windows (spec 024).
+en:
+  activerecord:
+    attributes:
+      maintenance_window:
+        name: Name
+        kind: Repeat
+        starts_on: Start date
+        start_time: Start time
+        duration_minutes: Duration
+        weekdays: Days of the week
+        day_of_month: Day of the month
+        ends_on: End date
+        time_zone: Time zone
+        maintenance_window_checks: Monitors
+    errors:
+      models:
+        maintenance_window:
+          attributes:
+            weekdays:
+              blank: need at least one day
+            ends_on:
+              before_start: must be on or after the start date
+            maintenance_window_checks:
+              blank: need at least one monitor, or turn on All monitors
+              foreign_check: must belong to your account
+  maintenance:
+    summary:
+      line: "%{when}, %{time} for %{length}, %{zone}"
+      once: Once on %{date}
+      daily: Every day
+      weekly: Every %{days}
+      monthly: Monthly on day %{day}
+    next:
+      active: Active now until %{time}
+      scheduled: "Next: %{start} to %{end}"
+      ended: Ended
+  checks:
+    maintenance_banner:
+      text: In maintenance window "%{name}" until %{time}
+      text_no_window: In maintenance
+      view: View window
+  dashboard:
+    nav:
+      maintenance: Maintenance
+    maintenance_windows:
+      index:
+        title: Maintenance
+        new: New maintenance window
+        empty:
+          title: Plan downtime without false alarms
+          body: During a window, its monitors are not checked, raise no alerts and their time is left out of uptime.
+        columns:
+          name: Name
+          schedule: Schedule
+          monitors: Monitors
+          next: Next
+          state: State
+      window:
+        all: All
+        states:
+          active: Active now
+          scheduled: Scheduled
+          disabled: Disabled
+          ended: Ended
+        menu: Actions for %{name}
+        edit: Edit
+        delete: Delete maintenance window
+        delete_confirm: Delete "%{name}"? Monitors in it now go back to being checked.
+        delete_button: Delete
+        cancel: Cancel
+      new:
+        title: New maintenance window
+      edit:
+        title: Edit %{name}
+      create:
+        success: Maintenance window saved.
+      update:
+        success: Maintenance window saved.
+      destroy:
+        success: Maintenance window deleted.
+      form:
+        details: Details
+        name: Name
+        name_placeholder: Database upgrade
+        kind: Repeat
+        kinds:
+          once: Once
+          daily: Daily
+          weekly: Weekly
+          monthly: Monthly
+        starts_on: Start date
+        start_time: Start time
+        duration: Duration (minutes)
+        duration_hint: 5 to 1440 minutes, or up to 7 days for a one-time window.
+        weekdays: Days of the week
+        day_of_month: Day of the month
+        day_of_month_hint: A month without this day uses its last day.
+        ends_on: End date (optional)
+        ends_on_hint: The last day the window can start.
+        time_zone: Time zone
+        enabled: Enabled
+        monitors: Monitors
+        applies_to_all: All monitors, including new ones
+        no_monitors: No monitors chosen yet.
+        add_monitors: Add monitors
+        remove: Remove
+        save: Save window
+        cancel: Cancel

@@ -1,0 +1,21 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :maintenance %>
+<% if @windows.any? %>
+  <% content_for :page_actions do %>
+    <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_maintenance_window_path, icon: "plus") %>
+  <% end %>
+<% end %>
+
+<% if @windows.empty? %>
+  <%= render Ui::EmptyStateComponent.new(title: t(".empty.title"), body: t(".empty.body"), icon: "wrench-screwdriver") do |empty| %>
+    <% empty.with_actions do %>
+      <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_maintenance_window_path, icon: "plus") %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render Ui::TableComponent.new(columns: [ t(".columns.name"), t(".columns.schedule"), t(".columns.monitors"),
+                                               t(".columns.next"), t(".columns.state"), "" ]) do %>
+    <%= render partial: "dashboard/maintenance_windows/window", collection: @windows, locals: { counts: @counts } %>
+  <% end %>
+<% end %>

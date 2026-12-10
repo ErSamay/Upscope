@@ -1,0 +1,4 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :status_pages %>
+<%= render "dashboard/status_pages/form", page: @page %>

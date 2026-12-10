@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 4 |
 | **Depends on** | 020 |
 | **Domain** | StatusPages |
@@ -231,12 +231,12 @@ Queries: page and its rows with checks (2), bulk daily uptime for 90 days (2), p
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] A status page built in development shows real statuses and bars at `/status/<slug>`.
-- [ ] Public HTML never contains a target, IP or error message (test).
-- [ ] The public page renders with a fixed number of queries and is cached for 30 seconds.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] A status page built in development shows real statuses and bars at `/status/<slug>`.
+- [x] Public HTML never contains a target, IP or error message (test).
+- [x] The public page renders with a fixed number of queries and is cached for 30 seconds.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -252,4 +252,14 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200601` (`status_pages`, unique index on `lower(slug)`) and `20261210200602` (`status_page_checks`).
+- The picker sets the results frame's `src` itself (300 ms debounce) instead of `ui--auto-submit`: a search form cannot
+  sit inside the builder form. New rows are filled through DOM properties, never HTML strings, so names stay text.
+- `Checks::BulkDailyUptimeQuery` reuses `Monitoring::BulkUptime` (2 queries). The 90-day percent is the calculator's
+  percent over the whole window, which is the monitored-time weighted value.
+- `StatusPages::PublicView` runs 5 queries after the page is loaded: rows, their checks, incidents, pauses, past incidents.
+- `cache_version_for_public` also includes the row count, so removing a monitor rebuilds the page at once.
+- `StatusPages::ServiceStatus` already maps `maintenance` to "Under maintenance" for spec 024.
+- The public layout loads the normal import map; only controllers named on the page (`ui--auto-refresh`) run.
+- `Ui::DropdownItemComponent` gained `new_tab:` for "View page".
+- A shared `count_queries` helper lives in `spec/support/query_counter.rb`.

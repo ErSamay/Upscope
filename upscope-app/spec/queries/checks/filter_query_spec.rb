@@ -66,4 +66,21 @@ RSpec.describe Checks::FilterQuery do
     expect(described_class.new(account.checks, ActionController::Parameters.new(sort: "status"))).not_to be_filtered
     expect(described_class.new(account.checks, ActionController::Parameters.new(q: "x"))).to be_filtered
   end
+
+  describe "group and tag filters (spec 025)" do
+    let(:account) { create(:account) }
+
+    it "filters by group, ungrouped, and tag" do
+      group = create(:check_group, account: account)
+      grouped = create(:check, account: account, check_group: group, name: "a")
+      loose = create(:check, account: account, name: "b", tag_names: "eu")
+      tag = account.tags.find_by!(name: "eu")
+
+      expect(described_class.new(account.checks, group_id: group.id.to_s).call).to eq([ grouped ])
+      expect(described_class.new(account.checks, group_id: "none").call).to eq([ loose ])
+      expect(described_class.new(account.checks, tag_id: tag.id.to_s).call).to eq([ loose ])
+      expect(described_class.new(account.checks, group_id: "junk").call).to contain_exactly(grouped, loose)
+      expect(described_class.new(account.checks, tag_id: tag.id.to_s)).to be_filtered
+    end
+  end
 end

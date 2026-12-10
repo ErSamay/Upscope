@@ -1,0 +1,27 @@
+<%# One selected monitor in the builder (spec 021). Also the <template> for new rows, with index "NEW_INDEX".
+    Locals: f, row, index %>
+<% prefix = "status_page[status_page_checks_attributes][#{index}]" %>
+<% removed = row.marked_for_destruction? %>
+<li class="flex items-center gap-3 px-3 py-2 <%= "hidden" if removed %>" data-status-pages--monitor-picker-target="row" data-check-id="<%= row.check_id %>"
+    <%= "data-removed" if removed %>>
+  <% if row.persisted? %><input type="hidden" name="<%= prefix %>[id]" value="<%= row.id %>"><% end %>
+  <input type="hidden" name="<%= prefix %>[check_id]" value="<%= row.check_id %>" data-field="check_id">
+  <input type="hidden" name="<%= prefix %>[position]" value="<%= row.position %>" data-field="position">
+  <input type="hidden" name="<%= prefix %>[_destroy]" value="<%= removed ? "1" : "0" %>" data-field="destroy">
+  <span class="w-40 shrink-0 truncate text-sm text-fg" data-field="name"><%= row.check&.name %></span>
+  <input type="text" name="<%= prefix %>[display_name]" value="<%= row.display_name %>" maxlength="100"
+         placeholder="<%= row.check&.name %>" aria-label="<%= t("dashboard.status_pages.form.display_name") %>"
+         class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %> py-1.5" data-field="display_name">
+  <div class="flex shrink-0 items-center gap-1">
+    <button type="button" class="rounded p-1 text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            data-action="status-pages--monitor-picker#up" aria-label="<%= t("dashboard.status_pages.form.move_up") %>">
+      <%= render Ui::IconComponent.new(name: "arrow-up", size: 16) %>
+    </button>
+    <button type="button" class="rounded p-1 text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            data-action="status-pages--monitor-picker#down" aria-label="<%= t("dashboard.status_pages.form.move_down") %>">
+      <%= render Ui::IconComponent.new(name: "arrow-down", size: 16) %>
+    </button>
+    <button type="button" class="rounded px-2 py-1 text-sm text-fg-muted hover:text-down focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            data-action="status-pages--monitor-picker#remove"><%= t("dashboard.status_pages.form.remove") %></button>
+  </div>
+</li>

@@ -1,0 +1,18 @@
+<%# Spec 024: a check in a maintenance window says which, and until when. Locals: check %>
+<% period = check.maintenances.open.includes(:maintenance_window).first %>
+<% window = period&.maintenance_window %>
+<% range = window&.schedule&.occurrence_at(Time.current) %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-info/30 bg-info/10 px-4 py-3 text-sm text-info"
+     role="status" data-testid="maintenance-banner">
+  <span class="flex items-center gap-2">
+    <%= render Ui::IconComponent.new(name: "wrench-screwdriver", size: 16) %>
+    <% if window && range %>
+      <%= t("checks.maintenance_banner.text", name: window.name, time: l(range.end.in_time_zone, format: :alert)) %>
+    <% else %>
+      <%= t("checks.maintenance_banner.text_no_window") %>
+    <% end %>
+  </span>
+  <% if window %>
+    <%= link_to t("checks.maintenance_banner.view"), edit_maintenance_window_path(window), class: "font-medium hover:underline" %>
+  <% end %>
+</div>

@@ -1,19 +1,20 @@
 module Monitoring
   # The only place where uptime is computed (spec 000 section 8, spec 008).
   # Downtime is the time covered by incidents. Ranges are clipped to the check's life: from created_at to now.
-  # Paused time is not monitored time (spec 009). Pass incidents: and pauses: to skip the queries (BulkUptime).
+  # Paused time (spec 009) and maintenance (spec 024) are not monitored time. Pass incidents: and excluded: to skip
+  # the queries (BulkUptime).
   #
   #   calc = Monitoring::UptimeCalculator.new(check, now: Time.current)
   #   calc.percent(1.day.ago...Time.current)  # Float 0..100, or nil
   #   calc.percents([ range_a, range_b ])     # one incident query for all ranges
   class UptimeCalculator
-    def initialize(check, now: Time.current, incidents: nil, pauses: nil)
+    def initialize(check, now: Time.current, incidents: nil, excluded: nil)
       @check = check
       @now = now
       @loaded_range = nil
-      @preloaded = !incidents.nil? || !pauses.nil?
+      @preloaded = !incidents.nil? || !excluded.nil?
       @incidents = incidents || []
-      @pauses = pauses || []
+      @excluded = excluded || []
     end
 
     def percent(range)
@@ -74,13 +75,12 @@ module Monitoring
       [ incident.started_at, incident.resolved_at || @now ]
     end
 
-    # Time that does not count as monitored, as a list of intervals: paused time (spec 009).
-    # Spec 024 adds maintenance windows.
+    # Time that does not count as monitored, as a list of intervals: paused time (spec 009) and maintenance (spec 024).
     def exclusions(start, finish)
-      @pauses.filter_map { |pause| Intervals.overlap([ pause.started_at, pause.ended_at || @now ], [ start, finish ]) }
+      @excluded.filter_map { |period| Intervals.overlap([ period.started_at, period.ended_at || @now ], [ start, finish ]) }
     end
 
-    # One query each for incidents and pauses, for the widest range asked so far. Asking for a wider range
+    # One query each for incidents and excluded periods, for the widest range asked so far. Asking for a wider range
     # later loads again. Preloaded lists (BulkUptime) are used as they are.
     def load_incidents(ranges)
       return if @preloaded
@@ -91,7 +91,7 @@ module Monitoring
 
       @loaded_range = [ start, @loaded_range&.begin ].compact.min...[ finish, @loaded_range&.end ].compact.max
       @incidents = @check.incidents.overlapping(@loaded_range).to_a
-      @pauses = @check.pauses.overlapping(@loaded_range).to_a
+      @excluded = Checks::ExcludedPeriodsQuery.new([ @check.id ], @loaded_range).call.fetch(@check.id, [])
     end
   end
 end

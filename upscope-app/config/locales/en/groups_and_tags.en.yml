@@ -1,0 +1,133 @@
+# Copy for monitor groups and tags (spec 025).
+en:
+  activerecord:
+    attributes:
+      check:
+        check_group: Group
+        tag_names: Tags
+      check_group:
+        name: Name
+        position: Position
+      tag:
+        name: Name
+        color: Color
+    errors:
+      models:
+        check:
+          attributes:
+            tag_names:
+              too_many: can have at most %{count} tags
+              invalid_name: "can use only letters, numbers, spaces, dots, dashes and underscores, up to 30 characters (%{name})"
+        tag:
+          attributes:
+            name:
+              taken: already exists
+              invalid: can use only letters, numbers, spaces, dots, dashes and underscores
+        check_group:
+          attributes:
+            name:
+              taken: already exists
+  dashboard:
+    status_pages:
+      settings:
+        show_groups: Show monitor groups
+        show_groups_hint: Services appear in sections by their monitor group.
+    checks:
+      groups:
+        none: No group
+        index:
+          title: Monitor groups
+          new_label: New group
+          new_placeholder: Production API
+          create: Add group
+          empty:
+            title: No groups yet
+            body: Groups work like folders. Each monitor can be in one.
+          columns:
+            name: Name and position
+            position: ""
+            monitors: Monitors
+          rename_label: Name of %{name}
+          position_label: Position of %{name}
+          save: Save
+          delete: Delete
+          delete_named: Delete %{name}
+          delete_confirm: Delete the group "%{name}"? Its monitors stay, without a group.
+        create:
+          success: Group added.
+        update:
+          success: Group saved.
+        destroy:
+          success: Group deleted. Its monitors have no group now.
+      tags:
+        index:
+          title: Monitor tags
+          empty:
+            title: No tags yet
+            body: Add tags on the monitor form, or to many monitors at once from the list.
+          columns:
+            tag: Tag
+            edit: Name and color
+            monitors: Monitors
+          rename_label: Name of %{name}
+          color_label: Color of %{name}
+          colors:
+            gray: Gray
+            red: Red
+            amber: Amber
+            green: Green
+            blue: Blue
+            indigo: Indigo
+            pink: Pink
+          save: Save
+          delete: Delete
+          delete_named: Delete %{name}
+          delete_confirm: Delete the tag "%{name}" from every monitor?
+        update:
+          success: Tag saved.
+        destroy:
+          success: Tag deleted.
+      management:
+        label: Monitor pages
+        monitors: Monitors
+        groups: Groups
+        tags: Tags
+      bulk_groupings:
+        create:
+          success:
+            one: 1 monitor moved to %{group}.
+            other: "%{count} monitors moved to %{group}."
+      bulk_taggings:
+        create:
+          success:
+            zero: No monitor got the tag %{tag} (they have it already, or have 10 tags).
+            one: 1 monitor got the tag %{tag}.
+            other: "%{count} monitors got the tag %{tag}."
+          invalid: "Tag %{error}"
+      form:
+        group: Group
+        new_group: New group...
+        new_group_title: New group
+        new_group_name: Group name
+        create_group: Add group
+        tags: Tags
+        tags_placeholder: Type and press Enter
+        tags_hint: Up to %{count} tags. Comma or Enter adds one.
+        remove_tag: Remove %{name}
+      index:
+        too_many_to_group: Too many monitors to group. Use filters.
+        toolbar:
+          group_label: Group
+          all_groups: All groups
+          tag_label: Tag
+          all_tags: All tags
+          group_by_label: Group by
+          group_by:
+            none: Flat list
+            group: Grouped
+        bulk:
+          group_label: Group to move to
+          move: Move to group
+          tag_label: Tag to add
+          tag_placeholder: Tag
+          add_tag: Add tag

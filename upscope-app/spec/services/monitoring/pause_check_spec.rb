@@ -31,6 +31,16 @@ RSpec.describe Monitoring::PauseCheck do
     described_class.new(check).call
   end
 
+  it "ends the maintenance period of a check in maintenance (spec 024)" do
+    check = create(:check, status: "maintenance")
+    period = create(:check_maintenance, check: check)
+
+    described_class.new(check).call
+
+    expect(check.reload.status).to eq("paused")
+    expect(period.reload.ended_at).to be_present
+  end
+
   it "is safe to repeat" do
     described_class.new(check).call
 

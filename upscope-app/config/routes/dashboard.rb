@@ -17,12 +17,28 @@ scope module: :dashboard do
   namespace :checks, path: "monitors" do
     resource :bulk_pause, only: %i[create destroy]
     resource :bulk_deletion, only: :create
+    # Spec 025.
+    resources :groups, only: %i[index create update destroy]
+    resources :tags, only: %i[index update destroy]
+    resource :bulk_grouping, only: :create
+    resource :bulk_tagging, only: :create
   end
   resources :checks, path: "monitors" do
     resource :pause, only: %i[create destroy], module: :checks
     resource :heartbeat_token, only: :create, module: :checks
   end
   resources :incidents, only: %i[index show]
+
+  # Status pages (spec 021). The namespace first, so monitor_search is not read as an id.
+  namespace :status_pages do
+    resource :monitor_search, only: :show
+  end
+  # Spec 024.
+  resources :maintenance_windows, path: "maintenance", except: :show
+  resources :status_pages, except: :show do
+    resource :domain_verification, only: :create, module: :status_pages
+    resources :subscribers, only: %i[index destroy], module: :status_pages
+  end
 
   # Integrations & API (spec 017). Storm protection (spec 020) first, so it is not read as a channel id.
   resource :storm_protection, only: :update, path: "integrations/storm_protection"

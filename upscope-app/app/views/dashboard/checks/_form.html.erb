@@ -15,6 +15,14 @@
         </div>
         <%= render "dashboard/checks/target_field", f: f, check: check %>
         <%= f.text_field :name, hint: check.heartbeat? ? t(".name_hint_heartbeat") : t(".name_hint") %>
+        <%# Spec 025. %>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <%= render "dashboard/checks/group_field", groups: Current.account.check_groups.ordered.to_a, selected_id: check.check_group_id %>
+            <% if check.errors[:check_group].any? %><p class="<%= UiFormBuilder::ERROR %>"><%= check.errors.full_messages_for(:check_group).first %></p><% end %>
+          </div>
+          <%= render "dashboard/checks/tag_field", f: f, check: check, tags: Current.account.tags.ordered.to_a %>
+        </div>
         <%# Safe: kind was checked against Monitoring::CheckTypes before this renders. %>
         <%= render "dashboard/checks/settings/#{check.check_type.key}", f: f, check: check %>
       </div>
@@ -110,4 +118,5 @@
       <% end %>
     <% end %>
   <% end %>
+  <%= render "dashboard/checks/new_group_modal" %>
 </div>

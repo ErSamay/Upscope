@@ -1,4 +1,5 @@
-<%# Bulk actions for the selected rows (spec 009). checks--bulk-select copies the ids into each form. Locals: return_to %>
+<%# Bulk actions for the selected rows (spec 009). checks--bulk-select copies the ids into each form.
+    Locals: return_to, and groups for "Move to group" (spec 025). %>
 <div hidden class="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-raised px-4 py-3 shadow-lg"
      data-checks--bulk-select-target="bar" role="region" aria-label="<%= t("dashboard.checks.index.bulk.label") %>">
   <p class="text-sm font-medium text-fg" aria-live="polite">
@@ -11,6 +12,24 @@
         <div data-checks--bulk-select-target="ids"></div>
         <%= submit_tag t("dashboard.checks.index.bulk.#{key}"), name: nil, class: Ui::ButtonComponent.classes(variant: variant, size: :sm) %>
       <% end %>
+    <% end %>
+    <%# Spec 025. %>
+    <% bulk_input = "rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" %>
+    <%= form_with url: checks_bulk_grouping_path, method: :post, class: "flex items-center gap-1", data: { turbo_frame: "_top" } do %>
+      <%= hidden_field_tag :return_to, return_to, id: nil %>
+      <div data-checks--bulk-select-target="ids"></div>
+      <%= label_tag "bulk_check_group_id", t("dashboard.checks.index.bulk.group_label"), class: "sr-only" %>
+      <%= select_tag :check_group_id, options_for_select([ [ t("dashboard.checks.groups.none"), "" ] ] + local_assigns.fetch(:groups, []).map { [ it.name, it.id ] }),
+                     id: "bulk_check_group_id", class: bulk_input %>
+      <%= submit_tag t("dashboard.checks.index.bulk.move"), name: nil, class: Ui::ButtonComponent.classes(variant: :secondary, size: :sm) %>
+    <% end %>
+    <%= form_with url: checks_bulk_tagging_path, method: :post, class: "flex items-center gap-1", data: { turbo_frame: "_top" } do %>
+      <%= hidden_field_tag :return_to, return_to, id: nil %>
+      <div data-checks--bulk-select-target="ids"></div>
+      <%= label_tag "bulk_tag_name", t("dashboard.checks.index.bulk.tag_label"), class: "sr-only" %>
+      <%= text_field_tag :tag_name, nil, id: "bulk_tag_name", maxlength: Tag::NAME_MAX, required: true, autocomplete: "off",
+                         placeholder: t("dashboard.checks.index.bulk.tag_placeholder"), class: "#{bulk_input} w-28" %>
+      <%= submit_tag t("dashboard.checks.index.bulk.add_tag"), name: nil, class: Ui::ButtonComponent.classes(variant: :secondary, size: :sm) %>
     <% end %>
     <%= render Ui::ButtonComponent.new(label: t("dashboard.checks.index.bulk.delete"), variant: :danger, size: :sm,
                                        data: { action: "ui--modal#open", "ui--modal-id-param": "bulk-delete-modal" }) %>

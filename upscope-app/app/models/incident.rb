@@ -41,9 +41,10 @@ class Incident < ApplicationRecord
   belongs_to :alert_storm, optional: true
   has_many :events, class_name: "IncidentEvent", dependent: :delete_all
   has_many :alert_deliveries # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  has_many :status_page_notifications # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
 
   # resolution_recovered?, resolution_paused?. The prefix keeps Incident.paused from reading like a check status.
-  enum :resolution, { recovered: "recovered", paused: "paused" }, prefix: true, validate: { allow_nil: true }
+  enum :resolution, { recovered: "recovered", paused: "paused", maintenance: "maintenance" }, prefix: true, validate: { allow_nil: true }
 
   validates :started_at, :cause_code, presence: true
   validates :resolution, presence: true, if: :resolved_at?

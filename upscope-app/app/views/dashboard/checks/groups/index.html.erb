@@ -1,0 +1,43 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :monitors %>
+<%= render "dashboard/checks/management_tabs", active: :groups %>
+<% field = "#{UiFormBuilder::INPUT} #{UiFormBuilder::INPUT_VALID}" %>
+
+<div class="max-w-3xl space-y-6">
+  <%= form_with model: @new_group, url: checks_groups_path, class: "flex items-end gap-3" do |f| %>
+    <div class="flex-1 space-y-1.5">
+      <%= f.label :name, t(".new_label"), class: UiFormBuilder::LABEL %>
+      <%= f.text_field :name, wrapper: false, maxlength: 100, required: true, placeholder: t(".new_placeholder"), class: field %>
+    </div>
+    <%= f.submit t(".create") %>
+  <% end %>
+
+  <% if @groups.empty? %>
+    <%= render Ui::EmptyStateComponent.new(title: t(".empty.title"), body: t(".empty.body"), icon: "rectangle-stack") %>
+  <% else %>
+    <%= render Ui::TableComponent.new(columns: [ t(".columns.name"), t(".columns.position"), t(".columns.monitors"), "" ]) do |table| %>
+      <% @groups.each do |group| %>
+        <% table.with_row do %>
+          <td class="<%= Ui::TableComponent::CELL %>" colspan="2">
+            <%= form_with model: group, url: checks_group_path(group), method: :patch, class: "flex items-center gap-2", id: "group-form-#{group.id}" do |f| %>
+              <%= f.text_field :name, wrapper: false, maxlength: 100, required: true, class: field, id: "group_name_#{group.id}",
+                                      aria: { label: t(".rename_label", name: group.name) } %>
+              <%= f.number_field :position, wrapper: false, min: 0, max: 10_000, class: "#{field} w-24", id: "group_position_#{group.id}",
+                                            aria: { label: t(".position_label", name: group.name) } %>
+              <%= f.submit t(".save"), variant: :secondary %>
+            <% end %>
+          </td>
+          <td class="<%= Ui::TableComponent::CELL %> text-fg-muted">
+            <%= link_to @counts.fetch(group.id, 0), checks_path(group_id: group.id), class: "hover:underline" %>
+          </td>
+          <td class="<%= Ui::TableComponent::CELL %> text-right">
+            <%= button_to t(".delete"), checks_group_path(group), method: :delete, class: Ui::ButtonComponent.classes(variant: :ghost, size: :sm),
+                          form: { data: { turbo_confirm: t(".delete_confirm", name: group.name) } },
+                          aria: { label: t(".delete_named", name: group.name) } %>
+          </td>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

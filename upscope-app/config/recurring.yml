@@ -23,10 +23,20 @@ shared: &shared
     class: Monitoring::SendExpiryRemindersJob
     queue: maintenance
     schedule: every day at 9am
+  # Spec 022: custom status page domains.
+  verify_status_page_domains:
+    class: StatusPages::VerifyPendingDomainsJob
+    queue: maintenance
+    schedule: every 10 minutes
   # Spec 020: ends quiet alert storms and sends their summaries.
   close_alert_storms:
     class: Alerting::CloseStormsJob
     queue: alerts
+    schedule: every minute
+  # Spec 024: moves monitors in and out of maintenance windows.
+  apply_maintenance_windows:
+    class: Maintenance::ApplyWindowsJob
+    queue: maintenance
     schedule: every minute
   # The scheduler creates many finished jobs
   clear_solid_queue_finished_jobs:

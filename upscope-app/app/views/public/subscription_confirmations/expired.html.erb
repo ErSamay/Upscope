@@ -1,0 +1,6 @@
+<% content_for :title, t("public.status_pages.show.title", name: @page.name) %>
+<div class="mx-auto max-w-sm space-y-4 py-12 text-center">
+  <%= render "public/status_pages/header", page: @page.tap { |page| page.homepage_url = nil } %>
+  <p class="text-fg" data-testid="expired"><%= t(".body") %></p>
+  <%= link_to t(".subscribe_again"), status_page_link(@page), class: "text-sm text-primary hover:underline" %>
+</div>

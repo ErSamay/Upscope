@@ -17,6 +17,15 @@
   <td class="<%= Ui::TableComponent::CELL %> max-w-md">
     <%= link_to check.name, check_path(check), class: "block truncate font-medium text-fg hover:underline", data: { turbo_frame: "_top" } %>
     <span class="block truncate text-xs text-fg-muted" title="<%= check.display_target %>"><%= check.display_target %></span>
+    <%# Spec 025. The list preloads both. %>
+    <% if check.check_group || check.tags.any? %>
+      <span class="mt-1 flex flex-wrap items-center gap-1.5" data-testid="check-labels">
+        <% if check.check_group %><span class="text-xs text-fg-muted"><%= check.check_group.name %></span><% end %>
+        <% check.tags.sort_by(&:name).each do |tag| %>
+          <%= render Ui::BadgeComponent.new(label: tag.name, tone: tag.color) %>
+        <% end %>
+      </span>
+    <% end %>
   </td>
   <td class="<%= Ui::TableComponent::CELL %>">
     <%= render Ui::BadgeComponent.new(label: t(check.check_type.label_key)) %>

@@ -1,0 +1,5 @@
+<%# Footer of down and up emails (spec 023). Locals: page, unsubscribe_url %>
+<p style="margin-top: 32px; font-size: 12px; color: #6b7280;">
+  <%= t("subscriber_mailer.footer", page: page.name) %>
+  <%= link_to t("subscriber_mailer.unsubscribe"), unsubscribe_url, style: "color: #6b7280;" %>
+</p>

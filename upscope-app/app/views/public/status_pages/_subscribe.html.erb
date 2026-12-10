@@ -1,0 +1,27 @@
+<%# Subscribe button and the notice after subscribing or confirming (spec 023). Outside the page cache: the form's
+    address depends on the host, and the notice on the query string. Locals: page %>
+<% notice = params[:notice].presence_in(%w[check_inbox subscribed invalid_email too_many]) %>
+<% if notice %>
+  <div class="mb-6 rounded-lg border px-4 py-3 text-sm <%= %w[invalid_email too_many].include?(notice) ? "border-down/30 bg-down/10 text-down" : "border-up/30 bg-up/10 text-up" %>"
+       role="status" data-testid="subscribe-notice">
+    <%= t("public.status_pages.subscribe.notices.#{notice}") %>
+  </div>
+<% end %>
+<% if page.subscriptions_enabled %>
+  <details class="group mb-6 flex justify-end" data-testid="subscribe">
+    <summary class="ml-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-fg hover:bg-surface-raised">
+      <%= render Ui::IconComponent.new(name: "envelope", size: 16) %>
+      <%= t("public.status_pages.subscribe.open") %>
+    </summary>
+    <%= form_with url: status_page_subscriptions_path(page), method: :post, authenticity_token: false, data: { turbo: false },
+                  class: "mt-3 flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:flex-row sm:items-end" do %>
+      <div class="flex-1 space-y-1.5">
+        <label for="subscribe_email" class="<%= UiFormBuilder::LABEL %>"><%= t("public.status_pages.subscribe.email") %></label>
+        <input id="subscribe_email" name="email" type="email" required maxlength="254" autocomplete="email"
+               placeholder="you@example.com" class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %>">
+      </div>
+      <%= render Ui::ButtonComponent.new(label: t("public.status_pages.subscribe.submit"), type: :submit) %>
+    <% end %>
+    <p class="mt-2 text-xs text-fg-muted"><%= t("public.status_pages.subscribe.hint") %></p>
+  </details>
+<% end %>
