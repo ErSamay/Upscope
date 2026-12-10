@@ -1,0 +1,6 @@
+<%= t("sla_mailer.intro.#{@verdict}", name: @policy.name) %>
+
+<%= t("sla_mailer.numbers", lowest: Monitoring::UptimeFormat.call(@lowest), target: format("%.3f%%", @policy.target_percent),
+                         warning: format("%.3f%%", @policy.warning_percent)) %>
+
+<%= t("sla_mailer.view") %>: <%= @policy_url %>

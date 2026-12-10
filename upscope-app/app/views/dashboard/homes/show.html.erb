@@ -33,7 +33,10 @@
           <%= render Dashboard::DownNowComponent.new(checks: @overview.down_checks, more_count: @overview.down_more_count,
                                                      no_active_checks: @overview.no_active_checks?) %>
         </div>
-        <%= render Dashboard::Last24HoursComponent.new(stats: @overview.last_24_hours) %>
+        <div class="space-y-2">
+          <%= render Dashboard::Last24HoursComponent.new(stats: @overview.last_24_hours) %>
+          <%= link_to t(".monthly_reports"), reports_path, class: "block px-1 text-sm text-fg-muted hover:text-fg hover:underline" %>
+        </div>
       </div>
 
       <%= render Ui::CardComponent.new(title: t(".latest_incidents"), padded: @overview.latest_incidents.empty?) do |card| %>

@@ -1,0 +1,5 @@
+<% content_for :title, t(".title", account: @invitation.account.name) %>
+<p class="text-sm text-fg-muted"><%= t(".body", email: @invitation.email) %></p>
+<%# Turbo off: the result is a page (200), not a redirect. %>
+<%= button_to t(".accept"), invitation_acceptance_path(params[:token]), method: :patch, form: { data: { turbo: false } },
+              class: "mt-5 w-full #{Ui::ButtonComponent.classes(variant: :primary)}" %>

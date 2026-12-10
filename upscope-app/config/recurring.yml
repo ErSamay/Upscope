@@ -38,6 +38,16 @@ shared: &shared
     class: Maintenance::ApplyWindowsJob
     queue: maintenance
     schedule: every minute
+  # Spec 028: monthly reports go out from 09:00 on the 1st in each workspace's timezone.
+  send_monthly_reports:
+    class: Reports::SendMonthlyReportsJob
+    queue: maintenance
+    schedule: "5 * * * *"
+  # Spec 029: SLA verdicts, with an email when one gets worse.
+  check_sla_policies:
+    class: Sla::CheckPoliciesJob
+    queue: maintenance
+    schedule: every 15 minutes
   # The scheduler creates many finished jobs
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"

@@ -1,0 +1,57 @@
+<% content_for :title, t(".title") %>
+<% content_for :settings_key, "security" %>
+
+<%= render Ui::CardComponent.new(title: t(".password")) do %>
+  <%= form_with model: @user, url: settings_password_path, method: :patch, class: "space-y-4" do |f| %>
+    <%= f.password_field :current_password, label: t(".current_password"), autocomplete: "current-password", required: true %>
+    <%= f.password_field :password, label: t(".new_password"), autocomplete: "new-password", required: true, hint: t(".password_hint") %>
+    <%= f.password_field :password_confirmation, label: t(".confirm_password"), autocomplete: "new-password", required: true %>
+    <p class="text-sm text-fg-muted"><%= t(".logout_note") %></p>
+    <%= f.submit t(".change_password") %>
+  <% end %>
+<% end %>
+
+<%= render Ui::CardComponent.new(title: t(".two_factor")) do %>
+  <% if @user.two_factor_enabled? %>
+    <p class="text-sm text-fg" data-testid="two-factor-state">
+      <%= t(".on_since", date: l(@user.two_factor_enabled_at.to_date, format: :long)) %>
+    </p>
+    <div class="mt-4 flex flex-wrap gap-3">
+      <%= render Ui::ButtonComponent.new(label: t(".regenerate"), variant: :secondary,
+                                         data: { action: "ui--modal#open", "ui--modal-id-param": "regenerate-codes-modal" }) %>
+      <%= render Ui::ButtonComponent.new(label: t(".turn_off"), variant: :danger,
+                                         data: { action: "ui--modal#open", "ui--modal-id-param": "disable-2fa-modal" }) %>
+    </div>
+
+    <%= render Ui::ModalComponent.new(id: "regenerate-codes-modal", title: t(".regenerate")) do |modal| %>
+      <% modal.with_body do %>
+        <%= form_with url: settings_backup_codes_path, id: "regenerate-codes-form", class: "space-y-4 text-left", data: { turbo: false } do |f| %>
+          <p class="text-sm text-fg-muted"><%= t(".regenerate_note") %></p>
+          <%= f.password_field :password, label: t(".current_password"), autocomplete: "current-password", required: true %>
+        <% end %>
+      <% end %>
+      <% modal.with_footer do %>
+        <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+        <%= render Ui::ButtonComponent.new(label: t(".regenerate"), type: :submit, form: "regenerate-codes-form") %>
+      <% end %>
+    <% end %>
+
+    <%= render Ui::ModalComponent.new(id: "disable-2fa-modal", title: t(".turn_off")) do |modal| %>
+      <% modal.with_body do %>
+        <%= form_with url: settings_two_factor_path, method: :delete, id: "disable-2fa-form", class: "space-y-4 text-left" do |f| %>
+          <%= f.password_field :password, label: t(".current_password"), autocomplete: "current-password", required: true %>
+          <%= f.text_field :code, label: t(".code"), autocomplete: "one-time-code", required: true, maxlength: 20 %>
+        <% end %>
+      <% end %>
+      <% modal.with_footer do %>
+        <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+        <%= render Ui::ButtonComponent.new(label: t(".turn_off"), variant: :danger, type: :submit, form: "disable-2fa-form") %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="text-sm text-fg-muted"><%= t(".off") %></p>
+    <div class="mt-4">
+      <%= render Ui::ButtonComponent.new(label: t(".set_up"), href: new_settings_two_factor_path) %>
+    </div>
+  <% end %>
+<% end %>

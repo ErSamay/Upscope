@@ -62,6 +62,7 @@ en:
       new:
         title: Create your account
         submit: Create account
+        invitation_note: "You are joining %{account}. No workspace of your own is created."
         password_hint: At least 8 characters
         have_account: Already have an account?
         log_in: Log in

@@ -1,0 +1,50 @@
+<%# The two-step SLA policy form (spec 029). Locals: sla_policy, groups, form_id, cancel (optional data for the cancel button) %>
+<% start = sla_policy.errors.any? ? 1 : 0 %>
+<%= form_with model: sla_policy, url: sla_policy.new_record? ? settings_sla_policies_path : settings_sla_policy_path(sla_policy),
+              id: form_id, class: "text-left",
+              data: { controller: "sla--steps", "sla--steps-start-value": start } do |f| %>
+  <div data-sla--steps-target="step" class="space-y-4" data-testid="sla-step-monitors">
+    <p class="text-sm font-medium text-fg"><%= t("dashboard.settings.sla_policies.form.step1") %></p>
+    <% [ [ true, :all ], [ false, :groups ] ].each do |value, key| %>
+      <label class="flex items-start gap-3 rounded-md border border-line p-3 text-sm has-checked:border-primary">
+        <%= f.radio_button :covers_all, value, class: "mt-0.5", data: { "sla--steps-target": "all", action: "sla--steps#toggleGroups" } %>
+        <span>
+          <span class="block font-medium text-fg"><%= t("dashboard.settings.sla_policies.form.covers.#{key}") %></span>
+          <span class="block text-fg-muted"><%= t("dashboard.settings.sla_policies.form.covers.#{key}_hint") %></span>
+        </span>
+      </label>
+    <% end %>
+    <fieldset data-sla--steps-target="groups" class="space-y-2">
+      <legend class="sr-only"><%= t("dashboard.settings.sla_policies.form.groups") %></legend>
+      <% if groups.empty? %>
+        <p class="text-sm text-fg-muted"><%= t("dashboard.settings.sla_policies.form.no_groups") %></p>
+      <% end %>
+      <%= hidden_field_tag "sla_policy[check_group_ids][]", "", id: nil %>
+      <% groups.each do |group| %>
+        <label class="flex items-center gap-2 text-sm text-fg">
+          <%= check_box_tag "sla_policy[check_group_ids][]", group.id, sla_policy.check_group_ids.include?(group.id), id: "sla-group-#{group.id}" %>
+          <%= group.name %>
+        </label>
+      <% end %>
+    </fieldset>
+    <div class="flex justify-end gap-3">
+      <%= render Ui::ButtonComponent.new(label: t("dashboard.settings.sla_policies.form.next"), data: { action: "sla--steps#next" }) %>
+    </div>
+  </div>
+
+  <div data-sla--steps-target="step" class="hidden space-y-4" data-testid="sla-step-configuration">
+    <p class="text-sm font-medium text-fg"><%= t("dashboard.settings.sla_policies.form.step2") %></p>
+    <%= f.text_field :name, label: t("dashboard.settings.sla_policies.form.name"), maxlength: 100, required: true %>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <%= f.number_field :target_percent, label: t("dashboard.settings.sla_policies.form.target"), step: 0.001, min: 90, max: 99.999,
+                                          required: true, hint: t("dashboard.settings.sla_policies.form.target_hint") %>
+      <%= f.number_field :warning_percent, label: t("dashboard.settings.sla_policies.form.warning"), step: 0.001, max: 100,
+                                           required: true, hint: t("dashboard.settings.sla_policies.form.warning_hint") %>
+    </div>
+    <%= f.select :period, SlaPolicy.periods.keys.map { [ t("sla.periods.#{it}"), it ] }, label: t("dashboard.settings.sla_policies.form.period") %>
+    <div class="flex justify-between gap-3">
+      <%= render Ui::ButtonComponent.new(label: t("dashboard.settings.sla_policies.form.back"), variant: :ghost, data: { action: "sla--steps#back" }) %>
+      <%= f.submit sla_policy.new_record? ? t("dashboard.settings.sla_policies.form.create") : t("dashboard.settings.sla_policies.form.save") %>
+    </div>
+  </div>
+<% end %>

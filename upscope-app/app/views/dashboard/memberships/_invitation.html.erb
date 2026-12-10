@@ -1,0 +1,26 @@
+<%# One pending invitation row (spec 026). %>
+<% can_manage = policy(invitation).destroy? %>
+<tr id="<%= dom_id(invitation) %>" class="border-t border-line" data-testid="invitation">
+  <td class="<%= Ui::TableComponent::CELL %> font-medium"><%= invitation.email %></td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= t("team.roles.#{invitation.role}.name") %></td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= invitation.invited_by&.name || "-" %></td>
+  <td class="<%= Ui::TableComponent::CELL %>">
+    <% if invitation.expired? %>
+      <%= render Ui::BadgeComponent.new(label: t(".expired"), tone: :warn) %>
+    <% else %>
+      <span class="text-fg-muted"><%= t(".expires_in", time: time_ago_in_words(invitation.expires_at)) %></span>
+    <% end %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> w-12 text-right">
+    <% if can_manage %>
+      <%= render Ui::DropdownComponent.new(align: :right) do |menu| %>
+        <% menu.with_trigger do %>
+          <%= render Ui::IconComponent.new(name: "ellipsis-horizontal", size: 16) %>
+          <span class="sr-only"><%= t(".menu", email: invitation.email) %></span>
+        <% end %>
+        <% menu.with_item(label: t(".resend"), href: invitation_resend_path(invitation), method: :post) %>
+        <% menu.with_item(label: t(".revoke"), href: invitation_path(invitation), method: :delete, tone: :danger) %>
+      <% end %>
+    <% end %>
+  </td>
+</tr>

@@ -1,0 +1,4 @@
+<p><%= t("sla_mailer.intro.#{@verdict}", name: @policy.name) %></p>
+<p><%= t("sla_mailer.numbers", lowest: Monitoring::UptimeFormat.call(@lowest), target: format("%.3f%%", @policy.target_percent),
+                             warning: format("%.3f%%", @policy.warning_percent)) %></p>
+<%= render "users/mailer/button", text: t("sla_mailer.view"), url: @policy_url %>

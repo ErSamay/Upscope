@@ -33,7 +33,7 @@ RSpec.describe "Alert storm protection settings", type: :request do
   end
 
   it "refuses members" do
-    account.memberships.sole.update!(role: "member")
+    account.memberships.sole.update_column(:role, "member") # skips the last owner rule (spec 026)
 
     patch "/integrations/storm_protection", params: { account: valid }
 

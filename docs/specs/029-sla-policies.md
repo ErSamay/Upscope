@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 5 |
 | **Depends on** | 028 |
 | **Domain** | Monitoring |
@@ -129,11 +129,11 @@ Policies: `SlaPolicyPolicy` all actions for `owner`, `admin`; `index` and `show`
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] SLA page shows correct verdicts and budgets for seeded data.
-- [ ] Worse-verdict emails are sent once per change per period.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] SLA page shows correct verdicts and budgets for seeded data.
+- [x] Worse-verdict emails are sent once per change per period.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -149,4 +149,13 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200626` (`sla_policies`) and `20261210200627` (`sla_policy_groups`).
+- `Sla::Evaluation` runs 3 queries whatever the number of monitors (monitors, then incidents and excluded time through
+  `Monitoring::BulkUptime`). Monitors without monitored time in the period sort last and do not count for the verdict.
+- Worse-verdict emails go only for `at_risk` and `breached` (there is no "met" email). The job stores every verdict
+  with `update_columns`, so an improvement followed by a new drop emails again, as the rule says.
+- Recipients are confirmed owners and admins. Mails go out with `deliver_later` (`SlaMailer.with(...)`).
+- The two-step form is one form with two panels (`sla--steps`). The same partial serves the modal on the list and the
+  new and edit pages; after a validation error it opens on step 2.
+- Group ids are filtered to the workspace in the controller and validated in the model.
+- Dev check: a policy "Dev check SLA" on the demo workspace shows Breached, from the long outage of the "Local test" monitor.

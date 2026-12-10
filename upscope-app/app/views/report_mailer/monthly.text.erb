@@ -1,0 +1,15 @@
+<%= t(".heading", account: @report.account_name, month: l(@report.month, format: :month_year)) %>
+
+<%= t("reports.uptime") %>: <%= report_uptime(@report.overall_uptime) %> <%= report_change(@report.change) %>
+<%= t("reports.incidents") %>: <%= @report.incidents_count %>
+<%= t("reports.downtime") %>: <%= report_duration(@report.downtime_seconds) %>
+<% if (longest = @report.longest_incident) %><%= t("reports.longest") %>: <%= t("reports.longest_value", name: longest.check.name, duration: report_duration(longest.duration_seconds)) %>
+<% end %>
+<% @rows.each do |row| %>
+- <%= row.check.name %>: <%= report_uptime(row.uptime) %>, <%= row.incidents_count %> <%= t("reports.columns.incidents").downcase %>, <%= report_duration(row.downtime_seconds) %>
+<% end %>
+<% if @more.positive? %><%= t(".more", count: @more) %>
+<% end %>
+<%= t(".view") %>: <%= @report_url %>
+
+<%= t(".unsubscribe") %>: <%= @unsubscribe_url %>

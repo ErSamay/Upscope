@@ -9,8 +9,8 @@ module Dashboard
       Item.new(key: :incidents, label_key: "dashboard.nav.incidents", icon: "shield-exclamation", path_helper: :incidents_path),
       Item.new(key: :status_pages, label_key: "dashboard.nav.status_pages", icon: "rectangle-stack", path_helper: :status_pages_path),
       Item.new(key: :maintenance, label_key: "dashboard.nav.maintenance", icon: "wrench-screwdriver", path_helper: :maintenance_windows_path),
-      # Later specs add items here, one line each, in this order:
-      # maintenance (024), team (026). Integrations stays last.
+      Item.new(key: :team, label_key: "dashboard.nav.team", icon: "users", path_helper: :memberships_path),
+      # Integrations stays last.
       Item.new(key: :integrations, label_key: "dashboard.nav.integrations", icon: "puzzle-piece", path_helper: :alert_channels_path)
     ].freeze
   end

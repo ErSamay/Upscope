@@ -32,6 +32,10 @@ class Account < ApplicationRecord
   # Spec 025.
   has_many :check_groups # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
   has_many :tags # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  # Spec 026.
+  has_many :invitations # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  has_many :report_deliveries # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  has_many :sla_policies # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :timezone, timezone: true

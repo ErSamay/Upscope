@@ -1,0 +1,2 @@
+<%# Locals: verdict %>
+<%= render Ui::BadgeComponent.new(label: t("sla.verdicts.#{verdict}"), tone: { "met" => :up, "at_risk" => :warn, "breached" => :down, "no_data" => :neutral }.fetch(verdict)) %>

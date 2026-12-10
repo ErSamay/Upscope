@@ -1,0 +1,124 @@
+# Team members, roles and invitations (spec 026).
+en:
+  team:
+    roles:
+      owner:
+        name: Owner
+        description: Everything, including billing, ownership and deleting the workspace.
+      admin:
+        name: Admin
+        description: Everything except billing and ownership. Manages alert channels and invites people.
+      member:
+        name: Member
+        description: Works with monitors, incidents, status pages and maintenance.
+      notify_only:
+        name: Notify only
+        description: Only receives alert emails. Cannot log in.
+  activerecord:
+    errors:
+      models:
+        membership:
+          attributes:
+            base:
+              last_owner: A workspace needs at least one owner.
+  dashboard:
+    nav:
+      team: Team
+    account_menu:
+      leave: Leave workspace
+      leave_confirm: "Leave %{account}? You lose access to it."
+    memberships:
+      index:
+        title: Team
+        invite: Invite people
+        members:
+          one: 1 member
+          other: "%{count} members"
+        invitations:
+          one: 1 pending invitation
+          other: "%{count} pending invitations"
+        columns:
+          name: Name
+          email: Email
+          role: Role
+          joined: Joined
+          invited_by: Invited by
+          expires: Expires
+      membership:
+        you: " (you)"
+        role_for: "Role of %{name}"
+        menu: "Actions for %{name}"
+        make_owner: Make owner
+        remove: Remove member
+        remove_confirm: "Remove %{name} from %{account}? They keep their Upscope user."
+        cancel: Cancel
+        remove_button: Remove
+      invitation:
+        expired: Expired
+        expires_in: "in %{time}"
+        menu: "Actions for %{email}"
+        resend: Resend
+        revoke: Revoke
+      invite_modal:
+        title: Invite people
+        emails: Emails
+        emails_placeholder: ana@example.com, ben@example.com
+        emails_hint: "Up to %{max}, separated by commas."
+        role: Role
+        cancel: Cancel
+        submit: Send invitations
+      update:
+        success: "Role of %{name} changed."
+      destroy:
+        success: "%{name} was removed."
+    invitations:
+      create:
+        success:
+          one: Invitation sent to 1 person.
+          other: "Invitations sent to %{count} people."
+        already_members: "Already members: %{emails}"
+        errors:
+          blank: Enter at least one email.
+          too_many: "Invite at most %{max} people at a time."
+          role: Choose a role.
+          invalid_email: One of the emails is not valid.
+          rate_limited: Too many invitations in the last hour. Try again later.
+      destroy:
+        success: "Invitation to %{email} revoked."
+      resends:
+        create:
+          success: "Invitation sent again to %{email}."
+    leaves:
+      create:
+        success: "You left %{account}."
+  invitation_mailer:
+    invite:
+      someone: Someone
+      subject: "%{inviter} invited you to %{account} on Upscope"
+      intro: "%{inviter} invited you to join %{account} on Upscope as %{role}."
+      accept: Accept invitation
+      expiry: This invitation is valid for 7 days. If you did not expect it, ignore this email.
+  public:
+    invitation_acceptances:
+      show:
+        log_in_first: Log in to accept the invitation.
+      update:
+        joined: "You joined %{account}."
+      join:
+        title: Join workspace
+        body: "Join %{account} as %{role}?"
+        join: Join
+      notify_only:
+        title: "Receive alerts from %{account}?"
+        body: "Upscope will email alerts to %{email} when a monitor goes down or comes back up. You will not need to log in."
+        accept: Accept
+      alerts_accepted:
+        title: You are all set
+        body: "%{email} now receives alerts from %{account}."
+      wrong_user:
+        title: Different account
+        body: "This invitation is for %{email}. Log out and open the link again."
+        log_out: Log out
+      invalid:
+        title: Invitation not valid
+        body: This invitation is no longer valid. Ask for a new one.

@@ -1,0 +1,26 @@
+<p style="font-size: 16px; font-weight: 600;"><%= t(".heading", account: @report.account_name, month: l(@report.month, format: :month_year)) %></p>
+<table role="presentation" cellpadding="6" style="border-collapse: collapse; font-size: 14px;">
+  <tr><td><%= t("reports.uptime") %></td><td><strong><%= report_uptime(@report.overall_uptime) %></strong> <%= report_change(@report.change) %></td></tr>
+  <tr><td><%= t("reports.incidents") %></td><td><%= @report.incidents_count %></td></tr>
+  <tr><td><%= t("reports.downtime") %></td><td><%= report_duration(@report.downtime_seconds) %></td></tr>
+  <% if (longest = @report.longest_incident) %>
+    <tr><td><%= t("reports.longest") %></td><td><%= t("reports.longest_value", name: longest.check.name, duration: report_duration(longest.duration_seconds)) %></td></tr>
+  <% end %>
+</table>
+<% if @rows.any? %>
+  <table role="presentation" cellpadding="6" style="margin-top: 16px; border-collapse: collapse; font-size: 13px; width: 100%;">
+    <tr style="text-align: left; color: #6b7280;">
+      <th><%= t("reports.columns.monitor") %></th><th><%= t("reports.columns.uptime") %></th>
+      <th><%= t("reports.columns.incidents") %></th><th><%= t("reports.columns.downtime") %></th>
+    </tr>
+    <% @rows.each do |row| %>
+      <tr style="border-top: 1px solid #e5e7eb;">
+        <td><%= row.check.name %></td><td><%= report_uptime(row.uptime) %></td>
+        <td><%= row.incidents_count %></td><td><%= report_duration(row.downtime_seconds) %></td>
+      </tr>
+    <% end %>
+  </table>
+  <% if @more.positive? %><p style="font-size: 13px; color: #6b7280;"><%= t(".more", count: @more) %></p><% end %>
+<% end %>
+<%= render "users/mailer/button", text: t(".view"), url: @report_url %>
+<p style="font-size: 12px; color: #6b7280;"><%= link_to t(".unsubscribe"), @unsubscribe_url %></p>

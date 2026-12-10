@@ -1,0 +1,141 @@
+# Settings: profile, workspace, security, 2FA and deletion (spec 027).
+en:
+  dashboard:
+    account_menu:
+      settings: Settings
+    settings:
+      title: Settings
+      menu:
+        label: Settings
+        profile: Profile
+        workspace: Workspace
+        security: Security
+      deletion_requested: Check your email and open the link to confirm. It works for 1 hour.
+      deletion_errors:
+        password: The password is not correct.
+        name: The workspace name does not match.
+        transfer_ownership: You are the only owner of a workspace with other members. Transfer ownership first.
+      profiles:
+        show:
+          title: Profile
+          profile: Profile
+          name: Full name
+          timezone: Timezone
+          save: Save
+          email: Email
+          current_email: "Your email is %{email}."
+          pending_email: "Waiting for confirmation of %{email}."
+          cancel_change: Cancel change
+          new_email: New email
+          current_password: Current password
+          change_email: Change email
+          delete_title: Delete my user
+          delete_body: Deletes your user and every workspace where you are the only member. This can not be recovered.
+          delete_button: Delete my user
+          delete_confirm: We will email you a link to confirm. Nothing is deleted until you open it.
+          cancel: Cancel
+          send_link: Send confirmation link
+        update:
+          saved: Profile saved.
+          email_sent: "Check %{email} for a confirmation link. Your email changes once you open it."
+          email_cancelled: Email change cancelled.
+      workspaces:
+        show:
+          title: Workspace
+          workspace: Workspace
+          name: Workspace name
+          timezone: Timezone
+          timezone_hint: Used by status pages, reports and alert messages.
+          save: Save
+          delete_title: Delete workspace
+          delete_body: Deletes the workspace with all monitors, incidents, status pages and members. This can not be recovered.
+          delete_button: Delete workspace
+          delete_confirm: "Type %{name} to confirm. We will email you a link; nothing is deleted until you open it."
+          type_name: Workspace name
+          current_password: Current password
+          cancel: Cancel
+          send_link: Send confirmation link
+        update:
+          saved: Workspace saved.
+      securities:
+        show:
+          title: Security
+          password: Change password
+          current_password: Current password
+          new_password: New password
+          password_hint: At least 8 characters
+          confirm_password: Confirm new password
+          logout_note: You will be logged out of other sessions.
+          change_password: Change password
+          two_factor: Two-factor authentication
+          on_since: "On since %{date}."
+          regenerate: Regenerate backup codes
+          regenerate_note: Your old backup codes stop working.
+          turn_off: Turn off
+          cancel: Cancel
+          code: Code from your app or a backup code
+          off: Off. Add a code from an authenticator app to every login.
+          set_up: Set up 2FA
+      passwords:
+        update:
+          success: Password changed. Other sessions are logged out.
+      two_factors:
+        new:
+          title: Set up two-factor authentication
+          scan: Scan this QR code with an authenticator app.
+          manual: Or enter this key by hand.
+          code: Code from your app
+          submit: Turn on
+        create:
+          invalid: That code is not correct. Try the newest code from your app.
+        destroy:
+          success: Two-factor authentication is off.
+          errors:
+            password: The password is not correct.
+            code: That code is not correct.
+        backup_codes:
+          title: Your backup codes
+          intro: Each code works once, if you lose your phone. Keep them somewhere safe. They are shown only now.
+          download: Download
+          saved: I saved them
+  users:
+    two_factor_logins:
+      too_many: Too many attempts. Log in again.
+      expired: Log in again.
+      new:
+        title: Two-factor authentication
+        intro: Enter the code from your authenticator app.
+        code: Code
+        hint: Or one of your backup codes.
+        submit: Verify
+        lost: Lost your phone and codes? Contact support.
+        back: Back to log in
+      create:
+        invalid: That code is not correct.
+  deletion_mailer:
+    confirm:
+      subject_user: Confirm deleting your Upscope user
+      subject_workspace: "Confirm deleting the workspace %{account}"
+      intro_user: Open the link to delete your Upscope user. Workspaces where you are the only member are deleted too.
+      intro_workspace: "Open the link to delete the workspace %{account} with all its data."
+      confirm: Review and delete
+      expiry: This link works for 1 hour. If you did not ask for this, change your password.
+  public:
+    account_deletions:
+      show:
+        title: Delete permanently?
+        body_user: "This deletes the user %{email} and every workspace where it is the only member. It can not be recovered."
+        body_workspace: "This deletes the workspace %{account} with all its monitors, incidents, status pages and members. It can not be recovered."
+        delete: Delete permanently
+      expired:
+        title: Link not valid
+        body: This link has expired or was already used. Start again from Settings.
+      blocked:
+        title: Transfer ownership first
+        body: You are the only owner of a workspace with other members. Make someone else an owner, then try again.
+      user_deleted:
+        title: Your user is deleted
+        body: Thanks for using Upscope.
+      workspace_deleted:
+        title: Workspace deleted
+        body: "%{account} is being deleted. It disappears within a few minutes."

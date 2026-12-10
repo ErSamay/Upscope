@@ -1,0 +1,9 @@
+<% content_for :title, t(".title") %>
+<% content_for :settings_key, "notifications" %>
+
+<%= render Ui::CardComponent.new(title: t(".title")) do %>
+  <%= form_with model: @user, url: settings_notifications_path, method: :patch, class: "space-y-4" do |f| %>
+    <%= f.toggle :monthly_report_enabled, label: t(".monthly_report"), hint: t(".monthly_report_hint") %>
+    <%= f.submit t(".save") %>
+  <% end %>
+<% end %>

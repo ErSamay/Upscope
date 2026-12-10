@@ -1,0 +1,12 @@
+<% content_for :title, t(".title") %>
+
+<p class="mb-5 text-sm text-fg-muted"><%= t(".intro") %></p>
+<%= form_with url: user_two_factor_login_path, scope: nil, class: "space-y-5" do |f| %>
+  <%= f.text_field :code, label: t(".code"), autofocus: true, autocomplete: "one-time-code", inputmode: "text",
+                          required: true, maxlength: 20, hint: t(".hint") %>
+  <%= f.submit t(".submit"), class: "w-full" %>
+<% end %>
+
+<% content_for :auth_footer do %>
+  <%= render "users/shared/footer_link", text: t(".lost"), link_text: t(".back"), path: new_user_session_path %>
+<% end %>

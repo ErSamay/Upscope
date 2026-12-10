@@ -1,0 +1,91 @@
+# SLA policies (spec 029).
+en:
+  sla:
+    verdicts:
+      no_data: No data
+      met: Met
+      at_risk: At risk
+      breached: Breached
+    periods:
+      monthly: Monthly
+      quarterly: Quarterly
+      yearly: Yearly
+    budget:
+      used: "%{used} of %{budget} used"
+      over: "Over budget by %{amount}"
+    no_monitors: No monitors
+    just_started: Period just started
+  activerecord:
+    errors:
+      models:
+        sla_policy:
+          attributes:
+            warning_percent:
+              above_target: must be greater than the target
+  dashboard:
+    settings:
+      menu:
+        sla: SLA
+      sla_policies:
+        form:
+          step1: "Step 1 of 2: Monitors"
+          step2: "Step 2 of 2: Configuration"
+          covers:
+            all: Cover all monitors
+            all_hint: New monitors join automatically. A monitor with poor uptime lowers the verdict and cannot be left out.
+            groups: Choose groups
+            groups_hint: Only monitors in the chosen groups count.
+          groups: Groups
+          no_groups: No groups yet. Create them on the Monitors page.
+          name: Name
+          target: Target uptime (%)
+          target_hint: Between 90 and 99.999.
+          warning: Warning level (%)
+          warning_hint: Above the target. Below it the policy is at risk.
+          period: Period
+          next: Next
+          back: Back
+          create: Create SLA policy
+          save: Save
+        index:
+          title: SLA policies
+          new: Create SLA policy
+          empty:
+            title: Make a named promise.
+            body: An SLA policy shows whether your monitors keep a target uptime, and how much downtime is left.
+          lowest: "Lowest uptime %{lowest} vs target %{target}"
+          troubled:
+            zero: No monitors at risk
+            one: 1 monitor at risk or breached
+            other: "%{count} monitors at risk or breached"
+        new:
+          title: Create SLA policy
+        edit:
+          title: "Edit %{name}"
+        show:
+          edit: Edit
+          delete: Delete
+          delete_confirm: "Delete the SLA policy %{name}?"
+          summary: "Target %{target}, warning %{warning}, %{period}."
+          past: Last 6 periods
+          columns:
+            monitor: Monitor
+            uptime: Uptime
+            budget: Downtime budget
+            remaining: Remaining
+            state: State
+        create:
+          success: "SLA policy %{name} created."
+        update:
+          success: SLA policy saved.
+        destroy:
+          success: "SLA policy %{name} deleted."
+  sla_mailer:
+    subject:
+      at_risk: "SLA at risk: %{name}"
+      breached: "SLA breached: %{name}"
+    intro:
+      at_risk: "The SLA policy %{name} is at risk: a monitor is below the warning level."
+      breached: "The SLA policy %{name} is breached: a monitor is below the target."
+    numbers: "Lowest uptime %{lowest}. Target %{target}, warning %{warning}."
+    view: View the policy

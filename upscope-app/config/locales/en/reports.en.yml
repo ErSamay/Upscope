@@ -1,0 +1,62 @@
+# Monthly reports (spec 028).
+en:
+  date:
+    formats:
+      month_year: "%B %Y"
+  reports:
+    uptime: Uptime
+    incidents: Incidents
+    downtime: Total downtime
+    longest: Longest incident
+    longest_value: "%{name}, %{duration}"
+    none: None
+    change: "(%{value} points)"
+    columns:
+      monitor: Monitor
+      uptime: Uptime
+      incidents: Incidents
+      downtime: Downtime
+  report_mailer:
+    monthly:
+      subject: "Your Upscope report for %{month}"
+      heading: "%{account}: %{month}"
+      more:
+        one: and 1 more monitor
+        other: "and %{count} more monitors"
+      view: View full report
+      unsubscribe: Turn off monthly reports
+  dashboard:
+    homes:
+      show:
+        monthly_reports: Monthly reports
+    reports:
+      index:
+        title: Monthly reports
+        empty:
+          title: No reports yet
+          body: The first report appears after the first full month.
+      show:
+        title: "Report for %{month}"
+    settings:
+      menu:
+        notifications: Notifications
+      notifications:
+        show:
+          title: Notifications
+          monthly_report: Monthly email report
+          monthly_report_hint: A summary of last month's uptime and incidents, on the 1st of each month.
+          save: Save
+        update:
+          saved: Notifications saved.
+  public:
+    report_unsubscribes:
+      show:
+        title: Turn off monthly reports?
+        body: "%{email} will no longer get the monthly Upscope report. You can turn it back on in Settings."
+        submit: Turn off monthly reports
+      done:
+        title: Monthly reports are off
+        body: You can turn them back on in Settings, Notifications.
+      invalid:
+        title: Link not valid
+        body: This link does not work. Change the setting in Settings, Notifications.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 5 |
 | **Depends on** | 026 |
 | **Domain** | Accounts |
@@ -160,11 +160,11 @@ Password change uses Devise `update_with_password`, then `bypass_sign_in(user)`.
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] 2FA works end to end and cannot be skipped.
-- [ ] Deletion needs password plus email confirmation and removes the data.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] 2FA works end to end and cannot be skipped.
+- [x] Deletion needs password plus email confirmation and removes the data.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -182,4 +182,18 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200621` (2FA columns) and `20261210200622` (`deletion_requests`).
+- Gems: `devise-two-factor` 6.4.1 (needs Devise `< 6`, Rails `< 8.2`; we run Devise 5.0.4, Rails 8.1) and `rqrcode` 3.2.0.
+  Backup codes: `otp_number_of_backup_codes: 10`, `otp_backup_code_length: 5` (bytes, so 10 hex characters), set on
+  the `devise` call in `User`. The options come from the gem's `lib/devise-two-factor.rb`.
+- Step two of the login checks a 6 digit code as TOTP and anything else as a backup code, so a wrong TOTP never runs
+  10 bcrypt compares. It counts failures in the session (5 send the visitor back) and has an IP rate limit too.
+- Token handling for invitations (026) and deletion requests moved to the `DigestToken` concern.
+- Changing the email also asks for the current password (account takeover guard). A taken email fails Devise's
+  uniqueness check before reconfirmable moves it to `unconfirmed_email`.
+- "Regenerate backup codes" asks for the password too.
+- Forms whose answer is a page shown once (backup codes, the final delete button, the notify-only accept of 026) have
+  Turbo off, because Turbo drops a 200 answer to a form.
+- The settings layout nests in the dashboard layout through `content_for :layout_body`.
+- `spec/support/routes.rb` loads routes before the suite: Rails 8 loads them lazily in test, and Devise configures
+  Warden when they load, so the very first request of a run, if it was a login, failed.

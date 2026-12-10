@@ -7,7 +7,7 @@ RSpec.describe "Channel tests", type: :request do
   before { sign_in user }
 
   it "enqueues a test, also for members" do
-    user.memberships.sole.update!(role: "member")
+    user.memberships.sole.update_column(:role, "member") # skips the last owner rule (spec 026)
 
     expect { post "/integrations/#{channel.id}/test" }.to have_enqueued_job(Alerting::SendTestJob).with(channel.id, user.id)
     expect(flash[:notice]).to eq("Sending a test message...")
