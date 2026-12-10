@@ -29,6 +29,7 @@ en:
       too_many: can have at most %{count} rows
       invalid_name: "has an invalid header name: %{name}"
       forbidden_name: "cannot set the %{name} header"
+      reserved_name: "cannot set the %{name} header: Upscope sets it"
       value_too_long: "has a value that is too long for %{name}"
       invalid_value: "has a line break in the value of %{name}"
       too_long_bytes: is too long (at most %{count} bytes)

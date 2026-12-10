@@ -4,6 +4,12 @@
 <% content_for :nav_key, :incidents %>
 <% content_for :page_badge do %>
   <%= render Incidents::StatusBadgeComponent.new(incident: @incident) %>
+  <% if @incident.alert_storm_id %>
+    <%# Spec 020. %>
+    <%= link_to incidents_path(storm_id: @incident.alert_storm_id), class: "ml-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" do %>
+      <%= render Ui::BadgeComponent.new(label: t(".storm_badge", id: @incident.alert_storm_id), tone: :warn) %>
+    <% end %>
+  <% end %>
 <% end %>
 <% content_for :page_actions do %>
   <%= render Ui::ButtonComponent.new(label: t(".open_monitor"), variant: :secondary, href: check_path(check)) %>

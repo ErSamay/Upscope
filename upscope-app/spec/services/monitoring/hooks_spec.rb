@@ -13,7 +13,17 @@ RSpec.describe Monitoring::Hooks do
   it "opens an incident and sends down alerts when the check went down" do
     down = transition("verifying", "down")
     expect(Incidents::OpenIncident).to receive(:new).with(down, outcome).and_return(instance_double(Incidents::OpenIncident, call: incident))
+    expect(Alerting::StormGuard).to receive(:new).with(incident).and_return(instance_double(Alerting::StormGuard, call: :normal))
     expect(Alerting::Dispatch).to receive(:new).with(source: incident, event: :down).and_return(dispatch)
+
+    described_class.after_transition(down, outcome)
+  end
+
+  it "sends no down alert when the incident joined an alert storm (spec 020)" do
+    down = transition("verifying", "down")
+    allow(Incidents::OpenIncident).to receive(:new).and_return(instance_double(Incidents::OpenIncident, call: incident))
+    allow(Alerting::StormGuard).to receive(:new).with(incident).and_return(instance_double(Alerting::StormGuard, call: :suppressed))
+    expect(Alerting::Dispatch).not_to receive(:new)
 
     described_class.after_transition(down, outcome)
   end

@@ -1,0 +1,12 @@
+<% content_for :title, @channel.name %>
+<% content_for :page_title, @channel.name %>
+<% content_for :nav_key, :integrations %>
+<% content_for :page_actions do %>
+  <%= button_to t(".test"), alert_channel_test_path(@channel), method: :post,
+                class: Ui::ButtonComponent.classes(variant: :secondary), form: { class: "contents" } %>
+<% end %>
+<%# A Telegram channel page updates when the bot links the chat (spec 017). %>
+<%= turbo_stream_from @channel %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<%= render "form", channel: @channel, attach_to_all: false %>

@@ -1,0 +1,5 @@
+<% content_for :title, t(".title", kind: t(@channel.channel_type.label_key)) %>
+<% content_for :page_title, t(".title", kind: t(@channel.channel_type.label_key)) %>
+<% content_for :nav_key, :integrations %>
+
+<%= render "form", channel: @channel, attach_to_all: @attach_to_all %>

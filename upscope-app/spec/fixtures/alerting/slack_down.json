@@ -1,0 +1,50 @@
+{
+  "text": "Down: Shop &lt;prod&gt; &amp; co",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Down: Shop <prod> & co",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "Timed out after 30 seconds"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "*Monitor:* Shop &lt;prod&gt; &amp; co"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Target:* https://shop.example.com"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*Started:* Dec 9, 2026 15:30 IST"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "View incident"
+          },
+          "url": "https://app.upscope.test/incidents/42"
+        }
+      ]
+    }
+  ]
+}

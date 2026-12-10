@@ -1,0 +1,37 @@
+<%# Webhook extra headers and help (spec 018). Locals: channel %>
+<% secrets = channel.typed_secrets %>
+<fieldset class="space-y-2" data-controller="checks--header-rows" data-checks--header-rows-max-value="<%= AlertChannel::Secrets::CustomWebhook::MAX_HEADERS %>">
+  <legend class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.alert_channels.webhook.headers") %></legend>
+  <p class="<%= UiFormBuilder::HINT %>"><%= t("dashboard.alert_channels.webhook.headers_hint") %></p>
+  <%# Always sent, so removing every row clears the stored headers. %>
+  <input type="hidden" name="alert_channel[secret][headers][][name]" value="">
+  <div class="space-y-2" data-checks--header-rows-target="list">
+    <% secrets.headers.each do |header| %>
+      <%= render "dashboard/checks/header_row", name: header["name"], value: header["value"], field: "alert_channel[secret][headers][]" %>
+    <% end %>
+  </div>
+  <template data-checks--header-rows-target="template">
+    <%= render "dashboard/checks/header_row", name: "", value: "", field: "alert_channel[secret][headers][]" %>
+  </template>
+  <button type="button" class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          data-checks--header-rows-target="add" data-action="checks--header-rows#add">
+    <%= render Ui::IconComponent.new(name: "plus", size: 16) %><%= t("dashboard.alert_channels.webhook.add_header") %>
+  </button>
+  <% if (error = channel.errors[:"secret.headers"].first) %>
+    <p class="<%= UiFormBuilder::ERROR %>"><%= error %></p>
+  <% end %>
+</fieldset>
+
+<details class="rounded-lg border border-line">
+  <summary class="cursor-pointer px-4 py-2 text-sm font-medium text-fg"><%= t("dashboard.alert_channels.webhook.help_title") %></summary>
+  <div class="space-y-3 border-t border-line p-4 text-sm text-fg-muted">
+    <p><%= t("dashboard.alert_channels.webhook.help_intro") %></p>
+    <p><%= t("dashboard.alert_channels.webhook.help_verify") %></p>
+    <p class="font-medium text-fg"><%= t("dashboard.alert_channels.webhook.example_payload") %></p>
+    <pre class="overflow-x-auto rounded-lg bg-surface-raised p-3 text-xs text-fg"><code><%= Alerting::WebhookExample::PAYLOAD %></code></pre>
+    <p class="font-medium text-fg"><%= t("dashboard.alert_channels.webhook.ruby") %></p>
+    <pre class="overflow-x-auto rounded-lg bg-surface-raised p-3 text-xs text-fg"><code><%= Alerting::WebhookExample::RUBY %></code></pre>
+    <p class="font-medium text-fg"><%= t("dashboard.alert_channels.webhook.node") %></p>
+    <pre class="overflow-x-auto rounded-lg bg-surface-raised p-3 text-xs text-fg"><code><%= Alerting::WebhookExample::NODE %></code></pre>
+  </div>
+</details>

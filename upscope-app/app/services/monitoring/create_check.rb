@@ -3,11 +3,12 @@ module Monitoring
   # alert channels (spec 007), in one transaction. Returns the check, saved or with errors.
   # alert_channel_ids nil (API or old forms) attaches the creating user's own email channel.
   class CreateCheck
-    def initialize(account:, params:, user: nil, alert_channel_ids: nil)
+    def initialize(account:, params:, user: nil, alert_channel_ids: nil, channel_rules: {})
       @account = account
       @params = params
       @user = user
       @alert_channel_ids = alert_channel_ids
+      @channel_rules = channel_rules
     end
 
     def call
@@ -15,7 +16,7 @@ module Monitoring
       schedule(check)
 
       Check.transaction do
-        Alerting::SyncCheckChannels.new(check, channel_ids).call if check.save
+        Alerting::SyncCheckChannels.new(check, channel_ids, rules: @channel_rules).call if check.save
       end
       check
     end

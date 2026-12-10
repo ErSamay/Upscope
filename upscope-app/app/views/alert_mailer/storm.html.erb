@@ -1,0 +1,5 @@
+<p><strong><%= @message.title %></strong></p>
+<% @message.text.split("\n").each do |line| %>
+  <p style="margin: 0 0 4px;"><%= line %></p>
+<% end %>
+<%= render "users/mailer/button", text: t("alert_mailer.storm.view_incidents"), url: @message.url %>

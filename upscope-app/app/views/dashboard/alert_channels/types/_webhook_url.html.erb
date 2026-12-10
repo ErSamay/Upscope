@@ -1,0 +1,24 @@
+<%# Webhook URL of Slack, Discord, Teams and Google Chat (spec 017). Masked on edit: a blank field keeps the URL.
+    Locals: f, channel %>
+<% help = t("alerting.types.#{channel.kind}.help_url", default: "") %>
+<% hint = capture do %>
+  <% if help.present? %><%= link_to t("dashboard.alert_channels.form.how_to_get_url"), help, target: "_blank", rel: "noopener noreferrer", class: "text-primary hover:underline" %><% end %>
+<% end %>
+<%= f.fields_for :secret, channel.typed_secrets do |s| %>
+  <% if channel.persisted? && channel.webhook_url.present? && channel.errors[:"secret.webhook_url"].empty? %>
+    <div class="space-y-1.5">
+      <p class="<%= UiFormBuilder::LABEL %>"><%= t("activerecord.attributes.alert_channel.secret.webhook_url") %></p>
+      <p class="font-mono text-sm text-fg-muted" data-testid="masked-url"><%= channel.masked_webhook_url %></p>
+      <details class="group">
+        <summary class="cursor-pointer list-none text-sm font-medium text-primary hover:underline"><%= t("dashboard.alert_channels.form.change_url") %></summary>
+        <div class="mt-3">
+          <%= s.url_field :webhook_url, value: "", label: t("dashboard.alert_channels.form.new_url"), hint: t("dashboard.alert_channels.form.keep_url_hint"),
+                          autocomplete: "off", maxlength: AlertChannel::URL_MAX %>
+        </div>
+      </details>
+    </div>
+  <% else %>
+    <%= s.url_field :webhook_url, value: "", label: t("activerecord.attributes.alert_channel.secret.webhook_url"), hint: hint,
+                    autocomplete: "off", maxlength: AlertChannel::URL_MAX, required: channel.new_record? %>
+  <% end %>
+<% end %>

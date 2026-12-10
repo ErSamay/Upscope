@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 3 |
 | **Depends on** | 017 |
 | **Domain** | Alerting |
@@ -171,11 +171,11 @@ No new tables. Uses `alert_channels.secret_config` with `AlertChannel::Secrets::
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] A webhook to a request bin (or a local server with `ALLOW_PRIVATE_TARGETS=true`) receives a signed `test` and `monitor.down` event in development.
-- [ ] Payload fixtures are committed and match the schema above.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] A webhook to a request bin (or a local server with `ALLOW_PRIVATE_TARGETS=true`) receives a signed `test` and `monitor.down` event in development.
+- [x] Payload fixtures are committed and match the schema above.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -190,4 +190,22 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **`HeaderListValidator`** (`app/validators/header_list_validator.rb`) holds the header rules and row normalizing.
+  `Check::Secrets::Http` (spec 016) and `AlertChannel::Secrets::CustomWebhook` both use it. New copy: "cannot set the
+  X header: Upscope sets it" for reserved names.
+- **Sender:** `WebhookChannel` reuses the spec 017 pipeline (`ChatChannel` and `WebhookSender`). `WebhookSender` now asks
+  the sender for `request_body` (serialized once) and `request_headers(body)`, so the signature covers the exact bytes.
+  A 3xx answer fails for good with "Redirects are not followed. Use the final URL." for every channel kind.
+- **Event ids:** Crockford base32, 13 characters (`evt_00000000000Z9` for delivery 1001), wide enough for any bigint.
+- **`created_at`** in the payload is the delivery's creation time, so a retry repeats it; only the timestamp header and
+  signature change.
+- **Form:** headers reuse the monitor header rows (`dashboard/checks/_header_row` gained a `field` local). A blank hidden
+  row is always sent so removing every header clears them. The signing secret is never accepted from the form.
+- **URL rules:** `UrlValidator` (spec 004) plus https only, unless `ALLOW_PRIVATE_TARGETS=true`. The private address
+  message says "which Upscope cannot send to" for this field.
+- **Help text** examples live in `Alerting::WebhookExample` (payload, Ruby and Node.js).
+- **Fixtures:** `spec/fixtures/alerting/webhook_{down,up,ssl,domain}.json`, built from stubbed records with fixed ids.
+  The signature spec uses a vector computed with Python's `hmac`, not with our code.
+- **Manual check in development** (rolled back): a local receiver (Python, `ALLOW_PRIVATE_TARGETS=true`) got a `test`
+  event ("The endpoint answered HTTP 204.") and a `monitor.down` event, both with `User-Agent: Upscope-Webhooks/1`, the
+  extra header, and a signature that verified with the channel's secret.

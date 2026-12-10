@@ -1,0 +1,22 @@
+<%# Telegram link state (spec 017). Locals: channel %>
+<%= render Ui::CardComponent.new(title: t("dashboard.alert_channels.telegram.title")) do %>
+  <div class="space-y-4 text-sm" data-testid="telegram-state">
+    <% if channel.chat_id.present? %>
+      <p class="text-fg"><%= t("dashboard.alert_channels.telegram.connected", chat: channel.config["chat_title"].presence || channel.chat_id) %></p>
+    <% elsif channel.link_code_valid? %>
+      <p class="text-fg-muted"><%= t("dashboard.alert_channels.telegram.instructions") %></p>
+      <div class="flex flex-wrap gap-3">
+        <%= render Ui::ButtonComponent.new(label: t("dashboard.alert_channels.telegram.private"), href: Alerting::Telegram.start_link(channel.link_code)) %>
+        <%= render Ui::ButtonComponent.new(label: t("dashboard.alert_channels.telegram.group"), variant: :secondary,
+                                           href: Alerting::Telegram.group_link(channel.link_code)) %>
+      </div>
+      <p class="text-xs text-fg-muted"><%= t("dashboard.alert_channels.telegram.expires", time: l(channel.link_code_expires_at, format: :alert)) %></p>
+    <% else %>
+      <p class="text-fg-muted"><%= t("dashboard.alert_channels.telegram.expired") %></p>
+    <% end %>
+    <% unless channel.chat_id.present? && channel.disabled_at.nil? %>
+      <%= button_to t("dashboard.alert_channels.telegram.new_link"), alert_channel_telegram_link_path(channel), method: :post,
+                    class: Ui::ButtonComponent.classes(variant: :secondary, size: :sm), form: { class: "contents" } %>
+    <% end %>
+  </div>
+<% end %>

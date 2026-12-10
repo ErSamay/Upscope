@@ -4,6 +4,8 @@
 # Database name: primary
 #
 #  id               :bigint           not null, primary key
+#  delay_minutes    :integer          default(0), not null
+#  repeat_minutes   :integer          default(0), not null
 #  created_at       :datetime         not null
 #  alert_channel_id :bigint           not null
 #  check_id         :bigint           not null

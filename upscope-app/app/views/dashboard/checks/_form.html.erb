@@ -59,11 +59,21 @@
         <fieldset class="space-y-3" aria-describedby="notify-hint">
           <legend class="sr-only"><%= t(".notify_card") %></legend>
           <% alert_channels.each do |channel| %>
-            <label class="flex items-center gap-3 text-sm text-fg">
-              <%= check_box_tag "check[alert_channel_ids][]", channel.id, selected_channel_ids.include?(channel.id),
+            <% selected = selected_channel_ids.include?(channel.id) %>
+            <label class="flex items-center gap-3 text-sm <%= channel.active? ? "text-fg" : "text-fg-muted" %>">
+              <%# An inactive channel cannot be picked, but a monitor keeps the link it has (spec 017). %>
+              <% if !channel.active? && selected %>
+                <%= hidden_field_tag "check[alert_channel_ids][]", channel.id, id: nil %>
+              <% end %>
+              <%= check_box_tag "check[alert_channel_ids][]", channel.id, selected, disabled: !channel.active?,
                                 id: "check_alert_channel_#{channel.id}", class: UiFormBuilder::CHECK_BOX %>
-              <%= t("alerting.channel_label.#{channel.kind}", address: channel.email_address || channel.name) %>
+              <%= render Alerting::ChannelIconComponent.new(kind: channel.kind, size: 16, class_name: "shrink-0") %>
+              <%= channel.email? ? t("alerting.channel_label.email", address: channel.email_address || channel.name) : channel.name %>
+              <% unless channel.active? %>
+                <%= render Ui::BadgeComponent.new(label: t("alerting.states.#{channel.state}"), tone: :warn) %>
+              <% end %>
             </label>
+            <%= render "dashboard/checks/channel_rule", channel: channel, rule: channel_rules.fetch(channel.id, {}) %>
           <% end %>
         </fieldset>
       <% end %>

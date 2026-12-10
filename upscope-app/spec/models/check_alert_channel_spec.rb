@@ -6,6 +6,8 @@ require "rails_helper"
 # Database name: primary
 #
 #  id               :bigint           not null, primary key
+#  delay_minutes    :integer          default(0), not null
+#  repeat_minutes   :integer          default(0), not null
 #  created_at       :datetime         not null
 #  alert_channel_id :bigint           not null
 #  check_id         :bigint           not null
@@ -44,5 +46,15 @@ RSpec.describe CheckAlertChannel, type: :model do
     link = create(:check_alert_channel)
 
     expect { link.check.destroy! }.to change(described_class, :count).by(-1)
+  end
+  describe "rules (spec 019)" do
+    it "defaults to immediately and never, and allows only listed values" do
+      link = create(:check_alert_channel)
+
+      expect(link).to have_attributes(delay_minutes: 0, repeat_minutes: 0)
+      expect(link.tap { it.delay_minutes = 7 }).not_to be_valid
+      expect(link.tap { it.delay_minutes = 60; it.repeat_minutes = 45 }).not_to be_valid
+      expect(link.tap { it.repeat_minutes = 1440 }).to be_valid
+    end
   end
 end

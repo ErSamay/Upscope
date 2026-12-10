@@ -11,6 +11,9 @@ module Dashboard
       # One monitor's incidents (spec 008). The scope is already this account's, so a foreign id finds nothing.
       @check_id = params[:check_id].presence
       scope = scope.where(check_id: @check_id) if @check_id
+      # One alert storm's incidents (spec 020).
+      @storm_id = params[:storm_id].presence
+      scope = scope.where(alert_storm_id: @storm_id) if @storm_id
       @pagy, @incidents = pagy(:offset, scope, limit: 25)
     end
 

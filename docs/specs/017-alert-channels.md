@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | In progress (waiting for a real webhook URL, D23) |
 | **Phase** | 3 |
 | **Depends on** | 016 |
 | **Domain** | Alerting |
@@ -262,13 +262,13 @@ On create, when checked, `Alerting::AttachToAllChecks` inserts `check_alert_chan
 
 ## Done when
 
-- [ ] Every task below is complete.
+- [x] Every task below is complete.
 - [ ] A Slack or Discord channel added in development receives a real test message (the user provides a webhook URL; the agent does not create accounts).
-- [ ] Down and up alerts reach chat channels chosen on a monitor.
-- [ ] A 404 from a provider disables the channel and shows the reason.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
-- [ ] `.env.example` has the three Telegram keys.
+- [x] Down and up alerts reach chat channels chosen on a monitor.
+- [x] A 404 from a provider disables the channel and shows the reason.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] `.env.example` has the three Telegram keys.
 
 ## Tasks
 
@@ -287,4 +287,28 @@ None.
 
 ## Implementation notes
 
-None yet.
+- **Registry:** `Alerting::ChannelTypes` drives the `AlertChannel` kind enum and `Alerting::Channels.for`. The type has a
+  `webhook_url?` helper. Senders share `Alerting::Channels::ChatChannel` (payload, success and gone rules per provider)
+  and `WebhookSender` (HTTP and status mapping). Telegram uses the same sender with the Bot API URL.
+- **Errors:** `Alerting::DeliveryError` gained `retry_in` and `permanent?`. `DeliverAlertJob` now retries by hand
+  (`retry_job`) instead of `retry_on`, because the wait depends on the error. Waits without `retry_in` match the old
+  `polynomially_longer` curve without jitter (3 s, 18 s, 83 s, 258 s). 5 attempts, as before. The URL is never put in an
+  error message (it is a secret, and the Telegram one holds the bot token).
+- **Timeline copy:** "Email alert sent to ..." became "%{kind} alert sent to ...", with `channel_kind` stored in the event
+  data. Old events have no kind and still read "Email".
+- **Email:** the mailer is unchanged for down, up and expiry (the spec allows it). `AlertMailer#test_alert` was added for
+  "Send test" on email channels. Expiry wording moved to `Alerting::ExpiryWording`, shared with the chat messages.
+- **Telegram replies** go back in the webhook response body (`{ method: "sendMessage", ... }`), so linking needs no
+  outbound request. Rate limit is 60 per minute by IP.
+- **Google Chat** text is sent as is (the spec lists escaping for Telegram only). Slack text is escaped for mrkdwn.
+  Discord mentions are turned off (`allowed_mentions: { parse: [] }`), so a monitor name cannot ping `@everyone`.
+- **Monitor form:** inactive channels are shown with a badge and cannot be ticked. A monitor already linked to one keeps
+  the link through a hidden field, so saving the form does not drop it. Channels load only when the form renders
+  (Bullet flagged an unused preload before redirects).
+- **Logos** are simple placeholder marks drawn for Upscope (`app/assets/images/providers/SOURCES.md`), to be replaced
+  with press kit artwork before launch (D22).
+- **Manual check in development** (rolled back): test messages to made-up Slack and Discord webhook URLs got a real
+  404 from each provider, and both were treated as "gone" with the reason text. The Integrations page, both add forms
+  and the monitor form render. A real message to a real channel waits for a webhook URL from the user (D23).
+- **Not checked live:** Telegram linking needs a public URL for the bot webhook (the spec does not require it). It is
+  covered by request specs.

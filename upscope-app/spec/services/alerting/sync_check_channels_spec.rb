@@ -26,4 +26,18 @@ RSpec.describe Alerting::SyncCheckChannels do
     expect(result).to eq([ mine.first.id ])
     expect(check.reload.alert_channels).to eq([ mine.first ])
   end
+  describe "rules (spec 019)" do
+    it "saves allowed rules, updates them, and ignores other values and foreign ids" do
+      first, second = mine
+      rules = { first.id.to_s => { "delay_minutes" => "5", "repeat_minutes" => "30" }, second.id.to_s => { "delay_minutes" => "7" },
+                foreign.id.to_s => { "delay_minutes" => "5" } }
+
+      described_class.new(check, [ first.id, second.id, foreign.id ], rules: rules).call
+      expect(check.check_alert_channels.order(:alert_channel_id).pluck(:alert_channel_id, :delay_minutes, :repeat_minutes))
+        .to eq([ [ first.id, 5, 30 ], [ second.id, 0, 0 ] ])
+
+      described_class.new(check, [ first.id ], rules: { first.id.to_s => { "delay_minutes" => "0", "repeat_minutes" => "60" } }).call
+      expect(check.check_alert_channels.sole).to have_attributes(delay_minutes: 0, repeat_minutes: 60)
+    end
+  end
 end

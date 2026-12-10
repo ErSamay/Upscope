@@ -12,7 +12,9 @@ module Ui
       alert: { icon: "x-circle", role: "alert", border: "border-down/40", icon_class: "text-down" }
     }.freeze
 
-    def initialize(flash:, inline: false)
+    # id: nil for a flash added to the page later (spec 017 notifications), so ids stay unique.
+    def initialize(flash:, inline: false, id: "flash")
+      @id = id
       @flash = flash
       @container = CONTAINERS.fetch(inline ? :inline : :floating)
     end

@@ -1,0 +1,31 @@
+{
+  "embeds": [
+    {
+      "title": "Down: Shop <prod> & co",
+      "description": "Timed out after 30 seconds",
+      "color": 15680580,
+      "timestamp": "2026-12-09T10:00:00Z",
+      "url": "https://app.upscope.test/incidents/42",
+      "fields": [
+        {
+          "name": "Monitor",
+          "value": "Shop <prod> & co",
+          "inline": true
+        },
+        {
+          "name": "Target",
+          "value": "https://shop.example.com",
+          "inline": true
+        },
+        {
+          "name": "Started",
+          "value": "Dec 9, 2026 15:30 IST",
+          "inline": true
+        }
+      ]
+    }
+  ],
+  "allowed_mentions": {
+    "parse": []
+  }
+}

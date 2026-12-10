@@ -60,4 +60,29 @@ RSpec.describe Alerting::Dispatch do
       expect(AlertDelivery.sole).to have_attributes(expiry_reminder: reminder, incident: nil, alert_channel: wanted, event: "ssl_expiry")
     end
   end
+  describe "delay (spec 019)" do
+    it "schedules a delayed down alert from when the incident opened, and writes the timeline" do
+      delayed = channel
+      immediate = channel
+      CheckAlertChannel.find_by!(alert_channel: delayed).update!(delay_minutes: 5)
+      due = incident.created_at + 5.minutes
+
+      expect { described_class.new(source: incident, event: :down).call }
+        .to have_enqueued_job(Alerting::DeliverAlertJob).at(due).exactly(:once)
+        .and have_enqueued_job(Alerting::DeliverAlertJob).exactly(2).times
+
+      expect(AlertDelivery.find_by!(alert_channel: delayed).deliver_after).to be_within(1.second).of(due)
+      expect(AlertDelivery.find_by!(alert_channel: immediate).deliver_after).to be_nil
+      event = incident.events.alert_delayed.sole
+      expect(event.data).to include("channel_name" => delayed.name, "delay_minutes" => 5)
+    end
+
+    it "does not delay up alerts" do
+      CheckAlertChannel.find_by!(alert_channel: channel).update!(delay_minutes: 5)
+
+      described_class.new(source: incident, event: :up).call
+
+      expect(AlertDelivery.sole.deliver_after).to be_nil
+    end
+  end
 end

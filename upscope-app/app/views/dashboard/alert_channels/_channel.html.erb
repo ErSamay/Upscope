@@ -1,0 +1,41 @@
+<%# One row of "Your channels" (spec 017). Locals: channel, monitor_counts %>
+<% count = monitor_counts.fetch(channel.id, 0) %>
+<tr id="<%= dom_id(channel) %>" class="border-t border-line">
+  <td class="<%= Ui::TableComponent::CELL %>">
+    <span class="flex items-center gap-3">
+      <%= render Alerting::ChannelIconComponent.new(kind: channel.kind, size: 20) %>
+      <span class="flex flex-col">
+        <span class="font-medium"><%= channel.email? ? t("alerting.channel_label.email", address: channel.email_address || channel.name) : channel.name %></span>
+        <span class="text-xs text-fg-muted"><%= t(channel.channel_type.label_key) %></span>
+      </span>
+    </span>
+    <% if channel.disabled_at %>
+      <p class="mt-1 text-xs text-warn" data-testid="disabled-reason">
+        <%= t(".disabled", date: l(channel.disabled_at.to_date, format: :expiry), reason: channel.disabled_reason) %>
+      </p>
+    <% end %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= alert_channel_events(channel) %></td>
+  <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= count %></td>
+  <td class="<%= Ui::TableComponent::CELL %>">
+    <%= render Ui::BadgeComponent.new(label: t("alerting.states.#{channel.state}"),
+                                      tone: { active: :up, disabled: :warn, waiting: :info }.fetch(channel.state)) %>
+  </td>
+  <td class="<%= Ui::TableComponent::CELL %> w-12 text-right">
+    <%= render Ui::DropdownComponent.new(align: :right) do |menu| %>
+      <% menu.with_trigger do %>
+        <%= render Ui::IconComponent.new(name: "ellipsis-horizontal", size: 16) %>
+        <span class="sr-only"><%= t(".menu", name: channel.name) %></span>
+      <% end %>
+      <% menu.with_item(label: t(".test"), href: alert_channel_test_path(channel), method: :post) %>
+      <% menu.with_item(label: t(".edit"), href: edit_alert_channel_path(channel)) %>
+      <% unless channel.email? %>
+        <% menu.with_item(label: t(".delete"), tone: :danger,
+                          data: { action: "ui--modal#open", "ui--modal-id-param": "delete-channel-#{channel.id}" }) %>
+      <% end %>
+    <% end %>
+    <% unless channel.email? %>
+      <%= render "dashboard/alert_channels/delete_modal", channel: channel, count: count %>
+    <% end %>
+  </td>
+</tr>
