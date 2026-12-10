@@ -4,7 +4,6 @@ module Dashboard
     PERIODS = { "24h" => 1.day, "7d" => 7.days, "30d" => 30.days, "365d" => 365.days }.freeze
 
     before_action :set_check, only: %i[show edit update destroy]
-    before_action :set_alert_channels, only: %i[new create edit update]
 
     # ::Checks, because Dashboard::Checks (pause and bulk controllers) would be found first.
     def index
@@ -47,7 +46,7 @@ module Dashboard
       return render(:picker, status: :unprocessable_content) unless Monitoring::CheckTypes.find(check_params[:kind] || "http")
 
       @check = Monitoring::CreateCheck.new(account: Current.account, params: check_params, user: Current.user,
-                                           alert_channel_ids: alert_channel_ids).call
+                                           alert_channel_ids: alert_channel_ids, channel_rules: channel_rules).call
       @selected_channel_ids = submitted_channel_ids
 
       if @check.persisted?
@@ -84,14 +83,35 @@ module Dashboard
       @check = authorize Current.account.checks.find(params[:id])
     end
 
-    def set_alert_channels
-      @alert_channels = Current.account.alert_channels.includes(membership: :user).ordered
+    # Loaded only when the form renders, not before a redirect. Only email channels show their
+    # member's address (spec 017 adds chat channels).
+    def form_alert_channels
+      @form_alert_channels ||= Current.account.alert_channels.ordered.to_a.tap do |channels|
+        ActiveRecord::Associations::Preloader.new(records: channels.select(&:email?), associations: { membership: :user }).call
+      end
+    end
+    helper_method :form_alert_channels
+
+    # { channel_id => { delay_minutes:, repeat_minutes: } }: saved rules, then the submitted ones after an error (spec 019).
+    def form_channel_rules
+      saved = @check.persisted? ? @check.check_alert_channels.to_h { [ it.alert_channel_id, { delay_minutes: it.delay_minutes, repeat_minutes: it.repeat_minutes } ] } : {}
+      submitted = channel_rules.to_h { |id, raw| [ id.to_i, Alerting::SyncCheckChannels.rule(raw) ] }
+      saved.merge(submitted) { |_, old, new| old.merge(new) }
+    end
+    helper_method :form_channel_rules
+
+    # Submitted delay and repeat per channel id. Values are checked against allow lists in SyncCheckChannels.
+    def channel_rules
+      raw = params.dig(:check, :channel_rules)
+      return {} unless raw.respond_to?(:each_pair)
+
+      raw.each_pair.to_h { |id, rule| [ id.to_s, rule.respond_to?(:permit) ? rule.permit(:delay_minutes, :repeat_minutes).to_h : {} ] }
     end
 
     def save_with_channels
       Check.transaction do
         saved = @check.save
-        Alerting::SyncCheckChannels.new(@check, alert_channel_ids).call if saved && !alert_channel_ids.nil?
+        Alerting::SyncCheckChannels.new(@check, alert_channel_ids, rules: channel_rules).call if saved && !alert_channel_ids.nil?
         saved
       end
     end

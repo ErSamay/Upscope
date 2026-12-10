@@ -5,11 +5,19 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from Current.account, :incidents %>
 
+<% if @storm_id %>
+  <%# Spec 020. %>
+  <p class="mb-4 flex flex-wrap items-center gap-3 text-sm text-fg">
+    <span data-testid="storm-filter"><%= t(".storm_filter", id: @storm_id) %></span>
+    <%= link_to t(".clear_filter"), incidents_path, class: "text-primary hover:underline" %>
+  </p>
+<% end %>
+
 <%= render Ui::TabsComponent.new(label: t(".tabs.label")) do |tabs| %>
-  <% tabs.with_tab(label: t(".tabs.all"), href: incidents_path(check_id: @check_id), active: @status.nil?) %>
-  <% tabs.with_tab(label: t(".tabs.ongoing"), href: incidents_path(status: "ongoing", check_id: @check_id),
+  <% tabs.with_tab(label: t(".tabs.all"), href: incidents_path(check_id: @check_id, storm_id: @storm_id), active: @status.nil?) %>
+  <% tabs.with_tab(label: t(".tabs.ongoing"), href: incidents_path(status: "ongoing", check_id: @check_id, storm_id: @storm_id),
                    active: @status == "ongoing") %>
-  <% tabs.with_tab(label: t(".tabs.resolved"), href: incidents_path(status: "resolved", check_id: @check_id),
+  <% tabs.with_tab(label: t(".tabs.resolved"), href: incidents_path(status: "resolved", check_id: @check_id, storm_id: @storm_id),
                    active: @status == "resolved") %>
 <% end %>
 

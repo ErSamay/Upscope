@@ -1,13 +1,9 @@
 module Alerting
-  # One channel class per alert channel kind (spec 007). Spec 017 adds more.
+  # The sender class of a channel kind, from Alerting::ChannelTypes (spec 017).
   module Channels
-    REGISTRY = {
-      "email" => "Alerting::Channels::EmailChannel"
-    }.freeze
-
     # Raises KeyError for an unknown kind.
     def self.for(kind)
-      REGISTRY.fetch(kind.to_s).constantize
+      ChannelTypes.find!(kind).sender_class.constantize
     end
   end
 end

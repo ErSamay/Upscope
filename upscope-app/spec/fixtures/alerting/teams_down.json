@@ -1,0 +1,52 @@
+{
+  "type": "message",
+  "attachments": [
+    {
+      "contentType": "application/vnd.microsoft.card.adaptive",
+      "content": {
+        "type": "AdaptiveCard",
+        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+        "version": "1.4",
+        "body": [
+          {
+            "type": "TextBlock",
+            "text": "Down: Shop <prod> & co",
+            "weight": "Bolder",
+            "size": "Medium",
+            "wrap": true,
+            "color": "Attention"
+          },
+          {
+            "type": "TextBlock",
+            "text": "Timed out after 30 seconds",
+            "wrap": true
+          },
+          {
+            "type": "FactSet",
+            "facts": [
+              {
+                "title": "Monitor",
+                "value": "Shop <prod> & co"
+              },
+              {
+                "title": "Target",
+                "value": "https://shop.example.com"
+              },
+              {
+                "title": "Started",
+                "value": "Dec 9, 2026 15:30 IST"
+              }
+            ]
+          }
+        ],
+        "actions": [
+          {
+            "type": "Action.OpenUrl",
+            "title": "View incident",
+            "url": "https://app.upscope.test/incidents/42"
+          }
+        ]
+      }
+    }
+  ]
+}

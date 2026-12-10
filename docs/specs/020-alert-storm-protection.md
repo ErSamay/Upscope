@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 3 |
 | **Depends on** | 019 |
 | **Domain** | Alerting |
@@ -171,11 +171,11 @@ database action (guardrail 4), so it is not used. The lock test above proves the
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] End-to-end storm test passes.
-- [ ] Without protection enabled, every earlier alert test passes unchanged.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] End-to-end storm test passes.
+- [x] Without protection enabled, every earlier alert test passes unchanged.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -192,4 +192,18 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200501` to `20261210200511`, one `strong_migrations` step each, no `safety_assured`:
+  settings, `alert_storms`, then for incidents and for deliveries: column (index built concurrently),
+  foreign key with `validate: false`, validate. The delivery check became
+  `num_nonnulls(incident_id, expiry_reminder_id, alert_storm_id) = 1` (`alert_deliveries_one_of_three_sources`),
+  added unvalidated, validated, then the old `alert_deliveries_one_source` was removed (approved by the user).
+- Storm deliveries cascade with their storm (not nullify), so no delivery can lose its only source.
+- Threshold types are stored as `count` and `percent`. "Active monitors" means monitors that are not paused.
+- `Alerting::DispatchStorm` sends storm alerts. `storm_ended` goes to the channels whose `storm_started` row is
+  sent or pending.
+- Suppressed down reminders keep their schedule, so reminders resume after the storm. Suppressed alerts write
+  `alert_suppressed` with the reason "Suppressed by alert storm protection".
+- The new incident that a storm suppresses gets no delivery rows at all (the hook does not dispatch), as the spec says.
+- The lock uses `connection.execute`: `pg_advisory_xact_lock` returns `void`, which Rails cannot type.
+- Storm emails reuse the chat message text: one `AlertMailer#storm` for both events.
+- Webhook storm events send `monitor: null` and a `storm` object with `url`.

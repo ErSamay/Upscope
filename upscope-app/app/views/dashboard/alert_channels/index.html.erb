@@ -1,0 +1,40 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :integrations %>
+
+<%# Spec 020. The page is for owners and admins only (AlertChannelPolicy#index?), like StormProtectionPolicy. %>
+<%= render "dashboard/alert_channels/storm_protection", account: @storm_account %>
+
+<section class="space-y-3" aria-labelledby="alert-channel-types">
+  <h2 id="alert-channel-types" class="text-sm font-semibold text-fg"><%= t(".types") %></h2>
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <% Alerting::ChannelTypes.all.each do |type| %>
+      <div class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4" data-testid="channel-type-<%= type.key %>">
+        <div class="flex items-center gap-3">
+          <%= render Alerting::ChannelIconComponent.new(kind: type.key, size: 24) %>
+          <h3 class="text-sm font-semibold text-fg"><%= t(type.label_key) %></h3>
+        </div>
+        <p class="flex-1 text-sm text-fg-muted"><%= t("alerting.types.#{type.key}.description") %></p>
+        <div>
+          <% if type.key == "email" %>
+            <%# Email channels come with each member (spec 007). %>
+          <% elsif type.key == "telegram" && !Alerting::Telegram.configured? %>
+            <p class="text-xs text-fg-muted"><%= t(".telegram_not_configured") %></p>
+          <% elsif type.key == "telegram" %>
+            <%= button_to t(".add"), alert_channels_path, params: { alert_channel: { kind: "telegram" } },
+                          class: Ui::ButtonComponent.classes(variant: :secondary, size: :sm), form: { class: "contents" } %>
+          <% else %>
+            <%= render Ui::ButtonComponent.new(label: t(".add"), variant: :secondary, size: :sm, href: new_alert_channel_path(kind: type.key)) %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="space-y-3" aria-labelledby="your-channels">
+  <h2 id="your-channels" class="text-sm font-semibold text-fg"><%= t(".yours") %></h2>
+  <%= render Ui::TableComponent.new(columns: [ t(".columns.name"), t(".columns.events"), t(".columns.monitors"), t(".columns.state"), "" ]) do %>
+    <%= render partial: "dashboard/alert_channels/channel", collection: @channels, locals: { monitor_counts: @monitor_counts } %>
+  <% end %>
+</section>

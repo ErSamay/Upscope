@@ -1,0 +1,12 @@
+<%# Locals: channel, count %>
+<%= render Ui::ModalComponent.new(id: "delete-channel-#{channel.id}", title: t("dashboard.alert_channels.channel.delete")) do |modal| %>
+  <% modal.with_body do %>
+    <p class="text-left"><%= t("dashboard.alert_channels.channel.delete_confirm", name: channel.name) %></p>
+    <p class="mt-2 text-left text-fg-muted"><%= t("dashboard.alert_channels.channel.used_by", count: count) %></p>
+  <% end %>
+  <% modal.with_footer do %>
+    <%= render Ui::ButtonComponent.new(label: t("dashboard.alert_channels.form.cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+    <%= button_to t("dashboard.alert_channels.channel.delete_button"), alert_channel_path(channel), method: :delete,
+                  class: Ui::ButtonComponent.classes(variant: :danger) %>
+  <% end %>
+<% end %>

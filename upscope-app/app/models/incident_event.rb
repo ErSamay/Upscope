@@ -22,7 +22,8 @@
 class IncidentEvent < ApplicationRecord
   belongs_to :incident
 
-  enum :kind, { opened: "opened", resolved: "resolved", alert_sent: "alert_sent", alert_failed: "alert_failed" },
+  enum :kind, { opened: "opened", resolved: "resolved", alert_sent: "alert_sent", alert_failed: "alert_failed",
+                alert_delayed: "alert_delayed", alert_cancelled: "alert_cancelled", alert_suppressed: "alert_suppressed" },
        validate: true
 
   validates :occurred_at, presence: true

@@ -97,10 +97,10 @@ A spec is finished before the next one starts.
 
 | # | Spec | Depends on | Status |
 |---|---|---|---|
-| 017 | [Alert channels: Slack, Discord, Telegram, Teams (Workflows), Google Chat](017-alert-channels.md) | 016 | Ready |
-| 018 | [Webhooks: signed JSON, versioned payload](018-webhooks.md) | 017 | Ready |
-| 019 | [Alert rules: delay and repeat](019-alert-delay-repeat.md) | 018 | Ready |
-| 020 | [Alert storm protection](020-alert-storm-protection.md) | 019 | Ready |
+| 017 | [Alert channels: Slack, Discord, Telegram, Teams (Workflows), Google Chat](017-alert-channels.md) | 016 | In progress |
+| 018 | [Webhooks: signed JSON, versioned payload](018-webhooks.md) | 017 | Done |
+| 019 | [Alert rules: delay and repeat](019-alert-delay-repeat.md) | 018 | Done |
+| 020 | [Alert storm protection](020-alert-storm-protection.md) | 019 | Done |
 
 ### Phase 4: Status pages
 

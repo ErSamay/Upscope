@@ -1,0 +1,40 @@
+<%# Delay and repeat of one channel on this monitor (spec 019): summary, gear button and modal. The modal only
+    closes; the values are saved with the form. Locals: channel, rule ({ delay_minutes:, repeat_minutes: }) %>
+<% delay = rule[:delay_minutes].to_i %>
+<% repeat = rule[:repeat_minutes].to_i %>
+<% modal_id = "channel-rule-#{channel.id}" %>
+<div class="flex items-center gap-2 pl-7" data-controller="checks--channel-rule">
+  <span class="text-xs text-fg-muted" data-checks--channel-rule-target="summary" data-testid="rule-summary-<%= channel.id %>"><%= channel_rule_summary(delay, repeat) %></span>
+  <button type="button" class="rounded p-1 text-fg-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          data-action="ui--modal#open" data-ui--modal-id-param="<%= modal_id %>" aria-label="<%= t("dashboard.checks.channel_rule.open", name: channel.name) %>">
+    <%= render Ui::IconComponent.new(name: "adjustments-horizontal", size: 16) %>
+  </button>
+  <%= render Ui::ModalComponent.new(id: modal_id, title: t("dashboard.checks.channel_rule.title")) do |modal| %>
+    <% modal.with_body do %>
+      <div class="space-y-4">
+        <p class="text-fg-muted"><%= t("dashboard.checks.channel_rule.help") %></p>
+        <div class="space-y-1.5">
+          <label for="<%= modal_id %>-delay" class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.checks.channel_rule.delay") %></label>
+          <select id="<%= modal_id %>-delay" name="check[channel_rules][<%= channel.id %>][delay_minutes]" class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %>"
+                  data-checks--channel-rule-target="delay" data-action="checks--channel-rule#update">
+            <% CheckAlertChannel::DELAYS.each do |minutes| %>
+              <option value="<%= minutes %>" data-summary="<%= channel_delay_label(minutes) %>" <%= "selected" if minutes == delay %>><%= channel_delay_label(minutes) %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label for="<%= modal_id %>-repeat" class="<%= UiFormBuilder::LABEL %>"><%= t("dashboard.checks.channel_rule.repeat") %></label>
+          <select id="<%= modal_id %>-repeat" name="check[channel_rules][<%= channel.id %>][repeat_minutes]" class="<%= UiFormBuilder::INPUT %> <%= UiFormBuilder::INPUT_VALID %>"
+                  data-checks--channel-rule-target="repeat" data-action="checks--channel-rule#update">
+            <% CheckAlertChannel::REPEATS.each do |minutes| %>
+              <option value="<%= minutes %>" data-summary="<%= channel_repeat_summary(minutes) %>" <%= "selected" if minutes == repeat %>><%= channel_repeat_label(minutes) %></option>
+            <% end %>
+          </select>
+        </div>
+      </div>
+    <% end %>
+    <% modal.with_footer do %>
+      <%= render Ui::ButtonComponent.new(label: t("dashboard.checks.channel_rule.done"), data: { action: "ui--modal#close" }) %>
+    <% end %>
+  <% end %>
+</div>

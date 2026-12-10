@@ -24,4 +24,27 @@ RSpec.describe Alerting::DeliverAlertJob do
   it "discards a deleted delivery" do
     expect { described_class.perform_now(-1) }.not_to raise_error
   end
+  describe "provider waits (spec 017)" do
+    let(:channel) { create(:alert_channel, :slack, account: delivery.account) }
+
+    before do
+      delivery.update!(alert_channel: channel)
+      stub_dns("hooks.slack.com" => "52.1.2.3")
+    end
+
+    it "waits as long as the provider asked, capped at 10 minutes" do
+      stub_request(:post, channel.webhook_url).to_return({ status: 429, headers: { "Retry-After" => "3" } },
+                                                         { status: 429, headers: { "Retry-After" => "3600" } })
+
+      expect { described_class.perform_now(delivery.id) }.to have_enqueued_job(described_class).at(a_value_within(1.second).of(3.seconds.from_now))
+      expect { described_class.perform_now(delivery.id) }.to have_enqueued_job(described_class).at(a_value_within(1.second).of(10.minutes.from_now))
+    end
+
+    it "fails at once on a permanent error" do
+      stub_request(:post, channel.webhook_url).to_return(status: 400, body: "invalid_payload")
+
+      expect { described_class.perform_now(delivery.id) }.not_to have_enqueued_job(described_class)
+      expect(delivery.reload).to have_attributes(status: "failed", attempts: 1, error_message: "Slack answered 400: invalid_payload")
+    end
+  end
 end

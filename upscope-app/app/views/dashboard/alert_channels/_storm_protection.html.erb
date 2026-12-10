@@ -1,0 +1,38 @@
+<%# Alert storm protection settings (spec 020). Locals: account %>
+<%= render Ui::CardComponent.new(title: t("dashboard.storm_protections.card.title")) do %>
+  <%= form_with model: account, url: storm_protection_path, method: :patch, class: "space-y-5", data: { testid: "storm-protection" } do |f| %>
+    <p class="text-sm text-fg-muted"><%= t("dashboard.storm_protections.card.help") %></p>
+    <%= f.toggle :storm_protection_enabled, label: t("dashboard.storm_protections.card.enabled") %>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <%= f.number_field :storm_threshold_value, label: t("dashboard.storm_protections.card.threshold"), min: 1, max: 1000, step: 1 %>
+      <%= f.select :storm_threshold_type, Account::STORM_THRESHOLD_TYPES.map { [ t("dashboard.storm_protections.card.types.#{it}"), it ] },
+                   label: t("dashboard.storm_protections.card.threshold_type") %>
+    </div>
+    <div class="space-y-1.5" data-controller="range-label" data-range-label-unit-value="<%= t("dashboard.storm_protections.card.minutes_unit") %>">
+      <div class="flex items-center justify-between">
+        <%= f.label :storm_window_seconds, t("dashboard.storm_protections.card.window"), class: UiFormBuilder::LABEL %>
+        <span class="text-sm text-fg" data-range-label-target="output" data-testid="storm-window-value">
+          <%= t("dashboard.storm_protections.card.minutes", count: account.storm_window_seconds / 60) %>
+        </span>
+      </div>
+      <%= f.range_field :storm_window_seconds, min: Account::STORM_WINDOWS.first, max: Account::STORM_WINDOWS.last, step: 60,
+                        class: "w-full accent-primary", list: "storm-window-marks",
+                        data: { range_label_target: "input", action: "range-label#update" } %>
+      <datalist id="storm-window-marks">
+        <% [ 60, 300, 600, 900 ].each do |seconds| %><option value="<%= seconds %>"></option><% end %>
+      </datalist>
+      <%# Each label sits at its mark: (value - min) / (max - min) of the track width. %>
+      <div class="relative h-4 text-xs text-fg-muted" aria-hidden="true">
+        <% [ 1, 5, 10, 15 ].each do |minutes| %>
+          <% left = ((minutes * 60) - Account::STORM_WINDOWS.first) * 100.0 / (Account::STORM_WINDOWS.last - Account::STORM_WINDOWS.first) %>
+          <% shift = { 1 => "translate-x-0", 15 => "-translate-x-full" }.fetch(minutes, "-translate-x-1/2") %>
+          <span class="absolute top-0 whitespace-nowrap <%= shift %>" style="left: <%= left.round(2) %>%"><%= t("dashboard.storm_protections.card.minutes", count: minutes) %></span>
+        <% end %>
+      </div>
+      <% if account.errors[:storm_window_seconds].any? %>
+        <p class="<%= UiFormBuilder::ERROR %>"><%= account.errors[:storm_window_seconds].first %></p>
+      <% end %>
+    </div>
+    <%= f.submit t("dashboard.storm_protections.card.save"), variant: :secondary %>
+  <% end %>
+<% end %>

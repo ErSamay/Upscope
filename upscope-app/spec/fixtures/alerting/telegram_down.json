@@ -1,0 +1,6 @@
+{
+  "chat_id": -100123,
+  "text": "<b>Down: Shop &lt;prod&gt; &amp; co</b>\n\nTimed out after 30 seconds\nMonitor: Shop &lt;prod&gt; &amp; co\nTarget: https://shop.example.com\nStarted: Dec 9, 2026 15:30 IST\n\n<a href=\"https://app.upscope.test/incidents/42\">View incident</a>",
+  "parse_mode": "HTML",
+  "disable_web_page_preview": true
+}

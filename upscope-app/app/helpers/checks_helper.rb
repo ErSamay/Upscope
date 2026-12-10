@@ -21,6 +21,30 @@ module ChecksHelper
     parts.join(", ")
   end
 
+  # Delay and repeat labels of the channel rule modal (spec 019).
+  def channel_delay_label(minutes)
+    minutes.zero? ? t("dashboard.checks.channel_rule.immediately") : t("dashboard.checks.channel_rule.after", duration: rule_duration(minutes))
+  end
+
+  def channel_repeat_label(minutes)
+    minutes.zero? ? t("dashboard.checks.channel_rule.never") : t("dashboard.checks.channel_rule.every", duration: rule_duration(minutes))
+  end
+
+  def channel_repeat_summary(minutes)
+    minutes.zero? ? t("dashboard.checks.channel_rule.no_repeat") : t("dashboard.checks.channel_rule.repeat_every", duration: rule_duration(minutes))
+  end
+
+  # "Immediately, no repeat" or "After 5 min, repeat every 30 min".
+  def channel_rule_summary(delay, repeat)
+    "#{channel_delay_label(delay)}, #{channel_repeat_summary(repeat)}"
+  end
+
+  def rule_duration(minutes)
+    return t("dashboard.checks.channel_rule.minutes", count: minutes) if minutes < 60
+
+    t("dashboard.checks.channel_rule.hours", count: minutes / 60)
+  end
+
   def check_response_time(check)
     return "-" if check.last_response_time_ms.nil?
 

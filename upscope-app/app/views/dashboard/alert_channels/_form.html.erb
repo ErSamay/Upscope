@@ -1,0 +1,64 @@
+<%# Add or edit a channel (spec 017). Locals: channel, attach_to_all %>
+<div class="max-w-2xl space-y-6">
+  <% if channel.disabled_at %>
+    <div class="rounded-lg border border-warn/40 bg-surface p-4 text-sm text-fg" role="alert">
+      <%= t(".disabled", date: l(channel.disabled_at.to_date, format: :expiry), reason: channel.disabled_reason) %>
+    </div>
+  <% end %>
+
+  <% if channel.telegram? && channel.persisted? %>
+    <%= render "dashboard/alert_channels/types/telegram", channel: channel %>
+  <% end %>
+
+  <% if channel.webhook? && channel.persisted? %>
+    <%= render "dashboard/alert_channels/types/signing_secret", channel: channel %>
+  <% end %>
+
+  <%= form_with model: channel, url: channel.persisted? ? alert_channel_path(channel) : alert_channels_path, class: "space-y-6" do |f| %>
+    <%= render Ui::CardComponent.new(title: t(channel.channel_type.label_key)) do %>
+      <div class="space-y-5">
+        <% if channel.new_record? %><%= hidden_field_tag "alert_channel[kind]", channel.kind, id: nil %><% end %>
+        <% unless channel.email? %>
+          <%= f.text_field :name, maxlength: AlertChannel::NAME_MAX, required: true %>
+        <% end %>
+        <% if channel.channel_type.webhook_url? %>
+          <%= render "dashboard/alert_channels/types/webhook_url", f: f, channel: channel %>
+        <% end %>
+        <% if channel.webhook? %>
+          <%= render "dashboard/alert_channels/types/webhook", channel: channel %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= render Ui::CardComponent.new(title: t(".events")) do %>
+      <div class="space-y-4">
+        <%= f.toggle :notify_down, label: t(".notify_down") %>
+        <%= f.toggle :notify_up, label: t(".notify_up") %>
+        <%= f.toggle :notify_expiry, label: t(".notify_expiry") %>
+        <% if channel.new_record? %>
+          <label class="flex items-start gap-3">
+            <%= hidden_field_tag "alert_channel[attach_to_all]", "0", id: nil %>
+            <%= check_box_tag "alert_channel[attach_to_all]", "1", attach_to_all, class: UiFormBuilder::CHECK_BOX %>
+            <span class="<%= UiFormBuilder::LABEL %>"><%= t(".attach_to_all") %></span>
+          </label>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="flex items-center gap-3">
+      <%= f.submit channel.new_record? ? t(".create") : t(".update") %>
+      <%= render Ui::ButtonComponent.new(label: t(".cancel"), variant: :ghost, href: alert_channels_path) %>
+    </div>
+  <% end %>
+
+  <% if channel.persisted? && !channel.email? %>
+    <%= render Ui::CardComponent.new(title: t(".danger_card")) do %>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="text-sm text-fg-muted"><%= t(".danger_body") %></p>
+        <%= render Ui::ButtonComponent.new(label: t("dashboard.alert_channels.channel.delete"), variant: :danger,
+              data: { action: "ui--modal#open", "ui--modal-id-param": "delete-channel-#{channel.id}" }) %>
+      </div>
+    <% end %>
+    <%= render "dashboard/alert_channels/delete_modal", channel: channel, count: channel.check_alert_channels.count %>
+  <% end %>
+</div>

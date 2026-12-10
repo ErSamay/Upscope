@@ -5,11 +5,15 @@ require "rails_helper"
 # Table name: accounts
 # Database name: primary
 #
-#  id         :bigint           not null, primary key
-#  name       :string           not null
-#  timezone   :string           default("Etc/UTC"), not null
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
+#  id                       :bigint           not null, primary key
+#  name                     :string           not null
+#  storm_protection_enabled :boolean          default(FALSE), not null
+#  storm_threshold_type     :string           default("count"), not null
+#  storm_threshold_value    :integer          default(5), not null
+#  storm_window_seconds     :integer          default(300), not null
+#  timezone                 :string           default("Etc/UTC"), not null
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
 #
 RSpec.describe Account, type: :model do
   subject { build(:account) }
@@ -32,5 +36,36 @@ RSpec.describe Account, type: :model do
 
   it "defaults the timezone to UTC" do
     expect(described_class.new.timezone).to eq("Etc/UTC")
+  end
+  describe "alert storm settings (spec 020)" do
+    it "defaults to off, 5 monitors and 5 minutes" do
+      expect(described_class.new).to have_attributes(storm_protection_enabled: false, storm_threshold_type: "count",
+                                                     storm_threshold_value: 5, storm_window_seconds: 300)
+    end
+
+    it "checks the threshold range of each type and the window steps" do
+      account = build(:account)
+
+      expect(account.tap { it.storm_threshold_value = 1 }).not_to be_valid
+      expect(account.tap { it.storm_threshold_value = 1001 }).not_to be_valid
+      expect(account.tap { it.storm_threshold_value = 1000 }).to be_valid
+      expect(account.tap { it.storm_threshold_type = "percent"; it.storm_threshold_value = 101 }).not_to be_valid
+      expect(account.tap { it.storm_threshold_value = 1 }).to be_valid
+      expect(account.tap { it.storm_threshold_type = "share" }).not_to be_valid
+      account.storm_threshold_type = "count"
+      account.storm_threshold_value = 5
+      expect(account.tap { it.storm_window_seconds = 90 }).not_to be_valid
+      expect(account.tap { it.storm_window_seconds = 900 }).to be_valid
+      expect(account.tap { it.storm_window_seconds = 960 }).not_to be_valid
+    end
+
+    it "turns a percent into a count, rounded up and at least 2" do
+      account = build(:account, storm_threshold_type: "percent", storm_threshold_value: 10)
+
+      expect(account.storm_threshold_for(12)).to eq(2)
+      expect(account.storm_threshold_for(3)).to eq(2)
+      expect(account.storm_threshold_for(45)).to eq(5)
+      expect(build(:account, storm_threshold_value: 7).storm_threshold_for(500)).to eq(7)
+    end
   end
 end

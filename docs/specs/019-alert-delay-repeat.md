@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 3 |
 | **Depends on** | 018 |
 | **Domain** | Alerting |
@@ -156,11 +156,11 @@ Webhook payload (spec 018): add `"reminder": n` (0 for the first alert) to `moni
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] The three end-to-end timeline cases pass.
-- [ ] The modal looks and works like the research screenshot, in Upscope's theme.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] The three end-to-end timeline cases pass.
+- [x] The modal looks and works like the research screenshot, in Upscope's theme.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -176,4 +176,16 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200401` (rules on `check_alert_channels`) and `20261210200402` (`alert_deliveries.deliver_after`).
+- `Alerting::Dispatch` reads delays in one query and only for `down` from an incident. Immediate jobs go out with
+  `perform_all_later`; delayed ones with `set(wait_until:)`. The `alert_delayed` event stores `deliver_after` (UTC ISO 8601)
+  and `delay_minutes`.
+- `Alerting::Deliver` holds `MAX_REPEATS = 48`. The cancel and skip rules run before the channel's own skip reason.
+  `alert_sent` events now store `sequence`, which the timeline uses for "Reminder n sent to ...".
+- `Alerting::RepeatAlertJob` also stops when the channel no longer wants down alerts or is disabled (`wants?`).
+  A retryable failure of a reminder continues in `DeliverAlertJob` with its usual waits.
+- Reminder emails use the subject "[Down] Still down: {name} (for {duration})". Chat and webhook titles use
+  "Still down: {name} (for {duration})" and add a "Down for" field.
+- The form keeps submitted rules after a validation error (`form_channel_rules`). Rules outside the allow lists are
+  dropped by `Alerting::SyncCheckChannels.rule`.
+- `spec/integration/alert_timeline_spec.rb` steps time to each due job, so it runs the 3 day case (48 reminders) in about a second.

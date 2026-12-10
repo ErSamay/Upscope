@@ -9,6 +9,8 @@ en:
     incidents:
       index:
         title: Incidents
+        storm_filter: "Incidents of alert storm #%{id}"
+        clear_filter: Show all incidents
         tabs:
           label: Filter incidents
           all: All
@@ -30,6 +32,7 @@ en:
           body: When a monitor goes down, you will see it here.
       show:
         title: Incident on %{name}
+        storm_badge: "Part of alert storm #%{id}"
         open_monitor: Open monitor
         timeline: Timeline
         summary:

@@ -59,6 +59,9 @@
             <% header.with_actions { content_for(:page_actions) } if content_for?(:page_actions) %>
           <% end %>
           <%= render Ui::FlashComponent.new(flash: flash, inline: true) %>
+          <%# Flashes sent later by jobs, for example a channel test result (spec 017). %>
+          <%= turbo_stream_from Current.user, :notifications %>
+          <div id="notifications" class="flex flex-col gap-2"></div>
           <%= yield %>
         </main>
       </div>

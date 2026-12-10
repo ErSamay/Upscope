@@ -1,33 +1,149 @@
-# Copy for email alerts (spec 007).
+# Copy for alerts: email (spec 007) and chat channels (spec 017).
 en:
   activerecord:
+    attributes:
+      account:
+        storm_threshold_value: Threshold
+        storm_threshold_type: Threshold type
+        storm_window_seconds: Time window
+      alert_channel:
+        secret:
+          webhook_url: Webhook URL
     errors:
       models:
         alert_delivery:
           attributes:
             base:
-              one_source: must belong to an incident or an expiry reminder, not both
+              one_source: must belong to exactly one incident, expiry reminder or alert storm
+        alert_channel:
+          attributes:
+            secret:
+              webhook_url:
+                https_only: must start with https://
+                credentials: must not contain a username or password
+                invalid_url: is not a valid URL
+                slack_url: must be a Slack incoming webhook URL (https://hooks.slack.com/services/...)
+                discord_url: must be a Discord webhook URL (https://discord.com/api/webhooks/...)
+                teams_url: must be a Teams Workflows webhook URL (https://...logic.azure.com/... or https://...powerplatform.com/...)
+                teams_connector_retired: "Microsoft retired these URLs. Create a Workflows webhook instead."
+                google_chat_url: must be a Google Chat webhook URL (https://chat.googleapis.com/v1/spaces/...)
+                url_private: points to a private or local address, which Upscope cannot send to
   time:
     formats:
       alert: "%b %-d, %Y %H:%M %Z"
   alerting:
     channel_label:
       email: "Email: %{address}"
+    types:
+      email:
+        label: Email
+        description: Every team member gets email alerts. Invite people to add more.
+      slack:
+        label: Slack
+        description: Post alerts to a Slack channel with an incoming webhook.
+        help_url: https://api.slack.com/messaging/webhooks
+      discord:
+        label: Discord
+        description: Post alerts to a Discord channel with a webhook.
+        help_url: https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks
+      teams:
+        label: Microsoft Teams
+        description: Post alerts to a Teams channel with a Workflows webhook.
+        help_url: https://support.microsoft.com/en-us/office/create-incoming-webhooks-with-workflows-for-microsoft-teams-8ae491c7-0394-4861-ba59-055e33f75498
+      google_chat:
+        label: Google Chat
+        description: Post alerts to a Google Chat space with a webhook.
+        help_url: https://developers.google.com/workspace/chat/quickstart/webhooks
+      telegram:
+        label: Telegram
+        description: Get alerts from the Upscope bot in a private chat or a group.
+      webhook:
+        label: Webhook
+        description: Send signed JSON to your own HTTPS endpoint.
+    states:
+      active: Active
+      disabled: Disabled
+      waiting: Waiting for Telegram
+    messages:
+      view_incident: View incident
+      open_monitor: Open monitor
+      open_upscope: Open Upscope
+      view_incidents: View incidents
+      fields:
+        monitor: Monitor
+        target: Target
+        started: Started
+        resolved: Resolved
+        expires_on: Expires on
+        issuer: Issuer
+        down_for: Down for
+      down:
+        title: "Down: %{name}"
+        reminder_title: "Still down: %{name} (for %{duration})"
+      up:
+        title: "Up: %{name}"
+        text: Back up after %{duration}
+      ssl:
+        title: "SSL certificate for %{name} %{when}"
+      domain:
+        title: "Domain %{name} %{when}"
+      test:
+        title: Test alert from Upscope
+        text: This is a test alert from Upscope.
+      storm_started:
+        title: "Alert storm: %{count} monitors went down in %{window}"
+        more: and %{count} more
+        minutes:
+          one: 1 minute
+          other: "%{count} minutes"
+      storm_ended:
+        title: Alert storm ended
+        text: "%{total} monitors went down. %{back} are back up."
+        still_down:
+          one: "1 is still down: %{names}"
+          other: "%{count} are still down: %{names}"
+    errors:
+      http_status: "%{provider} answered %{status}: %{body}"
+      redirect: "%{provider} answered %{status}. Redirects are not followed. Use the final URL."
+    disabled_reasons:
+      gone: "%{provider} says this webhook no longer exists (%{status})"
+      telegram_left: The bot was removed from this Telegram chat
+      endpoint_stop: Endpoint asked to stop (%{status})
+    telegram:
+      connected: Connected to Upscope. Alerts for your monitors will arrive here.
+      expired: This link has expired. Get a new one in Upscope.
+      help: Open Upscope, add a Telegram channel and press the link there to connect this chat.
     events:
       down: down
       up: up
       ssl_expiry: SSL expiry
       domain_expiry: domain expiry
+      storm_started: alert storm
+      storm_ended: alert storm ended
     skip:
       unconfirmed: Email not confirmed
       membership_gone: Member is no longer in the workspace
+      inactive: Channel is disabled or not connected
+      telegram_not_configured: Telegram is not configured on this server
+      no_down_sent: No down alert was sent
+      storm: Suppressed by alert storm protection
   alert_mailer:
+    test_alert:
+      subject: "[Test] Test alert from Upscope"
+      intro: This is a test alert from Upscope.
+      body: Email alerts for your monitors will arrive at this address.
+      open: Open Integrations
     cause: Cause
     started: Started
     resolved: Resolved
     view_incident: View incident
+    storm:
+      started_subject: "[Storm] %{count} monitors are down"
+      ended_subject: "[Storm over] %{back} of %{total} monitors are back up"
+      view_incidents: View incidents
     down:
       subject: "[Down] %{name} is down"
+      reminder_subject: "[Down] Still down: %{name} (for %{duration})"
       intro: "%{name} is down."
     up:
       subject: "[Up] %{name} is back up"
@@ -52,10 +168,145 @@ en:
         what_to_do: Renew the domain with your registrar.
   incidents:
     events:
-      alert_sent: Email alert sent to %{address} (%{event})
-      alert_failed: "Email alert to %{address} failed: %{error}"
+      alert_sent: "%{kind} alert sent to %{address} (%{event})"
+      alert_failed: "%{kind} alert to %{address} failed: %{error}"
+      reminder_sent: Reminder %{number} sent to %{address}
+      alert_delayed: Alert to %{address} scheduled for %{time} (delay %{minutes} min)
+      alert_cancelled: "Alert to %{address} cancelled: monitor recovered before the delay ended"
+      alert_suppressed: Alert to %{address} suppressed by alert storm protection
   dashboard:
+    storm_protections:
+      update:
+        success: Alert storm protection saved
+      card:
+        title: Alert storm protection
+        help: When many monitors fail at the same time, send one grouped alert instead of one per monitor.
+        enabled: Group alerts when many monitors fail together
+        threshold: Threshold
+        threshold_type: Counted as
+        types:
+          count: monitors
+          percent: "% of active monitors"
+        window: Time window
+        minutes: "%{count} min"
+        minutes_unit: min
+        save: Save
+    nav:
+      integrations: Integrations & API
+    alert_channels:
+      index:
+        title: Integrations & API
+        types: Alert channels
+        yours: Your channels
+        add: Add
+        telegram_not_configured: Not configured on this server
+        columns:
+          name: Channel
+          events: Events
+          monitors: Monitors
+          state: State
+      new:
+        title: Add %{kind}
+      edit:
+        test: Send test
+      create:
+        success: "%{kind} channel added."
+      update:
+        success: Channel saved.
+      destroy:
+        success: Channel deleted.
+      channel:
+        menu: Actions for %{name}
+        test: Send test
+        edit: Edit
+        delete: Delete channel
+        delete_button: Delete
+        delete_confirm: Delete %{name}? Monitors stop sending alerts to it.
+        used_by:
+          zero: Not used by any monitor.
+          one: Used by 1 monitor.
+          other: Used by %{count} monitors.
+        disabled: "Disabled on %{date}: %{reason}"
+      form:
+        disabled: "Disabled on %{date}: %{reason}. Fix the URL and save, or send a test, to turn it back on."
+        events: Events
+        notify_down: Down alerts
+        notify_up: Up alerts
+        notify_expiry: SSL and domain expiry reminders
+        attach_to_all: Add to all current monitors
+        how_to_get_url: How to get this URL
+        change_url: Change URL
+        new_url: New webhook URL
+        keep_url_hint: Leave empty to keep the saved URL.
+        create: Add channel
+        update: Save changes
+        cancel: Cancel
+        danger_card: Danger zone
+        danger_body: Deleting a channel removes it from every monitor.
+      events:
+        down: Down
+        up: Up
+        expiry: Expiry
+        none: None
+      tests:
+        create:
+          queued: Sending a test message...
+        sent: Test message sent to %{name}.
+        sent_status: Test event sent to %{name}. The endpoint answered HTTP %{status}.
+        failed: "Test message to %{name} failed: %{error}"
+        not_linked: This Telegram channel is not connected yet.
+      telegram_links:
+        create:
+          success: New link created. It works for 1 hour.
+      signing_secrets:
+        create:
+          success: Signing secret rotated. Update your endpoint now.
+      webhook:
+        headers: Extra headers
+        headers_hint: Optional, up to 10. Content-Type, User-Agent and X-Upscope-* are set by Upscope.
+        add_header: Add header
+        help_title: Payload and signature
+        help_intro: "Every request is a POST with a JSON body and these headers: X-Upscope-Event, X-Upscope-Delivery, X-Upscope-Timestamp and X-Upscope-Signature."
+        help_verify: "To verify a request: compute the HMAC-SHA256 of \"<timestamp>.<raw body>\" with your signing secret, compare it with the signature in constant time, and reject timestamps older than 5 minutes. X-Upscope-Delivery stays the same on retries, so you can ignore duplicates."
+        example_payload: Example payload (monitor.down)
+        ruby: Ruby
+        node: Node.js
+      signing_secret:
+        title: Signing secret
+        hint: Use it to check that requests come from Upscope.
+        reveal: Reveal
+        copy: Copy
+        copied: Copied
+        rotate: Rotate secret
+        rotate_body: Requests signed with the old secret will fail verification at once.
+        rotate_confirm: Rotate the signing secret? Requests signed with the old secret will fail verification at once.
+      telegram:
+        title: Connect Telegram
+        instructions: Open the link in Telegram and press Start. To use a group, add the bot to it with the second button.
+        private: Open in Telegram (private chat)
+        group: Add to a group
+        expires: The link works until %{time}.
+        expired: This link has expired.
+        new_link: Get a new link
+        connected: Connected to %{chat}
     checks:
+      channel_rule:
+        title: Notification repeat and delay
+        help: Wait before alerting to skip short blips. Repeat to keep reminding the team while the monitor is down.
+        open: Repeat and delay for %{name}
+        delay: Notify after
+        repeat: Repeat every
+        done: Done
+        immediately: Immediately
+        after: After %{duration}
+        never: Never
+        every: Every %{duration}
+        no_repeat: no repeat
+        repeat_every: repeat every %{duration}
+        minutes: "%{count} min"
+        hours:
+          one: 1 hour
+          other: "%{count} hours"
       form:
         notify_card: Notify
         notify_hint: Alerts are sent when the monitor goes down and when it is back up.

@@ -1,4 +1,4 @@
-<div id="flash" class="<%= @container %>">
+<%= tag.div(id: @id, class: @container) do %>
   <% messages.each do |kind, message| %>
     <% style = KINDS.fetch(kind) %>
     <div role="<%= style[:role] %>" data-controller="ui--dismiss" data-flash-kind="<%= kind %>"
@@ -11,4 +11,4 @@
       </button>
     </div>
   <% end %>
-</div>
+<% end %>
