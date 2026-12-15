@@ -5,7 +5,9 @@ module Sla
     queue_as :maintenance
 
     def perform(now: Time.current)
-      SlaPolicy.includes(:account).find_each { |policy| check(policy, now) }
+      # Policies are kept, read-only and silent while the plan lacks SLA policies (spec 031).
+      SlaPolicy.joins(:account).where(accounts: { plan_key: Plans::Catalog.keys_with(:sla_policies) })
+               .includes(:account).find_each { |policy| check(policy, now) }
     end
 
     private

@@ -7,7 +7,7 @@
     <%= t("public.status_pages.subscribe.notices.#{notice}") %>
   </div>
 <% end %>
-<% if page.subscriptions_enabled %>
+<% if page.subscriptions_open? %>
   <details class="group mb-6 flex justify-end" data-testid="subscribe">
     <summary class="ml-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium text-fg hover:bg-surface-raised">
       <%= render Ui::IconComponent.new(name: "envelope", size: 16) %>

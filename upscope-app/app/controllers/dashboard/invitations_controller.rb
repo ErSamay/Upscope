@@ -18,6 +18,7 @@ module Dashboard
     private
 
     def flash_for(result)
+      return { alert: t(".errors.no_seats", count: result.seats_left) } if result.error == :no_seats
       return { alert: t(".errors.#{result.error}", max: Accounts::InviteMembers::MAX_EMAILS) } if result.error
 
       notice = [ (t(".success", count: result.invited.size) if result.invited.any?),

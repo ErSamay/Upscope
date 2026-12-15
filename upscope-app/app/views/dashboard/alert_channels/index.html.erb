@@ -18,6 +18,10 @@
         <div>
           <% if type.key == "email" %>
             <%# Email channels come with each member (spec 007). %>
+          <% elsif type.key == "webhook" && !Current.account.plan_gate.feature?(:webhooks) %>
+            <%# Spec 031. %>
+            <%= render Ui::ButtonComponent.new(label: t(".add"), variant: :secondary, size: :sm, disabled: true) %>
+            <%= render Plans::UpgradeHintComponent.new %>
           <% elsif type.key == "telegram" && !Alerting::Telegram.configured? %>
             <p class="text-xs text-fg-muted"><%= t(".telegram_not_configured") %></p>
           <% elsif type.key == "telegram" %>
@@ -38,3 +42,7 @@
     <%= render partial: "dashboard/alert_channels/channel", collection: @channels, locals: { monitor_counts: @monitor_counts } %>
   <% end %>
 </section>
+
+<% if @api_keys %>
+  <%= render "dashboard/api_keys/card", api_keys: @api_keys, member_user_ids: @member_user_ids %>
+<% end %>

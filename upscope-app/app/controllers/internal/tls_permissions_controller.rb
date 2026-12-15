@@ -6,7 +6,7 @@ module Internal
       expected = ENV["TLS_ASK_TOKEN"].to_s
       token_ok = expected.present? && ActiveSupport::SecurityUtils.secure_compare(params[:token].to_s, expected)
       domain = params[:domain].to_s.downcase.chomp(".")
-      allowed = token_ok && domain.present? && StatusPage.domain_verified.exists?([ "lower(custom_domain) = ?", domain ])
+      allowed = token_ok && domain.present? && StatusPage.domain_verified.joins(:account).where(accounts: { plan_key: Plans::Catalog.keys_with(:custom_domain) }).exists?([ "lower(custom_domain) = ?", domain ])
       head(allowed ? :ok : :not_found)
     end
   end

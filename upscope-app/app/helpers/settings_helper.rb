@@ -6,7 +6,8 @@ module SettingsHelper
       [ :workspace, settings_workspace_path, policy(Current.account).show? ],
       [ :security, settings_security_path, true ],
       [ :notifications, settings_notifications_path, true ],
-      [ :sla, settings_sla_policies_path, policy(SlaPolicy).index? ]
+      [ :sla, settings_sla_policies_path, policy(SlaPolicy).index? ],
+      [ :plan, settings_plan_path, policy(:plan).show? ]
     ].filter_map { |key, path, visible| [ key, t("dashboard.settings.menu.#{key}"), path ] if visible }
   end
 

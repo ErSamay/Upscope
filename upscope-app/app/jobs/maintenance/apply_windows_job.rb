@@ -21,7 +21,9 @@ module Maintenance
     # { check_id => window_id } for every window running at `now`.
     def covered_now(now)
       covered = {}
-      MaintenanceWindow.enabled.includes(:maintenance_window_checks).find_each do |window|
+      # Windows are kept but skipped while the plan lacks maintenance windows (spec 031).
+      MaintenanceWindow.enabled.joins(:account).where(accounts: { plan_key: Plans::Catalog.keys_with(:maintenance_windows) })
+                       .includes(:maintenance_window_checks).find_each do |window|
         next unless window.schedule.occurrence_at(now)
 
         ids = window.applies_to_all ? Check.where(account_id: window.account_id).pluck(:id) : window.maintenance_window_checks.map(&:check_id)

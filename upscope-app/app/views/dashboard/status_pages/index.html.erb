@@ -1,16 +1,20 @@
 <% content_for :title, t(".title") %>
 <% content_for :page_title, t(".title") %>
 <% content_for :nav_key, :status_pages %>
+<%# Spec 031: shown disabled with an Upgrade link when the plan does not allow another one. %>
+<% can_add = Current.account.plan_gate.remaining(:status_pages).positive? %>
 <% if @pages.any? %>
   <% content_for :page_actions do %>
-    <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_status_page_path, icon: "plus") %>
+    <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_status_page_path, icon: "plus", disabled: !can_add) %>
+      <% unless can_add %><%= render Plans::UpgradeHintComponent.new %><% end %>
   <% end %>
 <% end %>
 
 <% if @pages.empty? %>
   <%= render Ui::EmptyStateComponent.new(title: t(".empty.title"), body: t(".empty.body"), icon: "rectangle-stack") do |empty| %>
     <% empty.with_actions do %>
-      <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_status_page_path, icon: "plus") %>
+      <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_status_page_path, icon: "plus", disabled: !can_add) %>
+      <% unless can_add %><%= render Plans::UpgradeHintComponent.new %><% end %>
     <% end %>
   <% end %>
 <% else %>

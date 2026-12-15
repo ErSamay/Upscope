@@ -2,6 +2,14 @@
 <% content_for :page_title, t(".title") %>
 <% content_for :nav_key, :team %>
 <% can_invite = policy(Invitation).create? %>
+<%# Spec 031: nobody is removed when over the seat limit; new invites wait until there is room. %>
+<% seat_gate = Current.account.plan_gate %>
+<% if seat_gate.usage.login_seats > seat_gate.limit(:login_seats) || seat_gate.usage.notify_seats > seat_gate.limit(:notify_seats) %>
+  <p class="rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm text-fg" role="status" data-testid="over-seat-limit">
+    <%= t("dashboard.memberships.index.over_seat_limit") %>
+  </p>
+  <%= render Plans::UpgradeHintComponent.new %>
+<% end %>
 <% if can_invite %>
   <% content_for :page_actions do %>
     <%= render Ui::ButtonComponent.new(label: t(".invite"), icon: "plus",

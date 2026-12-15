@@ -13,6 +13,10 @@ module Users
 
     def create
       return super unless pending_invitation
+      # Spec 031: the invitation page explains that the workspace has no free seat.
+      unless Accounts::AcceptInvitation.seat_available?(pending_invitation)
+        return redirect_to(invitation_acceptance_path(session[:invitation_token]), status: :see_other)
+      end
 
       User.transaction do
         super do |user|

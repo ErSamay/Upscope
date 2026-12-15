@@ -1,0 +1,92 @@
+# API keys and the API reference (spec 030).
+en:
+  activerecord:
+    errors:
+      models:
+        api_key:
+          attributes:
+            base:
+              too_many: "You can have at most %{count} active keys."
+  dashboard:
+    api_keys:
+      access:
+        read: Read only
+        write: Read and write
+      card:
+        title: API keys
+        intro: Manage monitors and read incidents from scripts and other tools.
+        reference: API reference
+        create: Create API key
+        empty: No API keys yet.
+        former_member: Former member
+        never: Never
+        ago: "%{time} ago"
+        revoke: Revoke
+        revoke_title: Revoke API key
+        revoke_confirm: "Revoke %{name}? Requests with this key stop working at once."
+        revoked: "Revoked %{date}"
+        columns:
+          name: Name
+          access: Access
+          key: Key
+          created_by: Created by
+          created: Created
+          last_used: Last used
+      form:
+        name: Name
+        name_placeholder: Terraform
+        access: Access
+        read_hint: Can list and read everything, change nothing.
+        write_hint: Can also create, change, pause and delete monitors.
+        cancel: Cancel
+        create: Create
+      created:
+        warning: Copy your key now. You will not see it again.
+        copy: Copy
+        copied: Copied
+        done: Done
+      destroy:
+        success: "API key %{name} revoked."
+    api_references:
+      show:
+        title: API reference
+        auth:
+          title: Authentication
+          body: Create a key under Integrations & API, then send it in the Authorization header of every request.
+          rules: Keys in the query string are not accepted. A read-only key gets 403 on writes. Each key may make 120 requests per minute.
+        format:
+          title: Format
+          body: All requests and answers are JSON. Times are ISO 8601 in UTC and ids are integers. Lists take page and per_page (at most 100).
+          statuses:
+            s400: "400 bad_request: the JSON body could not be read, or the root key is missing."
+            s401: "401 unauthorized: the key is missing, unknown or revoked."
+            s403: "403 forbidden: the key is read only."
+            s404: "404 not_found: no such record in this workspace."
+            s422: "422 validation_failed: details lists the problems per field."
+            s429: "429 rate_limited: wait for the seconds in Retry-After."
+        endpoints:
+          title: Endpoints
+          method: Method
+          path: Path
+          access: Access
+          result: Result
+          rows:
+            monitors_index: "List monitors. Filters: status, kind, q, group_id, tag."
+            monitors_show: One monitor, with uptime for 24h, 7d and 30d.
+            monitors_create: Create a monitor. 201.
+            monitors_update: Change a monitor. The kind cannot change.
+            monitors_destroy: Delete a monitor. 204.
+            pause: Pause a monitor.
+            resume: Resume a monitor.
+            monitor_incidents: Incidents of one monitor.
+            incidents_index: "All incidents. Filters: state (open, resolved), since (ISO 8601)."
+            incidents_show: One incident with its events.
+            alert_channels: Alert channels, without their settings.
+            alert_channel: One alert channel.
+            status_pages: Status pages with their public URL and monitor ids.
+            status_page: One status page.
+            account: Workspace name, timezone, plan and usage.
+        monitor:
+          title: Monitors
+          body: Send the fields inside a "monitor" key. settings depends on the kind, as in the monitor form.
+          notes: Secret settings such as passwords and header values are never returned; they show as [FILTERED]. group_id and alert_channel_ids must belong to this workspace.

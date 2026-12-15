@@ -1,0 +1,11 @@
+# Public API error messages (spec 030).
+en:
+  api:
+    errors:
+      bad_request: The request could not be read. Check the JSON body and the required fields.
+      unauthorized: "A valid API key is required. Send it as \"Authorization: Bearer <key>\"."
+      forbidden: This API key cannot do that.
+      not_found: Not found.
+      validation_failed: The record could not be saved.
+      rate_limited: Too many requests. Try again in a minute.
+      unknown_id: is not in this workspace

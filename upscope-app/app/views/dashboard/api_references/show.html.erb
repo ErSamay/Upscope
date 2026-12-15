@@ -1,0 +1,68 @@
+<% content_for :title, t(".title") %>
+<% content_for :page_title, t(".title") %>
+<% content_for :nav_key, :integrations %>
+<% base = "#{request.base_url}/api/v1" %>
+<% code_class = "block overflow-x-auto whitespace-pre rounded-md bg-surface-raised p-3 font-mono text-xs text-fg" %>
+
+<div class="max-w-3xl space-y-6 text-sm text-fg">
+  <%= render Ui::CardComponent.new(title: t(".auth.title")) do %>
+    <div class="space-y-3">
+      <p><%= t(".auth.body") %></p>
+      <code class="<%= code_class %>">curl <%= base %>/monitors \
+  -H "Authorization: Bearer ups_live_..."</code>
+      <p class="text-fg-muted"><%= t(".auth.rules") %></p>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t(".format.title")) do %>
+    <div class="space-y-3">
+      <p><%= t(".format.body") %></p>
+      <code class="<%= code_class %>">{ "data": [ ... ], "meta": { "page": 1, "per_page": 25, "total": 130, "next_page": 2 } }</code>
+      <code class="<%= code_class %>">{ "error": { "code": "validation_failed", "message": "...", "details": { "interval_seconds": ["is not included in the list"] } } }</code>
+      <ul class="list-disc space-y-1 pl-5 text-fg-muted">
+        <% %w[400 401 403 404 422 429].each do |status| %>
+          <li><%= t(".format.statuses.s#{status}") %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t(".endpoints.title")) do %>
+    <%= render Ui::TableComponent.new(columns: [ t(".endpoints.method"), t(".endpoints.path"), t(".endpoints.access"), t(".endpoints.result") ]) do %>
+      <% [
+           %w[GET /monitors read monitors_index], %w[GET /monitors/:id read monitors_show], %w[POST /monitors write monitors_create],
+           %w[PATCH /monitors/:id write monitors_update], %w[DELETE /monitors/:id write monitors_destroy],
+           %w[POST /monitors/:id/pause write pause], %w[DELETE /monitors/:id/pause write resume],
+           %w[GET /monitors/:id/incidents read monitor_incidents], %w[GET /incidents read incidents_index],
+           %w[GET /incidents/:id read incidents_show], %w[GET /alert_channels read alert_channels],
+           %w[GET /alert_channels/:id read alert_channel], %w[GET /status_pages read status_pages],
+           %w[GET /status_pages/:id read status_page], %w[GET /account read account]
+         ].each do |verb, path, access, key| %>
+        <tr class="border-t border-line" data-testid="api-endpoint">
+          <td class="<%= Ui::TableComponent::CELL %> font-mono text-xs"><%= verb %></td>
+          <td class="<%= Ui::TableComponent::CELL %> font-mono text-xs">/api/v1<%= path %></td>
+          <td class="<%= Ui::TableComponent::CELL %>"><%= t("dashboard.api_keys.access.#{access}") %></td>
+          <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= t(".endpoints.rows.#{key}") %></td>
+        </tr>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::CardComponent.new(title: t(".monitor.title")) do %>
+    <div class="space-y-3">
+      <p><%= t(".monitor.body") %></p>
+      <code class="<%= code_class %>">curl -X POST <%= base %>/monitors \
+  -H "Authorization: Bearer ups_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{ "monitor": { "name": "Website", "kind": "http", "target": "https://example.com",
+        "interval_seconds": 60, "timeout_seconds": 30, "settings": { "method": "GET" },
+        "group_id": null, "tags": ["prod"], "alert_channel_ids": [3] } }'</code>
+      <code class="<%= code_class %>">{ "data": { "id": 42, "name": "Website", "kind": "http", "target": "https://example.com",
+  "interval_seconds": 60, "timeout_seconds": 30, "status": "pending",
+  "last_checked_at": null, "last_response_time_ms": null, "settings": { "method": "GET" },
+  "group_id": null, "tags": ["prod"], "alert_channel_ids": [3],
+  "created_at": "2026-12-08T10:00:00Z", "updated_at": "2026-12-08T10:00:00Z" } }</code>
+      <p class="text-fg-muted"><%= t(".monitor.notes") %></p>
+    </div>
+  <% end %>
+</div>

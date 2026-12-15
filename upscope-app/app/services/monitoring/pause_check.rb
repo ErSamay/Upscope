@@ -2,9 +2,10 @@ module Monitoring
   # Pauses a check (spec 009): no runs, open pause row, and an open incident resolves as "paused"
   # without an up alert. Returns true when the check was paused now, false when it already was.
   class PauseCheck
-    def initialize(check, now: Time.current)
+    def initialize(check, now: Time.current, reason: "user")
       @check = check
       @now = now
+      @reason = reason
     end
 
     def call
@@ -13,7 +14,7 @@ module Monitoring
         next false if @check.paused?
 
         @check.update_columns(status: "paused", status_changed_at: @now, consecutive_failures: 0, first_failure_at: nil)
-        @check.pauses.create!(started_at: @now)
+        @check.pauses.create!(started_at: @now, reason: @reason)
         # Pausing a check in maintenance ends its maintenance period (spec 024).
         @check.maintenances.open.update_all(ended_at: @now, updated_at: @now)
         true

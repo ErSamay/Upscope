@@ -125,8 +125,8 @@ A spec is finished before the next one starts.
 
 | # | Spec | Depends on | Status |
 |---|---|---|---|
-| 030 | [Public REST API and API keys](030-public-api.md) | 029 | Ready |
-| 031 | [Plans and limits](031-plans-and-limits.md) | 030 | Ready |
+| 030 | [Public REST API and API keys](030-public-api.md) | 029 | Done |
+| 031 | [Plans and limits](031-plans-and-limits.md) | 030 | Done |
 | 032 | [Billing with Stripe](032-billing-stripe.md) | 031 | Ready |
 | 033 | [Data retention jobs](033-data-retention.md) | 032 | Ready |
 | 034 | [Multi-location checks](034-multi-location.md) | 033 | Ready |

@@ -6,6 +6,7 @@
 #
 #  id                       :bigint           not null, primary key
 #  name                     :string           not null
+#  plan_key                 :string           default("free"), not null
 #  storm_protection_enabled :boolean          default(FALSE), not null
 #  storm_threshold_type     :string           default("count"), not null
 #  storm_threshold_value    :integer          default(5), not null
@@ -36,15 +37,25 @@ class Account < ApplicationRecord
   has_many :invitations # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
   has_many :report_deliveries # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
   has_many :sla_policies # rubocop:disable Rails/HasManyOrHasOneDependent -- the database cascades them
+  has_many :api_keys, dependent: :delete_all
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :timezone, timezone: true
+  # Spec 031. Users never set it: it is in no permitted params. Plans::ChangePlan changes it.
+  validates :plan_key, inclusion: { in: -> { Plans::Catalog.keys } }
   validates :storm_threshold_type, inclusion: { in: STORM_THRESHOLD_TYPES }
   validates :storm_window_seconds, inclusion: { in: STORM_WINDOWS }
   validates :storm_threshold_value, numericality: { only_integer: true, in: STORM_COUNT_RANGE }, if: -> { storm_threshold_type == "count" }
   validates :storm_threshold_value, numericality: { only_integer: true, in: STORM_PERCENT_RANGE }, if: -> { storm_threshold_type == "percent" }
 
   # How many incidents in the window open a storm. A percent is of the active monitors, rounded up, at least 2.
+  # Spec 031. Memoized per instance; reset when the plan changes.
+  def plan_gate
+    @plan_gate = nil if @plan_gate_key != plan_key
+    @plan_gate_key = plan_key
+    @plan_gate ||= Plans::Gate.new(self)
+  end
+
   def storm_threshold_for(active_checks_count)
     return storm_threshold_value if storm_threshold_type == "count"
 

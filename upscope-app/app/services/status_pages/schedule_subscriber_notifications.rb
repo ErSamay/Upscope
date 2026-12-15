@@ -15,7 +15,9 @@ module StatusPages
     private
 
     def pages
+      # No notifications while the plan lacks subscribers (spec 031).
       StatusPage.where(subscriptions_enabled: true, account_id: @incident.account_id)
+                .joins(:account).where(accounts: { plan_key: Plans::Catalog.keys_with(:subscribers) })
                 .where(id: StatusPageCheck.where(check_id: @incident.check_id).select(:status_page_id))
     end
 

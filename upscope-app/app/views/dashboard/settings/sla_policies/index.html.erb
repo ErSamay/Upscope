@@ -1,12 +1,15 @@
 <% content_for :title, t(".title") %>
 <% content_for :settings_key, "sla" %>
 <% can_create = policy(SlaPolicy).create? %>
+<%# Spec 031: without the plan feature the button shows disabled with an Upgrade link; policies stay readable. %>
+<% plan_allows = Current.account.plan_gate.feature?(:sla_policies) %>
 
 <% if @policies.empty? %>
   <%= render Ui::EmptyStateComponent.new(title: t(".empty.title"), body: t(".empty.body"), icon: "scale") do |empty| %>
     <% if can_create %>
       <% empty.with_actions do %>
-        <%= render Ui::ButtonComponent.new(label: t(".new"), icon: "plus", data: { action: "ui--modal#open", "ui--modal-id-param": "new-sla-modal" }) %>
+        <%= render Ui::ButtonComponent.new(label: t(".new"), icon: "plus", disabled: !plan_allows, data: { action: "ui--modal#open", "ui--modal-id-param": "new-sla-modal" }) %>
+      <% unless plan_allows %><%= render Plans::UpgradeHintComponent.new %><% end %>
       <% end %>
     <% end %>
   <% end %>
@@ -14,7 +17,8 @@
   <div class="flex items-center justify-between">
     <h2 class="text-base font-semibold text-fg"><%= t(".title") %></h2>
     <% if can_create %>
-      <%= render Ui::ButtonComponent.new(label: t(".new"), icon: "plus", data: { action: "ui--modal#open", "ui--modal-id-param": "new-sla-modal" }) %>
+      <%= render Ui::ButtonComponent.new(label: t(".new"), icon: "plus", disabled: !plan_allows, data: { action: "ui--modal#open", "ui--modal-id-param": "new-sla-modal" }) %>
+      <% unless plan_allows %><%= render Plans::UpgradeHintComponent.new %><% end %>
     <% end %>
   </div>
   <div class="grid gap-4 sm:grid-cols-2">

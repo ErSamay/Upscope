@@ -15,6 +15,7 @@ module Dashboard
 
     def create
       @page = authorize Current.account.status_pages.new(page_params)
+      Current.account.plan_gate.check!(:status_pages)
       if @page.save
         redirect_to status_pages_path, notice: t(".success"), status: :see_other
       else

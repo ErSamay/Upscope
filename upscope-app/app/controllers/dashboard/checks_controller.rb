@@ -65,11 +65,9 @@ module Dashboard
     end
 
     def update
-      @check.assign_attributes(check_params.except(:kind))
-      @check.reschedule_for_new_interval if @check.interval_seconds_changed?
       @selected_channel_ids = submitted_channel_ids || @check.alert_channel_ids
 
-      if save_with_channels
+      if Monitoring::UpdateCheck.new(@check, params: check_params, alert_channel_ids: alert_channel_ids, channel_rules: channel_rules).call
         redirect_to check_path(@check), notice: t(".success"), status: :see_other
       else
         render :edit, status: :unprocessable_content
@@ -125,20 +123,10 @@ module Dashboard
       raw.each_pair.to_h { |id, rule| [ id.to_s, rule.respond_to?(:permit) ? rule.permit(:delay_minutes, :repeat_minutes).to_h : {} ] }
     end
 
-    def save_with_channels
-      Check.transaction do
-        saved = @check.save
-        Alerting::SyncCheckChannels.new(@check, alert_channel_ids, rules: channel_rules).call if saved && !alert_channel_ids.nil?
-        saved
-      end
-    end
-
     # Status and scheduling columns are never user input. kind is read on create only.
     # The model keeps only the settings and secret keys of the check's type.
     def check_params
-      params.expect(check: [ :kind, :target, :name, :interval_seconds, :timeout_seconds, :ssl_expiry_reminders,
-                             :domain_expiry_reminders, :check_group_id, :tag_names, { settings: {} },
-                             { secret: [ :body, :auth_username, :auth_password, { headers: [ [ :name, :value ] ] } ] } ])
+      params.expect(check: Api::CheckParams::FIELDS)
     end
 
     # nil when the form did not send the field at all. Foreign ids are dropped by Alerting::SyncCheckChannels.

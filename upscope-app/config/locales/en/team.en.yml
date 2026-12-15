@@ -83,6 +83,10 @@ en:
           role: Choose a role.
           invalid_email: One of the emails is not valid.
           rate_limited: Too many invitations in the last hour. Try again later.
+          no_seats:
+            zero: Your plan has no seats left for this role. Upgrade to invite more people.
+            one: Your plan has 1 seat left for this role. Invite fewer people or upgrade.
+            other: "Your plan has %{count} seats left for this role. Invite fewer people or upgrade."
       destroy:
         success: "Invitation to %{email} revoked."
       resends:

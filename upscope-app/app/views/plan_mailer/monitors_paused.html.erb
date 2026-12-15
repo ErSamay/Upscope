@@ -1,0 +1,6 @@
+<p><%= t("plan_mailer.monitors_paused.intro", account: @account.name, plan: @plan.name, limit: @plan.limit(:monitors)) %></p>
+<ul>
+  <% @checks.each do |check| %><li><%= check.name %></li><% end %>
+</ul>
+<p><%= t("plan_mailer.monitors_paused.outro") %></p>
+<%= render "users/mailer/button", text: t("plan_mailer.monitors_paused.view"), url: @plan_url %>

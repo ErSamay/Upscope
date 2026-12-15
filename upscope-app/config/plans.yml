@@ -1,0 +1,30 @@
+# Plans and their limits (spec 031). The single source: no plans table. Same in every environment.
+# Never remove a key that accounts use without a data migration. Prices are display only; Stripe holds the real ones (spec 032).
+free:
+  name: Free
+  position: 0
+  limits: { monitors: 50, min_interval_seconds: 300, login_seats: 1, notify_seats: 0, status_pages: 1, retention_months: 3 }
+  features: [api, monthly_reports]
+  monthly_price_cents: 0
+  yearly_price_cents: 0
+starter:
+  name: Starter
+  position: 1
+  limits: { monitors: 50, min_interval_seconds: 60, login_seats: 1, notify_seats: 3, status_pages: 3, retention_months: 12 }
+  features: [api, monthly_reports, custom_domain, remove_branding, status_page_password, subscribers, webhooks, custom_http, maintenance_windows]
+  monthly_price_cents: 800
+  yearly_price_cents: 7680
+team:
+  name: Team
+  position: 2
+  limits: { monitors: 100, min_interval_seconds: 60, login_seats: 3, notify_seats: 10, status_pages: 10, retention_months: 24 }
+  features: [api, monthly_reports, custom_domain, remove_branding, status_page_password, subscribers, webhooks, custom_http, maintenance_windows, sla_policies, multi_location]
+  monthly_price_cents: 2900
+  yearly_price_cents: 27840
+business:
+  name: Business
+  position: 3
+  limits: { monitors: 500, min_interval_seconds: 30, login_seats: 10, notify_seats: 50, status_pages: 50, retention_months: 24 }
+  features: [api, monthly_reports, custom_domain, remove_branding, status_page_password, subscribers, webhooks, custom_http, maintenance_windows, sla_policies, multi_location]
+  monthly_price_cents: 7900
+  yearly_price_cents: 75840

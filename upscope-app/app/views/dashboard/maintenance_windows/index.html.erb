@@ -1,16 +1,20 @@
 <% content_for :title, t(".title") %>
 <% content_for :page_title, t(".title") %>
 <% content_for :nav_key, :maintenance %>
+<%# Spec 031: shown disabled with an Upgrade link when the plan does not allow another one. %>
+<% can_add = Current.account.plan_gate.feature?(:maintenance_windows) %>
 <% if @windows.any? %>
   <% content_for :page_actions do %>
-    <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_maintenance_window_path, icon: "plus") %>
+    <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_maintenance_window_path, icon: "plus", disabled: !can_add) %>
+      <% unless can_add %><%= render Plans::UpgradeHintComponent.new %><% end %>
   <% end %>
 <% end %>
 
 <% if @windows.empty? %>
   <%= render Ui::EmptyStateComponent.new(title: t(".empty.title"), body: t(".empty.body"), icon: "wrench-screwdriver") do |empty| %>
     <% empty.with_actions do %>
-      <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_maintenance_window_path, icon: "plus") %>
+      <%= render Ui::ButtonComponent.new(label: t(".new"), href: new_maintenance_window_path, icon: "plus", disabled: !can_add) %>
+      <% unless can_add %><%= render Plans::UpgradeHintComponent.new %><% end %>
     <% end %>
   <% end %>
 <% else %>

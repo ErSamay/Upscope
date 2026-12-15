@@ -7,6 +7,7 @@
 #
 #  id         :bigint           not null, primary key
 #  ended_at   :datetime
+#  reason     :string           default("user"), not null
 #  started_at :datetime         not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
@@ -23,6 +24,9 @@
 #
 class CheckPause < ApplicationRecord
   belongs_to :check
+
+  # Why the monitor was paused (spec 031): by a user, by a plan downgrade, or by a suspension (spec 036).
+  enum :reason, { user: "user", plan_limit: "plan_limit", suspended: "suspended" }, validate: true
 
   validates :started_at, presence: true
 

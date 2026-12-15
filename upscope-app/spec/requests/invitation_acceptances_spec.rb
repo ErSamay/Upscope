@@ -88,4 +88,16 @@ RSpec.describe "Invitation links", type: :request do
     get "/invite/unknown"
     expect(response).to have_http_status(:gone)
   end
+
+  it "explains that there is no free seat when the plan shrank since the invite (spec 031)" do
+    invitation(role: "member")
+    create(:membership, account: account, role: "owner")
+    account.update!(plan_key: "free")
+
+    get "/invite/#{raw}"
+
+    expect(response).to have_http_status(:conflict)
+    expect(response.body).to include("This workspace has no free seats. Ask the owner to upgrade.")
+    expect { Accounts::AcceptInvitation.new(invitation: invitation, user: create(:user)).call }.to raise_error(Plans::LimitReached)
+  end
 end

@@ -1,0 +1,93 @@
+# Plans and limits (spec 031). Every limit and feature of the catalog has a label (a spec checks this).
+en:
+  plans:
+    upgrade: Upgrade
+    months:
+      one: 1 month
+      other: "%{count} months"
+    labels:
+      monitors: Monitors
+      min_interval_seconds: Shortest check interval
+      login_seats: Login seats (owner, admin, member)
+      notify_seats: Notify-only seats
+      status_pages: Status pages
+      retention_months: History
+      api: API keys
+      monthly_reports: Monthly reports
+      custom_domain: Custom domain on status pages
+      remove_branding: Hide "Powered by Upscope"
+      status_page_password: Password on status pages
+      subscribers: Status page subscribers
+      webhooks: Webhook alerts
+      custom_http: "Custom HTTP requests: method, headers, body, auth"
+      maintenance_windows: Maintenance windows
+      sla_policies: SLA policies
+      multi_location: Multi-location checks
+    usage:
+      of: "%{used} of %{limit}"
+    price:
+      free: Free
+      monthly: "%{amount} per month"
+      yearly: "or %{amount} per year"
+    comparison:
+      feature: Limit or feature
+      current: Current plan
+      included: Included
+      not_included: Not included
+    limit_reached:
+      monitors: "Your plan allows %{count} monitors."
+      resume: "Your plan allows %{count} monitors. Delete some or upgrade."
+      login_seats: "Your plan allows %{count} login seats. %{left} left."
+      notify_seats: "Your plan allows %{count} notify-only seats. %{left} left."
+      status_pages: "Your plan allows %{count} status pages."
+      no_free_seat: This workspace has no free seats. Ask the owner to upgrade.
+      feature: "%{feature} is not part of your plan. Upgrade to use it."
+  activerecord:
+    errors:
+      models:
+        check:
+          attributes:
+            interval_seconds:
+              plan_minimum: "Your plan allows checks every %{label} or slower."
+            base:
+              plan_custom_http: "Custom HTTP requests (method, headers, body, auth) are not part of your plan. Upgrade to use them."
+        status_page:
+          attributes:
+            custom_domain:
+              plan_feature: is not part of your plan
+            show_branding:
+              plan_feature: "can only be turned off on a paid plan"
+            password_enabled:
+              plan_feature: is not part of your plan
+            subscriptions_enabled:
+              plan_feature: is not part of your plan
+  plan_mailer:
+    monitors_paused:
+      subject:
+        one: "1 monitor paused in %{account}"
+        other: "%{count} monitors paused in %{account}"
+      intro: "%{account} moved to the %{plan} plan, which allows %{limit} monitors. These monitors were paused and no data was deleted:"
+      outro: Upgrade, or delete other monitors and resume these.
+      view: See your plan
+  public:
+    invitation_acceptances:
+      no_seats:
+        title: No free seats
+  dashboard:
+    settings:
+      menu:
+        plan: Plan
+      plans:
+        show:
+          title: Plan
+          usage: "Usage on the %{plan} plan"
+          over_limit: You are over a limit of your plan. Nothing was deleted, but new items cannot be added until you are under it.
+          contact: Contact us
+          contact_subject: "Upgrade %{account} to %{plan}"
+          downgrade_note: Moving to a smaller plan never deletes data at once. Monitors over the limit are paused, and history older than the plan keeps is removed at the next nightly cleanup.
+    memberships:
+      index:
+        over_seat_limit: Over your seat limit. Nobody was removed, but you cannot invite more people until you are under it.
+    checks:
+      form:
+        interval_upgrade: "%{label} (Upgrade)"

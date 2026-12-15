@@ -5,6 +5,7 @@
 #
 #  id         :bigint           not null, primary key
 #  ended_at   :datetime
+#  reason     :string           default("user"), not null
 #  started_at :datetime         not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null

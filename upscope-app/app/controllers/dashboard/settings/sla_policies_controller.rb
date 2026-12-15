@@ -27,6 +27,7 @@ module Dashboard
       def create
         @policy = Current.account.sla_policies.build(policy_params)
         authorize @policy
+        Current.account.plan_gate.check!(:sla_policies)
         if @policy.save
           redirect_to settings_sla_policies_path, notice: t(".success", name: @policy.name), status: :see_other
         else
@@ -40,8 +41,10 @@ module Dashboard
         @groups = Current.account.check_groups.ordered.to_a
       end
 
+      # Kept but read-only without the plan feature (spec 031).
       def update
         authorize @policy
+        Current.account.plan_gate.check!(:sla_policies)
         if @policy.update(policy_params)
           redirect_to settings_sla_policy_path(@policy), notice: t(".success"), status: :see_other
         else

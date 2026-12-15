@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 6 |
 | **Depends on** | 029 |
 | **Domain** | Accounts / Monitoring |
@@ -267,11 +267,11 @@ Validation: at most 20 active keys per account.
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] Every route in "Routes" works as described.
-- [ ] `curl` with a key created in the UI lists the seeded monitors in development.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] Every route in "Routes" works as described.
+- [x] `curl` with a key created in the UI lists the seeded monitors in development.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -288,4 +288,18 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migration `20261210200628` (`api_keys`).
+- `Monitoring::UpdateCheck` holds the update path (assign without kind, reschedule on a new interval, save, sync
+  channels). The dashboard checks controller and the API both call it. `Api::CheckParams::FIELDS` is the permitted
+  list for both; the API maps `group_id` to `check_group_id` and `tags` to `tag_names`.
+- The API `tag` filter takes a tag name; `Checks::FilterQuery` takes an id, so the controller looks the id up.
+  An unknown tag gives an empty list.
+- Secret settings show as `[FILTERED]` under their key in `settings` (`Api::Format.check_settings`).
+- Failed authentication is counted by IP in `RATE_LIMIT_STORE` by hand, so only failures count. After 20 in a
+  minute, every request from that IP gets 429 until the minute ends.
+- A member who calls the API key actions gets the dashboard's usual forbidden answer (redirect with an alert), not 404.
+  Every other place in the dashboard does the same for a policy denial.
+- The API reference page is open to owners, admins and members; it is documentation only.
+- The "Done" button after creating a key reloads the Integrations page, so the new row shows.
+- Dev check: the key was created with `ApiKey.generate` from a runner (the same call the UI makes) and the system
+  spec covers the UI path. `curl /api/v1/monitors` listed the 4 seeded monitors; `/api/v1/account` answered; no key gave 401.
