@@ -1,5 +1,13 @@
 <div class="max-w-2xl space-y-6">
   <%= form_with model: check, class: "space-y-6" do |f| %>
+    <% if check.errors[:base].any? %>
+      <div class="rounded-lg border border-down/40 bg-down/10 p-4 text-sm text-fg" role="alert" data-testid="form-base-errors">
+        <% check.errors[:base].each do |message| %><p><%= message %></p><% end %>
+        <% if check.errors.of_kind?(:base, :plan_limit) || check.errors.of_kind?(:base, :plan_custom_http) %>
+          <%= render Plans::UpgradeHintComponent.new %>
+        <% end %>
+      </div>
+    <% end %>
     <%= render Ui::CardComponent.new(title: t(".monitor_card")) do %>
       <div class="space-y-5">
         <div class="space-y-1.5">
@@ -31,9 +39,17 @@
     <%= render Ui::CardComponent.new(title: t(".settings_card")) do %>
       <div class="grid gap-5 sm:grid-cols-2">
         <%# A heartbeat has no timeout: it waits for pings (spec 014). %>
-        <%= f.select :interval_seconds, Check::INTERVALS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
-                     label: (t(".expected_every") if check.heartbeat?),
-                     hint: check.heartbeat? ? t(".expected_every_hint") : t(".interval_hint") %>
+        <%# Spec 031: intervals below the plan minimum are listed, disabled, with "(Upgrade)". %>
+        <% allowed = Current.account.plan_gate.allowed_intervals %>
+        <div>
+          <%= f.select :interval_seconds, Check::INTERVALS.map { |value|
+                         label = Checks::IntervalLabel.duration(value)
+                         [ allowed.include?(value) ? label : t("dashboard.checks.form.interval_upgrade", label: label), value ]
+                       },
+                       label: (t(".expected_every") if check.heartbeat?), disabled: Check::INTERVALS - allowed - [ check.interval_seconds_was ],
+                       hint: check.heartbeat? ? t(".expected_every_hint") : t(".interval_hint") %>
+          <% if allowed.size < Check::INTERVALS.size %><%= render Plans::UpgradeHintComponent.new %><% end %>
+        </div>
         <% unless check.target_kind == :none %>
           <%= f.select :timeout_seconds, Check::TIMEOUTS.map { |value| [ Checks::IntervalLabel.duration(value), value ] },
                        hint: check.ping? ? t(".timeout_hint_ping") : t(".timeout_hint") %>

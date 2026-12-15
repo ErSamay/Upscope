@@ -1,0 +1,13 @@
+<%# The key, shown once (spec 030). Locals: raw_key %>
+<div id="new-api-key-panel" class="space-y-4 text-left" data-testid="api-key-created">
+  <p class="font-medium text-fg"><%= t("dashboard.api_keys.created.warning") %></p>
+  <div class="flex items-center gap-2" data-controller="ui--clipboard" data-ui--clipboard-copied-value="<%= t("dashboard.api_keys.created.copied") %>">
+    <code class="flex-1 break-all rounded-md bg-surface-raised px-3 py-2 font-mono text-sm text-fg" data-ui--clipboard-target="source"><%= raw_key %></code>
+    <button type="button" class="<%= Ui::ButtonComponent.classes(variant: :ghost, size: :sm) %>" data-action="ui--clipboard#copy">
+      <span data-ui--clipboard-target="label"><%= t("dashboard.api_keys.created.copy") %></span>
+    </button>
+  </div>
+  <div class="flex justify-end">
+    <%= render Ui::ButtonComponent.new(label: t("dashboard.api_keys.created.done"), href: alert_channels_path, data: { turbo: false }) %>
+  </div>
+</div>

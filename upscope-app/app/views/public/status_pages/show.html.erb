@@ -92,7 +92,7 @@
       <% if @page.footer_text %><p class="text-sm text-fg" data-testid="footer-text"><%= @page.footer_text %></p><% end %>
       <p>
         <%= t(".last_updated", time: l(view.updated_at.in_time_zone, format: :alert)) %>
-        <% if @page.show_branding %>
+        <% if @page.branding_shown? %>
           · <%= link_to t(".powered_by"), ENV["PRODUCT_URL"].presence || root_url, class: "hover:text-fg hover:underline" %>
         <% end %>
       </p>

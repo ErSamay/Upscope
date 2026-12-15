@@ -2,6 +2,8 @@
     Locals: page. "Check now" posts its own form, linked by the form attribute, because forms cannot nest. %>
 <% target = StatusPages::VerifyDomain.target %>
 <% saved_domain = page.custom_domain_was %>
+<%# Spec 031: gated settings show disabled with an Upgrade link. A password already on can still be switched off. %>
+<% gate = Current.account.plan_gate %>
 <%= form_with model: page, class: "max-w-3xl space-y-6", data: { testid: "status-page-settings" } do |f| %>
   <input type="hidden" name="tab" value="settings">
 
@@ -38,7 +40,8 @@
       <%= f.url_field :homepage_url, label: t("dashboard.status_pages.settings.homepage_url"), placeholder: "https://acme.com",
                                      hint: t("dashboard.status_pages.settings.homepage_url_hint") %>
       <%= f.text_field :footer_text, label: t("dashboard.status_pages.settings.footer_text"), maxlength: 200 %>
-      <%= f.toggle :show_branding, label: t("dashboard.status_pages.settings.show_branding") %>
+      <%= f.toggle :show_branding, label: t("dashboard.status_pages.settings.show_branding"), disabled: !gate.feature?(:remove_branding) %>
+      <% unless gate.feature?(:remove_branding) %><%= render Plans::UpgradeHintComponent.new %><% end %>
     </div>
   <% end %>
 
@@ -55,7 +58,9 @@
   <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.settings.custom_domain")) do %>
     <div class="space-y-4">
       <%= f.text_field :custom_domain, label: t("dashboard.status_pages.settings.domain"), placeholder: "status.acme.com",
-                                       autocomplete: "off", spellcheck: false, hint: t("dashboard.status_pages.settings.domain_hint") %>
+                                       autocomplete: "off", spellcheck: false, hint: t("dashboard.status_pages.settings.domain_hint"),
+                                       disabled: !gate.feature?(:custom_domain) && saved_domain.blank? %>
+      <% unless gate.feature?(:custom_domain) %><%= render Plans::UpgradeHintComponent.new %><% end %>
       <% if saved_domain.present? %>
         <div class="space-y-3 rounded-lg border border-line bg-surface p-4" data-testid="domain-status">
           <div class="flex items-center justify-between gap-3">
@@ -91,7 +96,9 @@
 
   <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.settings.access")) do %>
     <div class="space-y-4">
-      <%= f.toggle :password_enabled, label: t("dashboard.status_pages.settings.password_enabled") %>
+      <%= f.toggle :password_enabled, label: t("dashboard.status_pages.settings.password_enabled"),
+                                      disabled: !gate.feature?(:status_page_password) && !page.password_enabled_was %>
+      <% unless gate.feature?(:status_page_password) %><%= render Plans::UpgradeHintComponent.new %><% end %>
       <%= f.password_field :password, label: t("dashboard.status_pages.settings.password"), autocomplete: "new-password",
                                       minlength: StatusPage::PASSWORD_MIN,
                                       hint: page.password_digest_was.present? ? t("dashboard.status_pages.settings.password_keep") : t("dashboard.status_pages.settings.password_hint") %>
@@ -103,7 +110,8 @@
   <%# Spec 023. %>
   <%= render Ui::CardComponent.new(title: t("dashboard.status_pages.settings.subscribers")) do %>
     <div class="space-y-4" data-testid="subscribers-card">
-      <%= f.toggle :subscriptions_enabled, label: t("dashboard.status_pages.settings.subscriptions_enabled") %>
+      <%= f.toggle :subscriptions_enabled, label: t("dashboard.status_pages.settings.subscriptions_enabled"), disabled: !gate.feature?(:subscribers) %>
+      <% unless gate.feature?(:subscribers) %><%= render Plans::UpgradeHintComponent.new %><% end %>
       <%= f.select :subscriber_delay_minutes,
                    StatusPage::SUBSCRIBER_DELAYS.map { [ t("dashboard.status_pages.settings.delays", count: it), it ] },
                    label: t("dashboard.status_pages.settings.subscriber_delay"), hint: t("dashboard.status_pages.settings.subscriber_delay_hint") %>

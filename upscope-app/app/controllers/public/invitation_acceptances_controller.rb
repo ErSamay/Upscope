@@ -12,6 +12,7 @@ module Public
                with: -> { redirect_to request.path, alert: t("auth.rate_limited"), status: :see_other }
 
     before_action :set_invitation
+    before_action :require_free_seat
 
     def show
       return render(:notify_only) if @invitation.notify_only?
@@ -40,6 +41,14 @@ module Public
     end
 
     private
+
+    # Spec 031: the plan may have shrunk since the invite.
+    def require_free_seat
+      return if Accounts::AcceptInvitation.seat_available?(@invitation)
+      return if user_signed_in? && @invitation.account.memberships.exists?(user: current_user)
+
+      render :no_seats, status: :conflict
+    end
 
     def set_invitation
       @invitation = Invitation.find_by_token(params[:token])

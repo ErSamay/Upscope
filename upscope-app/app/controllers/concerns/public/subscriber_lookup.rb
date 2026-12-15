@@ -22,7 +22,7 @@ module Public
 
     # Links arrive on APP_HOST, so a page without a verified custom domain stays on this host.
     def status_page_link(page)
-      page.domain_verified? ? StatusPages::Urls.page(page) : public_status_page_path(slug: page.slug)
+      page.custom_domain_live? ? StatusPages::Urls.page(page) : public_status_page_path(slug: page.slug)
     end
   end
 end

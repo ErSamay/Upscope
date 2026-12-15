@@ -6,5 +6,7 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
   # Monitor request secrets (spec 016). :secret and :passw already cover secret_settings and auth_password.
-  :secret_settings, :headers, :body, :auth_password
+  :secret_settings, :headers, :body, :auth_password,
+  # API keys (spec 030). Rails does not log the Authorization header; this filters it if sent as a param.
+  :authorization
 ]

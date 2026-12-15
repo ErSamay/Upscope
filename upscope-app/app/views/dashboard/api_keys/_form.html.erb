@@ -1,0 +1,23 @@
+<%# Locals: api_key %>
+<%= form_with model: api_key, url: api_keys_path, id: "new-api-key-panel", class: "space-y-4 text-left" do |f| %>
+  <% if api_key.errors[:base].any? %>
+    <p class="text-sm text-down" role="alert"><%= api_key.errors[:base].to_sentence %></p>
+  <% end %>
+  <%= f.text_field :name, label: t("dashboard.api_keys.form.name"), placeholder: t("dashboard.api_keys.form.name_placeholder"), maxlength: 100, required: true %>
+  <fieldset class="space-y-2">
+    <legend class="text-sm font-medium text-fg"><%= t("dashboard.api_keys.form.access") %></legend>
+    <% ApiKey.accesses.each_key do |access| %>
+      <label class="flex items-start gap-3 text-sm">
+        <%= f.radio_button :access, access, class: "mt-0.5" %>
+        <span>
+          <span class="block font-medium text-fg"><%= t("dashboard.api_keys.access.#{access}") %></span>
+          <span class="block text-fg-muted"><%= t("dashboard.api_keys.form.#{access}_hint") %></span>
+        </span>
+      </label>
+    <% end %>
+  </fieldset>
+  <div class="flex justify-end gap-2">
+    <%= render Ui::ButtonComponent.new(label: t("dashboard.api_keys.form.cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+    <%= f.submit t("dashboard.api_keys.form.create") %>
+  </div>
+<% end %>

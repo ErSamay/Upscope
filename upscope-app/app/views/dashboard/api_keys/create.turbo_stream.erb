@@ -1,0 +1,5 @@
+<% if @api_key.persisted? %>
+  <%= turbo_stream.replace "new-api-key-panel", partial: "dashboard/api_keys/created", locals: { raw_key: @raw_key } %>
+<% else %>
+  <%= turbo_stream.replace "new-api-key-panel", partial: "dashboard/api_keys/form", locals: { api_key: @api_key } %>
+<% end %>

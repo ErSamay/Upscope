@@ -96,4 +96,16 @@ RSpec.describe Monitoring::Checkers::HttpChecker do
       expect(stub).to have_been_requested
     end
   end
+
+  it "sends a plain GET when the plan lost custom HTTP requests (spec 031)" do
+    check.settings = { http_method: "POST" }
+    check.secret = { headers: [ { name: "X-Token", value: "abc" } ], body: "{}", auth_username: "ops", auth_password: "pw" }
+    check.validate
+    check.account.plan_key = "free"
+    stub = stub_request(:get, "https://example.com/").with { |request| request.headers["X-Token"].nil? && request.body.blank? }
+
+    described_class.new(check).call
+
+    expect(stub).to have_been_requested
+  end
 end

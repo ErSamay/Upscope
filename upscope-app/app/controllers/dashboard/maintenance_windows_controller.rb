@@ -19,6 +19,7 @@ module Dashboard
 
     def create
       @window = authorize Current.account.maintenance_windows.new(window_params)
+      Current.account.plan_gate.check!(:maintenance_windows)
       if @window.save
         apply_now
         redirect_to maintenance_windows_path, notice: t(".success"), status: :see_other
@@ -29,8 +30,11 @@ module Dashboard
 
     def edit; end
 
+    # Spec 031: windows stay, but cannot be switched on without the plan feature.
     def update
-      if @window.update(window_params)
+      @window.assign_attributes(window_params)
+      Current.account.plan_gate.check!(:maintenance_windows) if @window.enabled? && @window.enabled_changed?
+      if @window.save
         apply_now
         redirect_to maintenance_windows_path, notice: t(".success"), status: :see_other
       else

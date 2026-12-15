@@ -24,6 +24,7 @@ module Dashboard
       return redirect_to(alert_channels_path, status: :see_other) if type.nil?
 
       @channel = authorize Current.account.alert_channels.new(kind: type.key)
+      Current.account.plan_gate.check!(:webhooks) if @channel.webhook?
       return create_telegram if @channel.telegram?
 
       @channel.assign_attributes(channel_params)

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Ready |
+| **Status** | Done |
 | **Phase** | 6 |
 | **Depends on** | 030 |
 | **Domain** | Accounts |
@@ -226,11 +226,11 @@ Policies: `PlanPolicy#show?` for owner and admin. Members see the badge only.
 
 ## Done when
 
-- [ ] Every task below is complete.
-- [ ] Every enforcement point in the table rejects over-limit actions in UI and API.
-- [ ] Changing `plan_key` in the console through `Plans::ChangePlan` applies the downgrade rules.
-- [ ] All tests listed above exist and pass.
-- [ ] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
+- [x] Every task below is complete.
+- [x] Every enforcement point in the table rejects over-limit actions in UI and API.
+- [x] Changing `plan_key` in the console through `Plans::ChangePlan` applies the downgrade rules.
+- [x] All tests listed above exist and pass.
+- [x] `bin/rubocop`, `bin/brakeman` and `bin/rails zeitwerk:check` are clean.
 
 ## Tasks
 
@@ -247,4 +247,28 @@ None.
 
 ## Implementation notes
 
-None yet.
+- Migrations `20261210200629` (`accounts.plan_key`, default `free`) and `20261210200630` (`check_pauses.reason`).
+  Existing workspaces start on Free. No plan rules run at migration time; `Plans::ChangePlan` applies them.
+- spec 017 already had `alert_channels.disabled_reason`, so webhook channels use it with the value `plan`.
+- `Account#plan_gate` is memoized per instance, usage counts included. Services that count right before a write
+  (`CreateCheck`, `InviteMembers`, `AcceptInvitation`) build a fresh `Plans::Gate`.
+- `CreateCheck` locks the account row, then returns the check with a base error of type `:plan_limit`. The API turns
+  that error into 403 `plan_limit`; `Plans::LimitReached` from anywhere else also gives 403 `plan_limit`.
+- The interval and custom HTTP rules are `Check` validations that run only when the value changes, so a downgraded
+  monitor can still be renamed. The HTTP checker sends a plain GET for a monitor with custom settings on a plan
+  without `custom_http`.
+- `ResumeCheck` raises `Plans::LimitReached` while the workspace has more monitors than its plan allows.
+  `ApplyPlanChange` resumes `plan_limit` pauses itself with `enforce_limit: false`, within the room left.
+- Status page rules live in `StatusPage::PlanFeatures`: `custom_domain_live?`, `branding_shown?`,
+  `subscriptions_open?` and the "turn on needs the feature" validation. `StatusPage.for_host` keeps its 10 minute
+  cache, so a downgraded custom domain stops serving within that time.
+- A plan downgrade with seats over the limit shows a note on the Team page; nobody is removed.
+- Invitation links show "No free seats" (409) when the plan shrank since the invite, and sign up through such a link
+  goes back to that page.
+- There is no Accounts resource in the admin panel yet, so a plan changes from the console with
+  `Plans::ChangePlan.new(account, to: "team").call`. An admin action can come with spec 032 or later.
+- Test accounts default to the `business` plan (factory), so feature specs never hit a limit. Plan specs choose a plan
+  with a trait (`create(:account, :free)`).
+- "Location select" (spec 034) is not built yet; the `multi_location` feature is in the catalog for it.
+- Dev check: the plan page and sidebar badge on Free were checked in the browser, then the demo workspace moved to
+  Business with `Plans::ChangePlan` in the console (0 monitors paused).

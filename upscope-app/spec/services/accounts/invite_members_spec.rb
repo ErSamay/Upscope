@@ -40,9 +40,46 @@ RSpec.describe Accounts::InviteMembers do
   end
 
   it "allows at most 50 invitations an hour" do
-    create_list(:invitation, 49, account: account)
+    # Accepted, so they count for the hour but hold no seat (spec 031).
+    create_list(:invitation, 49, account: account, accepted_at: Time.current)
 
     expect(invite("a@example.org, b@example.org").error).to eq(:rate_limited)
     expect(invite("a@example.org").error).to be_nil
+  end
+
+  describe "seats (spec 031)" do
+    let(:team) { create(:account, :team) }
+    let!(:owner) { create(:membership, account: team, role: "owner").user }
+
+    def invite_to_team(emails, role: "member")
+      described_class.new(account: team, inviter: owner, emails: emails, role: role).call
+    end
+
+    it "rejects the whole request when the seats do not fit, counting open invitations" do
+      create(:invitation, account: team, role: "admin")
+
+      result = invite_to_team("a@example.org, b@example.org")
+
+      expect(result).to have_attributes(error: :no_seats, seats_left: 1)
+      expect(team.invitations.count).to eq(1)
+      expect(invite_to_team("a@example.org").error).to be_nil
+    end
+
+    it "frees a seat when an invitation is revoked, and counts notify-only seats apart" do
+      invitation = create(:invitation, account: team, role: "member")
+      create(:invitation, account: team, role: "member")
+      expect(invite_to_team("a@example.org").error).to eq(:no_seats)
+
+      invitation.update!(revoked_at: Time.current)
+      expect(invite_to_team("a@example.org").error).to be_nil
+      expect(invite_to_team("n@example.org", role: "notify_only").error).to be_nil
+    end
+
+    it "lets a refreshed invitation keep its seat" do
+      create(:invitation, account: team, role: "member", email: "a@example.org")
+      create(:invitation, account: team, role: "member")
+
+      expect(invite_to_team("a@example.org").error).to be_nil
+    end
   end
 end

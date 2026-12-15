@@ -94,6 +94,9 @@ class AlertChannel < ApplicationRecord
     :active
   end
 
+  # Webhook channels switched off by a plan downgrade (spec 031), switched on again by an upgrade.
+  PLAN_DISABLED_REASON = "plan"
+
   def disable!(reason)
     update_columns(disabled_at: Time.current, disabled_reason: reason.to_s.truncate(255), updated_at: Time.current)
   end

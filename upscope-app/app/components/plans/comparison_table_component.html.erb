@@ -1,0 +1,45 @@
+<div class="overflow-x-auto rounded-lg border border-line" data-testid="plan-comparison">
+  <table class="w-full min-w-[40rem] text-sm">
+    <thead>
+      <tr class="bg-surface-raised">
+        <th class="px-4 py-3 text-left font-medium text-fg-muted"><span class="sr-only"><%= t("plans.comparison.feature") %></span></th>
+        <% plans.each do |plan| %>
+          <th class="px-4 py-3 text-left align-top <%= 'bg-primary/10' if plan.key == current_key %>" data-testid="plan-<%= plan.key %>">
+            <span class="block text-base font-semibold text-fg"><%= plan.name %></span>
+            <span class="block text-fg"><%= price(plan) %></span>
+            <% if (text = yearly(plan)) %><span class="block text-xs text-fg-muted"><%= text %></span><% end %>
+            <% if plan.key == current_key %>
+              <span class="mt-2 inline-block"><%= render Ui::BadgeComponent.new(label: t("plans.comparison.current"), tone: :primary) %></span>
+            <% else %>
+              <span class="mt-2 block"><%= action_for(plan) %></span>
+            <% end %>
+          </th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% Plans::Catalog::LIMITS.each do |name| %>
+        <tr class="border-t border-line">
+          <th scope="row" class="px-4 py-2.5 text-left font-normal text-fg-muted"><%= t("plans.labels.#{name}") %></th>
+          <% plans.each do |plan| %>
+            <td class="px-4 py-2.5 text-fg <%= 'bg-primary/10' if plan.key == current_key %>"><%= limit_value(plan, name) %></td>
+          <% end %>
+        </tr>
+      <% end %>
+      <% Plans::Catalog::FEATURES.each do |name| %>
+        <tr class="border-t border-line">
+          <th scope="row" class="px-4 py-2.5 text-left font-normal text-fg-muted"><%= t("plans.labels.#{name}") %></th>
+          <% plans.each do |plan| %>
+            <td class="px-4 py-2.5 <%= 'bg-primary/10' if plan.key == current_key %>">
+              <% if plan.feature?(name) %>
+                <span class="text-up" aria-label="<%= t("plans.comparison.included") %>">&#10003;</span>
+              <% else %>
+                <span class="text-fg-muted" aria-label="<%= t("plans.comparison.not_included") %>">&#8211;</span>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -45,9 +45,10 @@ class UiFormBuilder < ActionView::Helpers::FormBuilder
     choice_row(attribute, box, label(attribute, text, class: LABEL), hint)
   end
 
-  def toggle(attribute, label:, hint: nil)
+  # disabled: true shows a gated control greyed out (spec 031); the browser then does not send it.
+  def toggle(attribute, label:, hint: nil, disabled: false)
     box = @template.check_box(@object_name, attribute,
-                              objectify_options(choice_options(attribute, { role: "switch" }, hint, "peer sr-only")))
+                              objectify_options(choice_options(attribute, { role: "switch", disabled: disabled }, hint, "peer sr-only")))
     text = @template.tag.span(label, class: LABEL)
     choice_row(attribute, @template.safe_join([ box, @template.tag.span(class: SWITCH_TRACK) ]), text, hint, tag: :label)
   end

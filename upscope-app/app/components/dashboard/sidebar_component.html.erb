@@ -11,5 +11,8 @@
     <% end %>
   </nav>
 
+  <% if Current.account %>
+    <%= render Plans::BadgeComponent.new(account: Current.account) %>
+  <% end %>
   <%= render Dashboard::AccountMenuComponent.new(user: @user) %>
 </div>

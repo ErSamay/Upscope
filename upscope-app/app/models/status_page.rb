@@ -46,6 +46,7 @@
 #  fk_rails_...  (account_id => accounts.id) ON DELETE => cascade
 #
 class StatusPage < ApplicationRecord
+  include PlanFeatures
   MAX_CHECKS = 100
   SLUG_FORMAT = /\A[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?\z/
   RESERVED_SLUGS = %w[admin api app status www login signup help docs assets].freeze
@@ -114,7 +115,8 @@ class StatusPage < ApplicationRecord
     return nil if host.empty? || Rails.configuration.x.app_hosts.include?(host) || Monitoring::DomainName.ip?(host)
 
     id = Rails.cache.fetch("status_pages/host/#{host}", expires_in: HOST_CACHE_TTL) do
-      domain_verified.where("lower(custom_domain) = ?", host).pick(:id) || false
+      domain_verified.joins(:account).where(accounts: { plan_key: Plans::Catalog.keys_with(:custom_domain) })
+                     .where("lower(custom_domain) = ?", host).pick(:id) || false
     end
     id ? find_by(id: id) : nil
   end

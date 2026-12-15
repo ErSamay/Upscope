@@ -61,12 +61,17 @@ scope module: :dashboard do
     resource :notifications, only: %i[show update]
     # Spec 029.
     resources :sla_policies, path: "sla"
+    # Spec 031.
+    resource :plan, only: :show
   end
   # Monthly reports (spec 028).
   resources :reports, only: %i[index show], param: :month, constraints: { month: /\d{4}-\d{2}/ }
   get "/settings", to: redirect("/settings/profile", status: 302)
 
   # Integrations & API (spec 017). Storm protection (spec 020) first, so it is not read as a channel id.
+  # API keys and reference (spec 030), before the channel routes for the same reason.
+  resources :api_keys, only: %i[create destroy]
+  resource :api_reference, only: :show, path: "integrations/api"
   resource :storm_protection, only: :update, path: "integrations/storm_protection"
   resources :alert_channels, path: "integrations", except: :show do
     resource :test, only: :create, module: :alert_channels

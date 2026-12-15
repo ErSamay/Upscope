@@ -45,11 +45,19 @@ module Monitoring
         @check.typed_settings
       end
 
+      # Without the custom_http feature (spec 031, after a downgrade) the stored method, headers, body and auth are
+      # kept but ignored: a plain GET.
       def request_options
+        return { method: "GET", follow_redirects: settings.follow_redirects, headers: [], body: nil, basic_auth: nil } unless custom_http?
+
         secrets = @check.typed_secrets
         { method: settings.http_method, follow_redirects: settings.follow_redirects,
           headers: secrets&.headers.to_a.map { [ it["name"], it["value"] ] }, body: secrets&.body,
           basic_auth: secrets&.basic_auth }
+      end
+
+      def custom_http?
+        !@check.custom_http_used? || @check.account.plan_gate.feature?(:custom_http)
       end
 
       # 2400 ms is "2.4 s", 2000 ms is "2 s".

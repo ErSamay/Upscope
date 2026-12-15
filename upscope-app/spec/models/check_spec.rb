@@ -309,4 +309,26 @@ RSpec.describe Check, type: :model do
       expect(build(:check, account: account, check_group: create(:check_group, account: account))).to be_valid
     end
   end
+
+  describe "plan rules (spec 031)" do
+    let(:account) { create(:account, :free) }
+
+    it "needs an interval at or above the plan minimum, checked only on change" do
+      check = build(:check, account: account, interval_seconds: 60)
+      expect(check).not_to be_valid
+      expect(check.errors[:interval_seconds]).to eq([ "Your plan allows checks every 5 minutes or slower." ])
+
+      check = create(:check, account: create(:account), interval_seconds: 60)
+      check.account.update!(plan_key: "free")
+      check.name = "Renamed"
+      expect(check).to be_valid
+    end
+
+    it "needs custom_http for a non-default method, headers, body or basic auth" do
+      expect(build(:check, account: account, settings: { http_method: "POST" })).not_to be_valid
+      expect(build(:check, account: account, secret: { auth_username: "ops", auth_password: "pw" })).not_to be_valid
+      expect(build(:check, account: account, settings: { up_status_codes: "200-299" })).to be_valid
+      expect(build(:check, account: create(:account, :starter), interval_seconds: 300, settings: { http_method: "POST" })).to be_valid
+    end
+  end
 end

@@ -1,0 +1,60 @@
+<%# The API keys card on the Integrations page (spec 030). Locals: api_keys, member_user_ids %>
+<section id="api-keys" class="space-y-3" aria-labelledby="api-keys-title">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 id="api-keys-title" class="text-sm font-semibold text-fg"><%= t("dashboard.api_keys.card.title") %></h2>
+      <p class="text-sm text-fg-muted">
+        <%= t("dashboard.api_keys.card.intro") %>
+        <%= link_to t("dashboard.api_keys.card.reference"), api_reference_path, class: "text-primary hover:underline" %>
+      </p>
+    </div>
+    <%= render Ui::ButtonComponent.new(label: t("dashboard.api_keys.card.create"), icon: "plus", variant: :secondary, size: :sm,
+                                       data: { action: "ui--modal#open", "ui--modal-id-param": "new-api-key-modal" }) %>
+  </div>
+  <% if api_keys.empty? %>
+    <p class="rounded-lg border border-dashed border-line p-4 text-sm text-fg-muted"><%= t("dashboard.api_keys.card.empty") %></p>
+  <% else %>
+    <%= render Ui::TableComponent.new(columns: [ t("dashboard.api_keys.card.columns.name"), t("dashboard.api_keys.card.columns.access"),
+                                                 t("dashboard.api_keys.card.columns.key"), t("dashboard.api_keys.card.columns.created_by"),
+                                                 t("dashboard.api_keys.card.columns.created"), t("dashboard.api_keys.card.columns.last_used"), "" ]) do %>
+      <% api_keys.each do |api_key| %>
+        <tr class="border-t border-line <%= 'opacity-50' if api_key.revoked? %>" data-testid="api-key-row">
+          <td class="<%= Ui::TableComponent::CELL %> font-medium"><%= api_key.name %></td>
+          <td class="<%= Ui::TableComponent::CELL %>"><%= t("dashboard.api_keys.access.#{api_key.access}") %></td>
+          <td class="<%= Ui::TableComponent::CELL %> font-mono text-xs"><%= api_key.token_prefix %>...</td>
+          <td class="<%= Ui::TableComponent::CELL %>">
+            <%= api_key.created_by && member_user_ids.include?(api_key.created_by_id) ? api_key.created_by.name : t("dashboard.api_keys.card.former_member") %>
+          </td>
+          <td class="<%= Ui::TableComponent::CELL %> text-fg-muted"><%= l(api_key.created_at.in_time_zone.to_date, format: :long) %></td>
+          <td class="<%= Ui::TableComponent::CELL %> text-fg-muted">
+            <%= api_key.last_used_at ? t("dashboard.api_keys.card.ago", time: time_ago_in_words(api_key.last_used_at)) : t("dashboard.api_keys.card.never") %>
+          </td>
+          <td class="<%= Ui::TableComponent::CELL %> text-right">
+            <% if api_key.revoked? %>
+              <span class="text-xs text-fg-muted"><%= t("dashboard.api_keys.card.revoked", date: l(api_key.revoked_at.in_time_zone.to_date, format: :long)) %></span>
+            <% else %>
+              <%= render Ui::ButtonComponent.new(label: t("dashboard.api_keys.card.revoke"), variant: :ghost, size: :sm,
+                                                 data: { action: "ui--modal#open", "ui--modal-id-param": "revoke-api-key-#{api_key.id}" }) %>
+              <%= render Ui::ModalComponent.new(id: "revoke-api-key-#{api_key.id}", title: t("dashboard.api_keys.card.revoke_title")) do |modal| %>
+                <% modal.with_body do %>
+                  <p class="text-left"><%= t("dashboard.api_keys.card.revoke_confirm", name: api_key.name) %></p>
+                <% end %>
+                <% modal.with_footer do %>
+                  <%= render Ui::ButtonComponent.new(label: t("dashboard.api_keys.form.cancel"), variant: :ghost, data: { action: "ui--modal#close" }) %>
+                  <%= button_to t("dashboard.api_keys.card.revoke"), api_key_path(api_key), method: :delete,
+                                class: Ui::ButtonComponent.classes(variant: :danger) %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render Ui::ModalComponent.new(id: "new-api-key-modal", title: t("dashboard.api_keys.card.create")) do |modal| %>
+    <% modal.with_body do %>
+      <%= render "dashboard/api_keys/form", api_key: ApiKey.new(access: "read") %>
+    <% end %>
+  <% end %>
+</section>

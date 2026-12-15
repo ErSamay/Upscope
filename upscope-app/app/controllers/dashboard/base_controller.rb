@@ -16,6 +16,8 @@ module Dashboard
     after_action :verify_policy_scoped, if: -> { action_name == "index" }
 
     rescue_from Pundit::NotAuthorizedError, with: :forbidden
+    # Spec 031: an action that does not fit the plan goes back with the plan's message.
+    rescue_from Plans::LimitReached, with: :plan_limit_reached
 
     private
 
@@ -46,6 +48,10 @@ module Dashboard
 
     def pundit_user
       UserContext.new(user: Current.user, account: Current.account, membership: Current.membership)
+    end
+
+    def plan_limit_reached(error)
+      redirect_back_or_to authenticated_root_path, alert: error.message, status: :see_other
     end
 
     def forbidden

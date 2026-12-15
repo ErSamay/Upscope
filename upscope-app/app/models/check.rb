@@ -96,6 +96,9 @@ class Check < ApplicationRecord
   validates :interval_seconds, inclusion: { in: INTERVALS }
   validates :timeout_seconds, inclusion: { in: TIMEOUTS }
   validate :timeout_shorter_than_interval, unless: -> { target_kind == :none }
+  # Spec 031. Checked only on change, so a downgrade never blocks unrelated edits.
+  validate :interval_allowed_by_plan, if: -> { account && (new_record? || interval_seconds_changed?) }
+  validate :custom_http_allowed_by_plan, if: -> { account && (new_record? || settings_changed? || secret_settings_changed?) }
 
   scope :ordered, -> { order(Arel.sql("lower(name)"), :id) }
 
@@ -144,6 +147,13 @@ class Check < ApplicationRecord
     self.next_check_at = [ next_check_at, Time.current + interval_seconds.to_i.seconds ].compact.min
   end
 
+  # Non-default method, headers, body or basic auth (spec 016) need the custom_http feature (spec 031).
+  def custom_http_used?
+    return false unless typed_secrets
+
+    typed_settings.http_method != "GET" || typed_secrets.headers.any? || typed_secrets.body.present? || typed_secrets.basic_auth.present?
+  end
+
   private
 
   def clear_target
@@ -162,5 +172,16 @@ class Check < ApplicationRecord
     return unless timeout_seconds.is_a?(Integer) && interval_seconds.is_a?(Integer)
 
     errors.add(:timeout_seconds, :shorter_than_interval) if timeout_seconds >= interval_seconds
+  end
+
+  def interval_allowed_by_plan
+    minimum = account.plan_gate.limit(:min_interval_seconds)
+    return if interval_seconds.nil? || interval_seconds >= minimum
+
+    errors.add(:interval_seconds, :plan_minimum, label: Checks::IntervalLabel.duration(minimum))
+  end
+
+  def custom_http_allowed_by_plan
+    errors.add(:base, :plan_custom_http) if custom_http_used? && !account.plan_gate.feature?(:custom_http)
   end
 end

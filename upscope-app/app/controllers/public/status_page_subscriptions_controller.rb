@@ -18,7 +18,7 @@ module Public
 
     def create
       @page = find_status_page
-      raise ActiveRecord::RecordNotFound unless @page.subscriptions_enabled && access_granted?(@page)
+      raise ActiveRecord::RecordNotFound unless @page.subscriptions_open? && access_granted?(@page)
 
       result = StatusPages::Subscribe.new(@page, params[:email]).call
       back_with(result == :invalid ? :invalid_email : :check_inbox)
